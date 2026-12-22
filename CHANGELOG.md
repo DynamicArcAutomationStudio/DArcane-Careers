@@ -2,6 +2,18 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-22
+
+- **Setup lists: ticked means used**, the same as the countries steps. Unticked items are kept for next time
+  (saved under `setup_unticked` at the end of profile.yaml, which the search ignores). Every list has **Select all**
+  and **Deselect all** at the top; **Remove ticked** is now **Delete unticked**. This covers job titles, title words,
+  levels, skills, phrases, places, search words and extra points by country. Choosing a new career type clears
+  the unticked titles, levels, skills and search words.
+- **Tick boxes show a tick mark on Linux** too (the Linux look drew an X, which reads as "delete").
+  Windows and macOS already showed a tick mark.
+- **Setup sidebar:** the logo now lines up with "Careers Setup" under it (the empty border around the
+  sidebar copy of the logo is trimmed; the logo itself is unchanged).
+
 ## [0.3.2] - 2026-12-19
 
 - **Genetics and genomics laboratory career type** in Setup step 1: cytogenetics, molecular diagnostics,

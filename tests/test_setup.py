@@ -343,6 +343,17 @@ class Sites(TempDir):
         self.assertEqual(list(sw.get(it, ("lower_priority_title_terms",))), [])
         self.assertEqual(sw.get(sw.new_profile(), ("lower_priority_points",)), 15)
 
+
+    def test_new_career_type_clears_unticked_titles(self):
+        presets = dict((p.stem, p) for _, p in sw.presets())
+        prof = sw.new_profile(presets["analyst"])
+        sw.set_unticked(prof, "target_titles", ["Old Title"])
+        sw.set_unticked(prof, "locations_ok", ["london"])
+        sw.apply_preset(prof, presets["genetics-genomics-lab"], reset=True)
+        self.assertEqual(sw.unticked(prof, "target_titles"), [], "titles start fresh")
+        self.assertEqual(sw.unticked(prof, "locations_ok"), ["london"], "places are not part of a career type")
+        sw.set_unticked(prof, "locations_ok", None)
+        self.assertNotIn(sw.UNTICKED, prof, "no unticked items, no section")
     def test_every_preset_has_a_name_and_description(self):
         names = {p.stem for _, p in sw.presets()}
         self.assertTrue({"analyst", "it-infrastructure", "software-engineering", "finance-accounting",
