@@ -658,6 +658,19 @@ class SetupApp:
             if theme in st.theme_names():
                 st.theme_use(theme)
                 break
+        if st.theme_use() == "clam":
+            # clam draws a ticked box as an X, which reads as "delete". Borrow the tick mark from the alt theme.
+            # (Windows and macOS draw their own tick mark.)
+            try:
+                st.element_create("Tick.indicator", "from", "alt", "Checkbutton.indicator")
+
+                def swap(layout):
+                    return [("Tick.indicator" if name == "Checkbutton.indicator" else name,
+                             {**opts, **({"children": swap(opts["children"])} if "children" in opts else {})})
+                            for name, opts in layout]
+                st.layout("TCheckbutton", swap(st.layout("TCheckbutton")))
+            except tk.TclError:
+                pass
         base = tkfont.nametofont("TkDefaultFont")
         base.configure(size=max(10, base.cget("size")))
         tkfont.nametofont("TkTextFont").configure(size=base.cget("size"))

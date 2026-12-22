@@ -9,6 +9,8 @@ All notable changes are listed here. Versions follow [semantic versioning](https
   and **Deselect all** at the top; **Remove ticked** is now **Delete unticked**. This covers job titles, title words,
   levels, skills, phrases, places, search words and extra points by country. Choosing a new career type clears
   the unticked titles, levels, skills and search words.
+- **Tick boxes show a tick mark on Linux** too (the Linux look drew an X, which reads as "delete").
+  Windows and macOS already showed a tick mark.
 - **Setup sidebar:** the logo now lines up with "Careers Setup" under it (the empty border around the
   sidebar copy of the logo is trimmed; the logo itself is unchanged).
 
