@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.3] - 2026-12-22
 
 - **Setup lists: ticked means used**, the same as the countries steps. Unticked items are kept for next time
   (saved under `setup_unticked` at the end of profile.yaml, which the search ignores). Every list has **Select all**
