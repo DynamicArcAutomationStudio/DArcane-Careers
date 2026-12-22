@@ -3,7 +3,7 @@
 The same settings as the text Setup in setup_wizard.py, one step per screen:
   - "Step N of M" at the top of every screen, Back and Next at the bottom,
     and the list of steps on the left to jump straight to one
-  - one box per job title, skill or word, with tick boxes to remove them
+  - one box per job title, skill or word, each with a tick box: ticked is used, unticked is kept but not used
   - regions on the left and their countries on the right, with "tick every country"
 Nothing is written until you click Save. The previous profile is backed up first.
 Start the text version instead with:  darcane setup --text
@@ -48,9 +48,9 @@ GUI_HELP = {
 }
 
 LIST_HELP = [
-    "Each box holds one item.",
+    "Each box holds one item. Ticked items are used. Unticked items are kept for later but not used.",
     "To add: click Add, type in the new box, then press Enter to get another box.",
-    "To remove: tick the box beside each item you don't want, then click Remove ticked.",
+    "To delete for good: clear the box, or untick items and click Delete unticked.",
     "When this page looks right, click Next.",
 ]
 
@@ -160,26 +160,59 @@ class ScrollFrame(ttk.Frame):
             self.canvas.yview_moveto(max(0.0, (top - view / 2) / height))
 
 
-class ItemList(ttk.Frame):
-    """One entry box per item, each with a tick box; Add and Remove ticked buttons below."""
+class TickHeader:
+    """A list's title with Select all and Deselect all: on the title's line when there is room
+    (like Tick this region on the countries steps), otherwise on their own line just above the list."""
 
-    def __init__(self, parent, label, help_lines, items, height=150, add_text="Add", examples=""):
-        super().__init__(parent)
-        self.label = label
-        ttk.Label(self, text=label, style="Bold.TLabel").grid(row=0, column=0, sticky="w")
+    def _header(self, label, help_lines):
+        self.columnconfigure(0, weight=1)
+        self.title = ttk.Label(self, text=label, style="Bold.TLabel")
+        self.title.grid(row=0, column=0, sticky="w")
         r = 1
         for line in help_lines:
-            autowrap(ttk.Label(self, text=line, style="Note.TLabel", justify="left")).grid(row=r, column=0, sticky="ew")
+            autowrap(ttk.Label(self, text=line, style="Note.TLabel", justify="left")).grid(
+                row=r, column=0, columnspan=2, sticky="ew")
             r += 1
+        self.select = ttk.Frame(self)
+        ttk.Button(self.select, text="Select all", style="Small.TButton", command=lambda: self.tick_all(True)).pack(side="left")
+        ttk.Button(self.select, text="Deselect all", style="Small.TButton",
+                   command=lambda: self.tick_all(False)).pack(side="left", padx=(4, 0))
+        self.select_row, self.select_inline = r, None
+        self._place_select(False)
+        self.bind("<Configure>", self._fit_select, add="+")
+        return r + 1
+
+    def _place_select(self, inline):
+        if inline == self.select_inline:
+            return
+        self.select_inline = inline
+        if inline:
+            self.select.grid(row=0, column=1, columnspan=1, sticky="e", pady=0)
+        else:
+            self.select.grid(row=self.select_row, column=0, columnspan=2, sticky="w", pady=(4, 0))
+
+    def _fit_select(self, _event=None):
+        width = self.winfo_width()
+        if width > 1:
+            self._place_select(width >= self.title.winfo_reqwidth() + self.select.winfo_reqwidth() + 12)
+
+
+class ItemList(TickHeader, ttk.Frame):
+    """One entry box per item, each with a tick box: ticked items are used, unticked ones are kept but not used.
+    Select all and Deselect all above the list; Add and Delete unticked below it."""
+
+    def __init__(self, parent, label, help_lines, items, height=150, add_text="Add", examples="", unticked=()):
+        ttk.Frame.__init__(self, parent)
+        self.label = label
+        r = self._header(label, help_lines)
         self.box = ScrollFrame(self, height=height)
-        self.box.grid(row=r, column=0, sticky="nsew", pady=(4, 4))
+        self.box.grid(row=r, column=0, columnspan=2, sticky="nsew", pady=(4, 4))
         self.rowconfigure(r, weight=1)
-        self.columnconfigure(0, weight=1)
         bar = ttk.Frame(self)
-        bar.grid(row=r + 1, column=0, sticky="w")
+        bar.grid(row=r + 1, column=0, columnspan=2, sticky="w")
         self.add_btn = ttk.Button(bar, text=add_text, command=lambda: self.add_row(focus=True))
         self.add_btn.grid(row=0, column=0)
-        self.remove_btn = ttk.Button(bar, text="Remove ticked", command=self.remove_ticked, state="disabled")
+        self.remove_btn = ttk.Button(bar, text="Delete unticked", command=self.delete_unticked, state="disabled")
         self.remove_btn.grid(row=0, column=1, padx=(6, 0))
         self.count = ttk.Label(bar, style="Note.TLabel")
         self.count.grid(row=0, column=2, padx=(10, 0))
@@ -190,11 +223,13 @@ class ItemList(ttk.Frame):
         self.rows = []
         for it in items:
             self.add_row(str(it))
+        for it in unticked:
+            self.add_row(str(it), ticked=False)
         self._regrid()
 
-    def add_row(self, text="", focus=False, at=None):
+    def add_row(self, text="", focus=False, at=None, ticked=True):
         fr = ttk.Frame(self.box.inner)
-        row = {"frame": fr, "tick": tk.BooleanVar(value=False), "text": tk.StringVar(value=text)}
+        row = {"frame": fr, "tick": tk.BooleanVar(value=ticked), "text": tk.StringVar(value=text)}
         row["text"].trace_add("write", lambda *_: self._update())
         ttk.Checkbutton(fr, variable=row["tick"], command=self._update).pack(side="left")
         row["entry"] = ttk.Entry(fr, textvariable=row["text"])
@@ -219,13 +254,13 @@ class ItemList(ttk.Frame):
             self.add_row(focus=True)
         return "break"
 
-    def remove_ticked(self):
+    def delete_unticked(self):
         keep = []
         for row in self.rows:
             if row["tick"].get():
-                row["frame"].destroy()
-            else:
                 keep.append(row)
+            else:
+                row["frame"].destroy()
         self.rows = keep
         self._regrid()
 
@@ -245,9 +280,10 @@ class ItemList(ttk.Frame):
         self._update()
 
     def _update(self):
-        self.remove_btn.configure(state="normal" if any(r["tick"].get() for r in self.rows) else "disabled")
-        n = len([r for r in self.rows if r["text"].get().strip()])
-        self.count.configure(text=f"{n} item{'s' if n != 1 else ''}")
+        self.remove_btn.configure(state="normal" if any(not r["tick"].get() for r in self.rows) else "disabled")
+        filled = [r for r in self.rows if r["text"].get().strip()]
+        on = len([r for r in filled if r["tick"].get()])
+        self.count.configure(text=f"{on} of {len(filled)} ticked")
         self._fit_count()
 
     def add_button(self, text, command):
@@ -269,42 +305,49 @@ class ItemList(ttk.Frame):
                 self.count.grid_configure(row=0, column=2, columnspan=1, padx=(10, 0), sticky="")
 
     def values(self):
+        """The ticked items: the ones that are used."""
+        return clean_list(r["text"].get() for r in self.rows if r["tick"].get())
+
+    def unticked_values(self):
+        """Unticked items, kept for next time. An item that is also ticked counts as ticked."""
+        on = {v.lower() for v in self.values()}
+        return [v for v in clean_list(r["text"].get() for r in self.rows if not r["tick"].get()) if v.lower() not in on]
+
+    def all_values(self):
         return clean_list(r["text"].get() for r in self.rows)
 
 
-class PointsList(ttk.Frame):
-    """Rows of country + points, for country_bonus."""
+class PointsList(TickHeader, ttk.Frame):
+    """Rows of country + points, for country_bonus. Ticked rows are used, unticked ones are kept but not used."""
 
-    def __init__(self, parent, label, help_lines, mapping, countries, height=150):
-        super().__init__(parent)
+    def __init__(self, parent, label, help_lines, mapping, countries, height=150, unticked=None):
+        ttk.Frame.__init__(self, parent)
         self.countries = countries
-        ttk.Label(self, text=label, style="Bold.TLabel").grid(row=0, column=0, sticky="w")
-        r = 1
-        for line in help_lines:
-            autowrap(ttk.Label(self, text=line, style="Note.TLabel", justify="left")).grid(row=r, column=0, sticky="ew")
-            r += 1
+        r = self._header(label, help_lines)
         self.box = ScrollFrame(self, height=height)
-        self.box.grid(row=r, column=0, sticky="nsew", pady=(4, 4))
+        self.box.grid(row=r, column=0, columnspan=2, sticky="nsew", pady=(4, 4))
         self.rowconfigure(r, weight=1)
-        self.columnconfigure(0, weight=1)
         bar = ttk.Frame(self)
-        bar.grid(row=r + 1, column=0, sticky="w")
+        bar.grid(row=r + 1, column=0, columnspan=2, sticky="w")
         ttk.Button(bar, text="Add a country", command=lambda: self.add_row(focus=True)).pack(side="left")
-        self.remove_btn = ttk.Button(bar, text="Remove ticked", command=self.remove_ticked, state="disabled")
+        self.remove_btn = ttk.Button(bar, text="Delete unticked", command=self.delete_unticked, state="disabled")
         self.remove_btn.pack(side="left", padx=(6, 0))
         self.empty = autowrap(ttk.Label(self.box.inner, text="No extra points set. Click Add a country to add some.",
                                         style="Note.TLabel"))
         self.rows = []
         for c, pts in (mapping or {}).items():
             self.add_row(c, pts)
+        for c, pts in (unticked or {}).items():
+            if c not in (mapping or {}):
+                self.add_row(c, pts, ticked=False)
         self._regrid()
 
-    def add_row(self, country="", points=5, focus=False):
+    def add_row(self, country="", points=5, focus=False, ticked=True):
         fr = ttk.Frame(self.box.inner)
-        row = {"frame": fr, "tick": tk.BooleanVar(value=False), "country": tk.StringVar(value=country),
+        row = {"frame": fr, "tick": tk.BooleanVar(value=ticked), "country": tk.StringVar(value=country),
                "points": tk.StringVar(value=str(points))}
         ttk.Checkbutton(fr, variable=row["tick"], command=self._update).pack(side="left")
-        combo = ttk.Combobox(fr, textvariable=row["country"], values=self.countries, state="readonly", width=24)
+        combo = ttk.Combobox(fr, textvariable=row["country"], values=self.countries, state="readonly", width=20)
         combo.pack(side="left", padx=(2, 6), pady=1)
         ttk.Label(fr, text="+").pack(side="left")
         ttk.Spinbox(fr, from_=0, to=50, textvariable=row["points"], width=5).pack(side="left", padx=(2, 4))
@@ -315,15 +358,20 @@ class PointsList(ttk.Frame):
             combo.focus_set()
             self.box.show(fr)
 
-    def remove_ticked(self):
+    def delete_unticked(self):
         keep = []
         for row in self.rows:
             if row["tick"].get():
-                row["frame"].destroy()
-            else:
                 keep.append(row)
+            else:
+                row["frame"].destroy()
         self.rows = keep
         self._regrid()
+
+    def tick_all(self, value=True):
+        for row in self.rows:
+            row["tick"].set(value)
+        self._update()
 
     def _regrid(self):
         for i, row in enumerate(self.rows):
@@ -336,11 +384,14 @@ class PointsList(ttk.Frame):
         self._update()
 
     def _update(self):
-        self.remove_btn.configure(state="normal" if any(r["tick"].get() for r in self.rows) else "disabled")
+        self.remove_btn.configure(state="normal" if any(not r["tick"].get() for r in self.rows) else "disabled")
 
-    def values(self):
+    def values(self, ticked=True):
+        """Country -> points for the ticked rows (the ones used), or with ticked=False for the unticked ones."""
         out = {}
         for row in self.rows:
+            if row["tick"].get() != ticked:
+                continue
             c = row["country"].get().strip()
             try:
                 pts = int(float(row["points"].get() or 0))
@@ -349,6 +400,10 @@ class PointsList(ttk.Frame):
             if c and pts > 0:
                 out[c] = pts
         return out
+
+    def unticked_values(self):
+        on = self.values()
+        return {c: p for c, p in self.values(ticked=False).items() if c not in on}
 
 
 class CountryPicker(ttk.Frame):
@@ -616,6 +671,7 @@ class SetupApp:
         st.configure("Bold.TLabel", font=self.bold)
         st.configure("Section.TLabel", font=self.bold, foreground=RED)
         st.configure("Big.TButton", font=self.bold)
+        st.configure("Small.TButton", padding=(6, 0))
 
     def _layout(self):
         self.root.columnconfigure(1, weight=1)
@@ -624,7 +680,7 @@ class SetupApp:
         side.grid(row=0, column=0, rowspan=2, sticky="ns")
         self.logo = self._image("wordmark")
         if self.logo:  # the company logo, always the biggest mark in the window
-            tk.Label(side, image=self.logo, background="#FAFAFA").pack(anchor="w", padx=4, pady=(14, 2))
+            tk.Label(side, image=self.logo, background="#FAFAFA", borderwidth=0, padx=0).pack(anchor="w", padx=(16, 14), pady=(16, 6))
             tk.Label(side, text="Careers Setup", font=self.bold, background="#FAFAFA", fg=PURPLE).pack(anchor="w", padx=14, pady=(0, 10))
         else:
             tk.Label(side, text="DArcane Careers", font=self.bold, background="#FAFAFA", fg=RED).pack(anchor="w", padx=14, pady=(14, 0))
@@ -744,8 +800,13 @@ class SetupApp:
         f = FIELD[key]
         first = GUI_HELP.get(key, f.help)
         lst = ItemList(parent, label or f.label, [first, *extra_help] if first else list(extra_help),
-                       self.items(key), height=self.px(height), examples=examples)
-        self.collectors.append(lambda: self.set_list(key, lst.values()))
+                       self.items(key), height=self.px(height), examples=examples,
+                       unticked=[str(x) for x in sw.unticked(self.prof, key)])
+
+        def keep():
+            self.set_list(key, lst.values())
+            sw.set_unticked(self.prof, key, sw.as_seq(lst.unticked_values(), "flow") if lst.unticked_values() else None)
+        self.collectors.append(keep)
         return lst
 
     # ---- the steps ------------------------------------------------------------
@@ -806,17 +867,17 @@ class SetupApp:
         self.help(LIST_HELP)
         self.body.columnconfigure(0, weight=3, uniform="titles")
         self.body.columnconfigure(1, weight=2, uniform="titles")
-        self.body.rowconfigure(0, weight=3)
-        self.body.rowconfigure(1, weight=2)
+        self.body.rowconfigure(0, weight=1)
+        self.body.rowconfigure(1, weight=1)
         self.list_box(self.body, "target_titles", "Job titles you want", height=330,
                       examples="Data Analyst").grid(row=0, column=0, rowspan=2, sticky="nsew", padx=(0, 16))
-        self.list_box(self.body, "title_keywords", "Title words", height=150,
+        self.list_box(self.body, "title_keywords", "Title words", height=110,
                       examples="supply chain").grid(row=0, column=1, sticky="nsew", pady=(0, 10))
         lower = ttk.Frame(self.body)
         lower.grid(row=1, column=1, sticky="nsew")
         lower.columnconfigure(0, weight=1)
         lower.rowconfigure(0, weight=1)
-        self.list_box(lower, "lower_priority_title_terms", "Titles to rank lower", height=70,
+        self.list_box(lower, "lower_priority_title_terms", "Titles to rank lower", height=110,
                       examples="technician").grid(row=0, column=0, sticky="nsew")
         row = ttk.Frame(lower)
         row.grid(row=1, column=0, sticky="w", pady=(4, 0))
@@ -952,7 +1013,7 @@ class SetupApp:
 
     def step_points(self):
         self.help(["Both lists are optional. Leave them empty if you don't need them.",
-                   "To add: click the Add button. To remove: tick the box beside a row, then click Remove ticked.",
+                   "Ticked rows are used; unticked ones are kept for later. To delete for good: untick, then click Delete unticked.",
                    "When this page looks right, click Next."])
         for c in (0, 1):
             self.body.columnconfigure(c, weight=1)
@@ -965,15 +1026,20 @@ class SetupApp:
         pts = PointsList(self.body, "Extra points by country", [
             "Adds points to jobs in a country, e.g. Portugal +8.",
             "A job gets these points or the work-from-anywhere points, whichever is larger."],
-            cur, self.all_countries, height=self.px(260))
+            cur, self.all_countries, height=self.px(260),
+            unticked={c: v for k, v in sw.unticked(self.prof, "country_bonus").items() if (c := sw.canonical_country(str(k)))})
         pts.grid(row=0, column=0, sticky="nsew", padx=(0, 20))
-        self.collectors.append(lambda: sw.put(self.prof, ("country_bonus",), sw.CommentedMap(pts.values())))
+
+        def keep_points():
+            sw.put(self.prof, ("country_bonus",), sw.CommentedMap(pts.values()))
+            sw.set_unticked(self.prof, "country_bonus", sw.CommentedMap(pts.unticked_values()) or None)
+        self.collectors.append(keep_points)
         self.list_box(self.body, "locations_ok", "Other places that suit you", height=260, extra_help=[
             "Words like remote, or a city, e.g. london."], examples="london").grid(row=0, column=1, sticky="nsew")
 
     def step_pay(self):
         self.help(["Change anything you need, then click Next.",
-                   "Search words: click Add for a new box. Tick a box and click Remove ticked to remove it."])
+                   "Search words: ticked words are used. Click Add for a new box; untick and click Delete unticked to delete."])
         self.body.columnconfigure(0, weight=1)
         self.body.columnconfigure(1, weight=1)
         self.body.rowconfigure(1, weight=1)
@@ -1024,7 +1090,7 @@ class SetupApp:
 
         def fill():
             for term in sw.suggest_workday_terms(self.prof):
-                if term.lower() not in {v.lower() for v in lst.values()}:
+                if term.lower() not in {v.lower() for v in lst.all_values()}:
                     lst.add_row(term)
         lst.add_button("Fill in from my job titles", fill)
 
@@ -1308,15 +1374,21 @@ class SetupApp:
         if {str(k): v for k, v in bonus.items()} != fixed:
             sw.put(self.prof, ("country_bonus",), sw.CommentedMap(fixed))
 
+    def _changes(self):
+        diff = sw.changes(self.before, self.prof, DIFF_FIELDS)
+        if sw.unticked_plain(self.before) != sw.unticked_plain(self.prof):
+            diff.append("Unticked items (kept for later, not used)")
+        return diff
+
     def unsaved(self):
-        return not self.profile_path.exists() or bool(sw.changes(self.before, self.prof, DIFF_FIELDS))
+        return not self.profile_path.exists() or bool(self._changes())
 
     def save(self, finishing=False):
         if not self.collect():
             return False
         self._drop_unknown_countries()
         exists = self.profile_path.exists()
-        diff = sw.changes(self.before, self.prof, DIFF_FIELDS)
+        diff = self._changes()
         if exists and not diff:
             if not finishing:
                 messagebox.showinfo("Nothing to save", "Nothing has changed since you last saved.", parent=self.root)

@@ -189,13 +189,19 @@ It opens in a window with 11 steps. Open it again whenever you want to change so
   `backups` folder first. On the last step, **Save and close** does both.
 - If you close the window with changes that aren't saved, Setup asks whether to save them.
 
-**Lists** (job titles, skills, words) have one box per item:
+**Lists** (job titles, skills, words, extra points by country) have one box per item, each with a tick box.
+Like the countries steps, **ticked means used**. An unticked item is kept for next time but isn't used, so you
+can switch it off and back on without typing it again.
 
 | To | Do this |
 |---|---|
-| Add an item | Click **Add**, type in the new box. Press **Enter** to get another box |
+| Add an item | Click **Add**, type in the new box. Press **Enter** to get another box. New items start ticked |
 | Change an item | Click in its box and type |
-| Remove items | Tick the box beside each one, then click **Remove ticked** |
+| Stop using an item for now | Untick it |
+| Use every item, or none | Click **Select all** or **Deselect all** above the list |
+| Delete items for good | Clear the box, or untick them and click **Delete unticked** |
+
+Unticked items are saved at the end of `profile.yaml`, under `setup_unticked`. The search ignores that section.
 
 Extra spaces and stray marks at the start (such as `-` or `*`) are tidied away when you save. Repeats are removed.
 

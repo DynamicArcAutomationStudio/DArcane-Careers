@@ -180,6 +180,36 @@ def new_profile(preset_file=None):
 PRESET_SECTIONS = ("titles", "level", "skills", "workday")  # what "start again from a career type" replaces
 
 
+UNTICKED = "setup_unticked"
+UNTICKED_NOTE = ("Items you unticked in DArcane Careers Setup. They are kept so you can tick them again,\n"
+                 "but they are not used for matching. Tick them in Setup, or move them up into their list.")
+
+
+def unticked(prof, key):
+    """What was unticked in Setup for a setting ('target_titles', 'country_bonus', ...): a list or a mapping."""
+    store = prof.get(UNTICKED) if hasattr(prof, "get") else None
+    return (store or {}).get(key) or ([] if key != "country_bonus" else {})
+
+
+def set_unticked(prof, key, value):
+    """Keep unticked items for next time. The section disappears from the file when nothing is unticked."""
+    store = prof.get(UNTICKED)
+    if value:
+        if store is None:
+            prof[UNTICKED] = store = CommentedMap()
+            prof.yaml_set_comment_before_after_key(UNTICKED, before=UNTICKED_NOTE)
+        store[key] = value
+    elif store is not None:
+        store.pop(key, None)
+    if store is not None and not store:
+        del prof[UNTICKED]
+
+
+def unticked_plain(prof):
+    """The unticked items as plain lists and dicts, to tell whether they changed."""
+    return {k: (dict(v) if hasattr(v, "items") else list(v)) for k, v in (prof.get(UNTICKED) or {}).items()}
+
+
 def apply_preset(prof, preset_file, reset=False):
     """Copy a preset's starting answers into a profile. Settings the preset does not mention are kept,
     unless reset is True: then titles, levels, skills and search words go back to the template first."""
@@ -190,6 +220,9 @@ def apply_preset(prof, preset_file, reset=False):
                 for f in fields:
                     put(prof, f.key, get(template, f.key))
         put(prof, ("it_audit_contributor",), get(template, ("it_audit_contributor",), False))
+        for _, _, fields in [sec for sec in SECTIONS if sec[0] in PRESET_SECTIONS]:
+            for f in fields:
+                set_unticked(prof, ".".join(f.key), None)  # a new career type starts with nothing unticked
     preset = load(preset_file) or {}
     for k, v in (preset.get("values") or {}).items():
         field = next((f for _, _, fs in SECTIONS for f in fs if f.key == (k,)), None)
