@@ -211,7 +211,7 @@ Extra spaces and stray marks at the start (such as `-` or `*`) are tidied away w
 
 | Step | What you choose | Tips |
 |---|---|---|
-| **1. Career type** | A starting point: *Supply chain, data and pricing analyst*, *Finance and accounting*, *Genetics and genomics laboratory*, *IT infrastructure and service management leadership*, *Software engineering*, *Supply chain and operations*, or *Start from scratch* | It fills in typical titles, levels, skills and search words, which you then adjust. Later, you can start again from another career type here: your countries, sites and daily run stay the same. |
+| **1. Career type** | A starting point: *Data analytics*, *Executive and administrative support*, *Finance and accounting*, *Genetics and genomics laboratory*, *IT infrastructure and service management leadership*, *Software engineering*, *Supply chain and operations*, or *Start from scratch* | It fills in typical titles, levels, skills and search words, which you then adjust. Later, you can start again from another career type here: your countries, sites and daily run stay the same. |
 | **2. Job titles** | Titles you want; title words; titles to rank lower | Full titles score highest. Title words give partial credit, so "supply chain" also catches "Supply Chain Planner". *Titles to rank lower* are titles you want to see but rank lower: they stay in your tracker, lose 15 points (you can change that) and are flagged *Lower priority*. |
 | **3. Level** | Levels you want; levels that are fine; stretch levels; words that rule a title out | Put "intern" or "sales" in *rule out* to drop those jobs completely. |
 | **4. Skills** | Key skills; nice-to-have skills; phrases that cost points | Looked for in the job title and description. A key skill found earns 2 points, a nice-to-have 1. 8 points earn the full skills score. Each "costs points" phrase found takes 10 points off. |
@@ -289,8 +289,9 @@ Open **jobs.xlsx** in your DarcaneCareers folder (or the folder you chose in Set
 | Score | 0–100. How well the job matches your settings |
 | Status | Your progress. Pick from the list: New, Interested, Applied, Phone Screen, Interview, Offer, Rejected, Withdrawn, Not a fit |
 | Company, Title | From the posting |
-| Region, Country, City | Where the job is, worked out from the posting's location. Region is one of North America, Latin America, European Union, Europe (non-EU), Middle East, Africa, South & Central Asia, Southeast Asia, East Asia or Oceania. When a posting names only a broad area, Region shows it, e.g. *Europe, Middle East & Africa* or *Asia-Pacific*. *Multiple* means several places |
+| Region, Country, State, City | Where the job is, worked out from the posting's location. State is the state, province or county, written out in full (e.g. *Texas*, *Ontario*, *New South Wales*); it is blank when the location doesn't say. Region is one of North America, Latin America, European Union, Europe (non-EU), Middle East, Africa, South & Central Asia, Southeast Asia, East Asia or Oceania. When a posting names only a broad area, Region shows it, e.g. *Europe, Middle East & Africa* or *Asia-Pacific*. *Multiple* means several places |
 | Remote | Y when the posting says it's remote |
+| Degree | Whether the posting asks for a degree. **Required**: a degree is required, with no alternative. **Degree/Experience**: a degree is asked for, but equivalent experience can replace it. **Preferred**: a degree is preferred, recommended or "a plus". **Blank**: the posting doesn't mention a degree, or says none is required. Degree is read from the posting's text, so blank means the posting does not say. When a posting mentions degrees more than once, the strongest wording wins |
 | Flags | Notes from the scoring. See the table below |
 | Link | Opens the job posting |
 | Posted, First Seen | When the job was posted (if the site says) and when DArcane Careers first saw it |
@@ -551,8 +552,8 @@ the same result every time.
 
 ## jobs.xlsx columns
 
-Score, Status, Company, Title, Region, Country, City, Remote, Flags, Link, Posted, First Seen, Applied Date, Follow-up,
-Contact, Notes, Job ID, then hidden: Location (raw), Why Scored, AI Note. The tracking columns (Status, Applied Date, Follow-up, Contact, Notes)
+Score, Status, Company, Title, Region, Country, State, City, Remote, Degree, Flags, Link, Posted, First Seen, Applied Date,
+Follow-up, Contact, Notes, Job ID, then hidden: Location (raw), Why Scored, AI Note. The tracking columns (Status, Applied Date, Follow-up, Contact, Notes)
 are matched to jobs by **Job ID**, so don't change that column. A copy of jobs.xlsx goes to `backups/` before each rewrite.
 
 ## jobhunt.db

@@ -262,8 +262,59 @@ _REG_NAMES = re.compile(r"^(emea|apac|aspac|latam|nam|americas?|europe|asia|afri
 _CITY_IS_COUNTRY = {"Singapore": "Singapore", "Luxembourg": "Luxembourg", "Hong Kong SAR": "Hong Kong", "Macao SAR": "Macao"}
 
 
+_US_CODES = dict(zip("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(),
+    "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|"
+    "Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|"
+    "Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|District of Columbia".split("|")))
+_CA_CODES = dict(zip("AB BC MB NB NL NS NT NU ON PE QC SK YT".split(),
+    "Alberta|British Columbia|Manitoba|New Brunswick|Newfoundland and Labrador|Nova Scotia|Northwest Territories|Nunavut|Ontario|Prince Edward Island|Quebec|Saskatchewan|Yukon".split("|")))
+_AU_CODES = dict(zip("ACT NSW NT QLD SA TAS VIC WA".split(),
+    "Australian Capital Territory|New South Wales|Northern Territory|Queensland|South Australia|Tasmania|Victoria|Western Australia".split("|")))
+_STATE_TABLES = {"United States": _US_CODES, "Canada": _CA_CODES, "Australia": _AU_CODES}
+_STATE_ALIASES = {"californie": "California", "kalifornien": "California", "géorgie": "Georgia", "caroline du nord": "North Carolina", "caroline du sud": "South Carolina", "floride": "Florida", "nouveau-mexique": "New Mexico", "district de columbia": "District of Columbia", "ontário": "Ontario", "district of columbia": "District of Columbia", "washington dc": "District of Columbia", "washington d.c.": "District of Columbia",
+                  "quebec": "Quebec", "québec": "Quebec", "newfoundland": "Newfoundland and Labrador"}
+
+
+def _state_of(seg, country, city):
+    """State / province / county named in one location segment, as a full name ('' if none). Any country."""
+    if not country:
+        return ""
+    table = _STATE_TABLES.get(country)
+    parts = [p.strip() for p in re.split(r",| - |–|\s-\s", re.sub(r"^[A-Za-z]{2}-(?=[A-Z]{2,3}\b)", "", seg)) if p.strip()]
+    if table:
+        names = {v.lower(): v for v in table.values()}
+        names.update(_STATE_ALIASES)
+        for p in reversed(parts):
+            p2 = re.sub(r"^(?:US|USA|CA|CAN|AU|AUS)-", "", p.strip(), flags=re.I)         # "US-TX", "CA-ON"
+            if p2.upper() in table and (len(p2) > 1):
+                return table[p2.upper()]
+            if p2.lower() in names:
+                return names[p2.lower()]
+        m = re.search(r"\b(?:US|USA|CA|CAN|AU|AUS)-([A-Z]{2,3})\b", seg)
+        if m and m.group(1) in table:
+            return table[m.group(1)]
+        low = seg.lower()
+        for n in sorted(names, key=len, reverse=True):                                    # "Mississauga Ontario Canada"
+            if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(n), low):
+                return names[n]
+        return ""
+    clean = [p for p in parts if not re.fullmatch(r"[\d\s]+", p)]
+    if len(clean) >= 3:                                                                   # "City, State, Country"
+        mid = clean[1]
+        if (_fold(mid) != _fold(clean[0]) and not _NAME_IS_COUNTRY(mid) and not _NOISE.match(mid) and not _REG_NAMES.match(mid)
+                and len(mid) < 40):
+            return mid.title() if mid.isupper() else mid
+    return ""
+
+
+def _NAME_IS_COUNTRY(txt):
+    low = _fold(txt)
+    return any(_NAME[c] and _NAME[c].fullmatch(low) for c in GEO)
+
+
+
 def place_info(loc):
-    """Location text -> {'region','country','city'}; each is a single value, 'Multiple', or ''."""
+    """Location text -> {'region','country','state','city'}; each is a single value, 'Multiple', or ''."""
     text = re.sub(r"\[[A-Za-z_]+\]", "", loc or "").strip()
     segs = [s.strip() for s in re.split(r"[;|\n]| / ", text) if s.strip()] or []
     seen = []
@@ -292,14 +343,25 @@ def place_info(loc):
                 last = parts[-1] if len(parts) > 2 else ""
                 if last and last.lower() not in _STATE_SET and not _REG_NAMES.match(last):
                     city = last
-        key = (region, country, city)
+        state = _state_of(s, country, city)
+        if state and city and state.lower() in city.lower() and _fold(state) != _fold(city):      # "Mississauga Ontario Canada"
+            city = city[:city.lower().index(state.lower())].strip(" ,-") or city
+        if state and _fold(state) == _fold(city) and country not in _STATE_TABLES:
+            state = ""
+        if state and not city:                                                                    # "US - California - San Diego", "US-TX-Austin"
+            for p in reversed([p.strip() for p in re.split(r",|\s-\s|-", s) if p.strip()]):
+                if (_fold(p) != _fold(state) and p.upper() not in _US_CODES and p.upper() not in _CA_CODES and not _NAME_IS_COUNTRY(p)
+                        and not _NOISE.match(p) and not _REG_NAMES.match(p) and len(p) > 2 and len(p) < 40):
+                    city = p
+                    break
+        key = (region, country, state, city)
         if key not in seen and any(key):
             seen.append(key)
-    seen = [(r, c, (ci or _CITY_IS_COUNTRY.get(c, ""))) for r, c, ci in seen]
+    seen = [(r, c, st, (ci or _CITY_IS_COUNTRY.get(c, ""))) for r, c, st, ci in seen]
     if not seen:
-        return {"region": "", "country": "", "city": ""}
+        return {"region": "", "country": "", "state": "", "city": ""}
 
     def pick(i):
         vals = {k[i] for k in seen if k[i]}
         return "Multiple" if len(vals) > 1 else (next(iter(vals)) if vals else "")
-    return {"region": pick(0), "country": pick(1), "city": pick(2)}
+    return {"region": pick(0), "country": pick(1), "state": pick(2), "city": pick(3)}

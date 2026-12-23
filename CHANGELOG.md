@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **State column** in the tracker, after Country: the state, province or county, written out in full. The US, Canada
+  and Australia are read from names and codes (`TX`, `US-TX-Austin`, `CA-ON`, French *Californie*); other countries
+  from the middle part of "City, State, Country". *Multiple* when there are several; blank when it can't be told.
+- **Degree column** in the tracker, after Remote, read from the posting's text: *Required*, *Degree/Experience*
+  (equivalent experience can replace the degree), *Preferred*, or blank (not mentioned, or no degree required).
+  The strongest wording in a posting wins.
+- Both columns are worked out when the tracker is written: no database change and no rescore. An existing
+  jobs.xlsx gains them on the next run, and your tracking columns are kept.
+- **Two new career types replace the combined analyst-and-admin one:** *Data analytics* and *Executive and
+  administrative support*, each with its own titles, levels, skills, phrases and search words. Supply chain,
+  pricing and procurement analyst titles are in *Supply chain and operations*. Existing settings files keep
+  working: they hold their own copy of the titles and words, not a link to the career type.
+
 ## [0.3.3] - 2026-12-22
 
 - **Setup lists: ticked means used**, the same as the countries steps. Unticked items are kept for next time

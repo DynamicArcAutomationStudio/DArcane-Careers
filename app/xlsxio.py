@@ -20,7 +20,7 @@ HEAD_FONT = Font(bold=True, color="FFFFFF")
 # (header, db column, width)
 JOB_COLS = [
     ("Score", "_score", 7), ("Status", "status", 14), ("Company", "company", 24), ("Title", "title", 48),
-    ("Region", "_region", 22), ("Country", "_country", 16), ("City", "_city", 18), ("Remote", "_remote", 8),
+    ("Region", "_region", 22), ("Country", "_country", 16), ("State", "_state", 18), ("City", "_city", 18), ("Remote", "_remote", 8), ("Degree", "_degree", 17),
     ("Flags", "_flags", 24), ("Link", "url", 34), ("Posted", "posted", 11), ("First Seen", "first_seen", 11),
     ("Applied Date", "applied_date", 12), ("Follow-up", "followup", 12), ("Contact", "contact", 18), ("Notes", "notes", 40),
     ("Job ID", "id", 20),
@@ -48,6 +48,80 @@ def as_date_text(v):
     if isinstance(v, (datetime, date)):
         return v.strftime("%Y-%m-%d")
     return str(v).strip()
+
+
+# ------------------------------------------------------------------ degree requirement (read from the job description)
+_DEG = re.compile(
+    r"\b(?:bachelor'?s?|baccalaureate|master'?s\s+(?:degree|in|of)|masters\s+(?:degree|in)|master\s+(?:degree|of)|associate'?s?\s+(?:degree|of)|"
+    r"doctorate|ph\.?\s?d\.?|m\.?b\.?a\.?|b\.?sc\.?|m\.?sc\.?|(?:university|college|undergraduate|graduate|post-?graduate|four-year|4-year|two-year|2-year)\s+degree|"
+    r"(?:b\.?s\.?|b\.?a\.?|m\.?s\.?)\s*(?:/\s*(?:b\.?a\.?|b\.?s\.?|m\.?s\.?))?\s+degree|degree)\b", re.I)
+_DEG_NOISE = re.compile(r"degree\s+(?:of|to which|feedback)|\b\d+\s*degrees?\b|360[-\s]?degree|degrees?\s+(?:celsius|fahrenheit)|"
+                        r"(?:high|large|great|good|some|certain|significant|considerable|varying|sufficient|appropriate|reasonable)\s+degree", re.I)
+_DEG_NEG = re.compile(r"\bno\s+(?:formal\s+)?(?:college\s+|university\s+)?degree(?:\s+(?:is\s+)?(?:required|necessary|needed|mandatory))?|degree\s+(?:is\s+)?(?:not|n't)\s+(?:required|necessary|needed|mandatory)|"
+                      r"without\s+a\s+degree|not\s+require\s+a\s+(?:college\s+|university\s+)?degree|degree\s+isn'?t\s+required|degrees?\s+(?:are|is)\s+not\s+(?:required|necessary)", re.I)
+_PREF = re.compile(r"\b(?:preferred|prefer|preferably|a\s+plus|is\s+a\s+plus|nice\s+to\s+have|desirable|desired|ideal|ideally|recommended|suggested|beneficial|"
+                   r"advantageous|a\s+bonus|bonus|helpful|an\s+asset|would\s+be\s+(?:great|an\s+advantage|helpful|a\s+plus)|favou?red|good\s+to\s+have|"
+                   r"(?:considered\s+)?an\s+advantage)\b", re.I)
+_REQ = re.compile(r"\b(?:required|requires?|requirement|must|minimum|mandatory|necessary|essential|need(?:s|ed)?|completed|holds?|holding|possess|"
+                  r"basic\s+qualifications?|at\s+least)\b", re.I)
+_SEC_PREF = re.compile(r"(?:preferred|desired|desirable)\s+(?:qualifications?|skills?|requirements?|experience|education)|nice[-\s]to[-\s]have|bonus\s+points|"
+                       r"good\s+to\s+have|extra\s+credit|what\s+(?:would\s+)?(?:make|sets?)\s+you\s+stand\s+out|great\s+to\s+have|would\s+be\s+a\s+plus", re.I)
+_SEC_REQ = re.compile(r"(?:minimum|basic|required|essential|mandatory)\s+(?:qualifications?|requirements?|skills?)|(?:what|things)\s+you(?:'ll|\s+will)?\s+(?:need|bring|have)|"
+                      r"qualifications?\s*[:\-]|requirements?\s*[:\-]|must[-\s]have|you\s+(?:have|bring|are)\s*[:\-]", re.I)
+_BREAK = re.compile(r"[.;!?](?=\s)|\s[•·▪●■]\s|\s\*\s|\n")
+
+
+_EQUIV = re.compile(r"\bor\s+(?:the\s+)?(?:equivalent|equivalence|comparable|commensurate)\b|\bequivalent\s+(?:\w+\s+){0,2}?(?:experience|education|combination|qualification|training)|"
+                    r"\bin\s+lieu\s+of\b|\bcombination\s+of\s+(?:education|degree|formal)|\band/or\s+(?:equivalent|experience)|\bor\s+(?:\w+\s+){0,2}?experience\b|\bcan\s+substitute|\bmay\s+substitute", re.I)
+
+
+def degree_requirement(text):
+    """Job description -> 'Required', 'Degree/Experience', 'Preferred' or ''.
+    'Degree/Experience' = a degree is asked for but experience (or an equivalent) can replace it, e.g. "Bachelor's or equivalent experience".
+    Each degree mention is judged from the words around it (back to the last sentence break or section heading, forward to the next break):
+    preferred / a plus / desirable / recommended ... or a Preferred-qualifications heading -> Preferred; otherwise Required.
+    'Or equivalent experience' does not make a degree Preferred (it is still a stated minimum). 'No degree required' is ignored."""
+    t = text or ""
+    if not t or not re.search(r"degree|bachelor|master|associate|doctorate|ph\.?d|mba|b\.?sc|m\.?sc", t, re.I):
+        return ""
+    t = _DEG_NEG.sub(lambda m: " " * len(m.group()), t)      # "no degree required" says nothing about a degree; blank it out (same length keeps positions)
+    heads = sorted(m.start() for m in _SEC_PREF.finditer(t)) + sorted(m.start() for m in _SEC_REQ.finditer(t))
+    breaks = [m.end() for m in _BREAK.finditer(t)]
+    import bisect
+    heads.sort()
+    found = set()
+    for m in _DEG.finditer(t):
+        p = m.start()
+        if _DEG_NOISE.search(t[max(0, p - 25):m.end() + 25]):
+            continue
+        i = bisect.bisect_right(breaks, p)
+        lo = max(breaks[i - 1] if i else 0, p - 160)
+        j = bisect.bisect_right(heads, p)
+        if j and heads[j - 1] > lo - 1:          # a section heading inside this stretch starts the clause
+            lo = min(lo, heads[j - 1]) if heads[j - 1] >= p - 160 else lo
+            lo = max(lo, p - 160) if heads[j - 1] < p - 160 else heads[j - 1]
+        hi = breaks[i] if i < len(breaks) else len(t)
+        hi = min(hi, m.end() + 140)
+        for nxt in _DEG.finditer(t, m.end()):           # another degree named further on has its own wording ("Bachelor's, Master's preferred")
+            if nxt.start() >= hi:
+                break
+            if nxt.start() - m.end() >= 18 and not _DEG_NOISE.search(t[max(0, nxt.start() - 25):nxt.end() + 25]):
+                hi = nxt.start()
+                break
+        clause = t[lo:hi]
+        cues = [(abs((c.start() if c.start() >= m.end() else c.end()) - (m.end() if c.start() >= m.end() else p)), 1, "Preferred") for c in _PREF.finditer(t, lo, hi)]
+        cues += [(abs((c.start() if c.start() >= m.end() else c.end()) - (m.end() if c.start() >= m.end() else p)), 0, "Required") for c in _REQ.finditer(t, lo, hi)]
+        if cues:
+            pick = min(cues)[2]                         # the wording closest to the degree decides; a tie goes to Required
+            found.add("Degree/Experience" if pick == "Required" and _EQUIV.search(clause) else pick)
+        else:
+            marks = sorted([(x.start(), "pref") for x in _SEC_PREF.finditer(t)] + [(x.start(), "req") for x in _SEC_REQ.finditer(t)])
+            k = next((kind for pos, kind in reversed(marks) if pos <= p), "")
+            found.add("Preferred" if k == "pref" else ("Degree/Experience" if _EQUIV.search(clause) else "Required"))
+    for v in ("Required", "Degree/Experience", "Preferred"):      # strongest wins
+        if v in found:
+            return v
+    return ""
 
 
 # ------------------------------------------------------------------ sites workbook
@@ -273,7 +347,8 @@ def write_tracker(path, store, sites_cfg, min_score, stale_days=0):
             flags = (flags + "; CLOSED (no longer listed)").strip("; ")
         pi = place_info(r.get("location"))
         r = dict(r, _score=_display_score(r), _flags=flags, _remote="Y" if r.get("remote") else "",
-                 _region=pi["region"], _country=pi["country"], _city=pi["city"])
+                 _region=pi["region"], _country=pi["country"], _state=pi["state"], _city=pi["city"],
+                 _degree=degree_requirement(r.get("description")))
         ri = ws.max_row + 1
         for ci, (h, key, _) in enumerate(JOB_COLS, 1):
             v = r.get(key)
