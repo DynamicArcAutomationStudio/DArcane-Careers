@@ -138,10 +138,10 @@ class ListEditing(unittest.TestCase):
 
 
 class FirstRun(TempDir):
-    def test_first_run_with_analyst_preset(self):
+    def test_first_run_with_data_analytics_preset(self):
         names = [p.stem for _, p in sw.presets()]
         self.assertEqual(names[-1], "blank")
-        analyst = names.index("analyst") + 1
+        analyst = names.index("data-analytics") + 1
         answers = [str(analyst)]
         # titles: add one; title words: keep
         answers += ["Logistics Analyst", "", "", "", ""]  # + lower-priority titles (keep) and their points (keep)
@@ -161,7 +161,7 @@ class FirstRun(TempDir):
             self.assertEqual(sw.main(self.profile, Scripted(answers)), 0)
         prof = yaml.safe_load(self.profile.read_text(encoding="utf-8"))
         self.assertIn("Logistics Analyst", prof["target_titles"])
-        self.assertIn("Supply Chain Analyst", prof["target_titles"])
+        self.assertIn("Data Analyst", prof["target_titles"])
         self.assertEqual(prof["restricted_regions"], ["united states"])
         self.assertEqual(prof["country_bonus"], {"Portugal": 8})
         self.assertEqual(prof["remote_bonus"], 5)
@@ -196,7 +196,7 @@ class FirstRun(TempDir):
 class Rerun(TempDir):
     def setUp(self):
         super().setUp()
-        sw.save(sw.new_profile(dict((p.stem, p) for _, p in sw.presets())["analyst"]), self.profile)
+        sw.save(sw.new_profile(dict((p.stem, p) for _, p in sw.presets())["data-analytics"]), self.profile)
 
     def test_menu_change_one_thing_and_save_with_backup(self):
         answers = ["1", "Category Analyst", "", "", "", "", "s", "y"]
@@ -339,14 +339,14 @@ class Sites(TempDir):
         it = sw.new_profile(presets["it-infrastructure"])
         self.assertTrue(sw.get(it, ("lower_priority_title_terms",)), "the IT preset's lower-priority titles are kept")
         self.assertEqual(sw.get(it, ("lower_priority_points",)), 15)
-        sw.apply_preset(it, presets["analyst"], reset=True)  # starting again from another career type clears them
+        sw.apply_preset(it, presets["data-analytics"], reset=True)  # starting again from another career type clears them
         self.assertEqual(list(sw.get(it, ("lower_priority_title_terms",))), [])
         self.assertEqual(sw.get(sw.new_profile(), ("lower_priority_points",)), 15)
 
 
     def test_new_career_type_clears_unticked_titles(self):
         presets = dict((p.stem, p) for _, p in sw.presets())
-        prof = sw.new_profile(presets["analyst"])
+        prof = sw.new_profile(presets["data-analytics"])
         sw.set_unticked(prof, "target_titles", ["Old Title"])
         sw.set_unticked(prof, "locations_ok", ["london"])
         sw.apply_preset(prof, presets["genetics-genomics-lab"], reset=True)
@@ -356,8 +356,9 @@ class Sites(TempDir):
         self.assertNotIn(sw.UNTICKED, prof, "no unticked items, no section")
     def test_every_preset_has_a_name_and_description(self):
         names = {p.stem for _, p in sw.presets()}
-        self.assertTrue({"analyst", "it-infrastructure", "software-engineering", "finance-accounting",
-                         "supply-chain-operations", "genetics-genomics-lab", "blank"} <= names)
+        self.assertTrue({"data-analytics", "executive-admin", "it-infrastructure", "software-engineering",
+                         "finance-accounting", "supply-chain-operations", "genetics-genomics-lab", "blank"} <= names)
+        self.assertNotIn("analyst", names, "the combined analyst-and-admin type is replaced by the two above")
         for name, p in sw.presets():
             self.assertTrue(name and sw.preset_description(p), p)
             prof = sw.new_profile(p)  # every preset loads into the template
