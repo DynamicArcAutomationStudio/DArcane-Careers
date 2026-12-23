@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-23
 
 - **State column** in the tracker, after Country: the state, province or county, written out in full. The US, Canada
   and Australia are read from names and codes (`TX`, `US-TX-Austin`, `CA-ON`, French *Californie*); other countries
