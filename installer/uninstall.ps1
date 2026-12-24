@@ -14,6 +14,8 @@ if ($answer -notmatch "^(y|yes)$") { Write-Host "Nothing was removed."; exit 0 }
 
 schtasks /Delete /TN DarcaneCareers /F 2>$null | Out-Null
 if (Test-Path $StartMenu) { Remove-Item -Recurse -Force $StartMenu }
+$JobsLink = Join-Path ([Environment]::GetFolderPath("Desktop")) "DArcane Careers jobs.lnk"  # made by Setup
+if (Test-Path $JobsLink) { Remove-Item -Force $JobsLink }
 Set-Location $env:USERPROFILE
 if (Test-Path $AppRoot) { Remove-Item -Recurse -Force $AppRoot }
 Write-Host "DArcane Careers has been removed. Your files are still in $DataDir; delete that folder yourself if you no longer need them."

@@ -18,7 +18,7 @@ import scoring
 import xlsxio
 from store import Store, job_id, now
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 BASE = Path(__file__).resolve().parent
 LOG_FH = None
 
@@ -533,6 +533,23 @@ def cmd_schedule(args):
     return 0
 
 
+def cmd_tracker(args):
+    """Open the job tracker (jobs.xlsx). The desktop and Start menu shortcuts run this."""
+    import shortcuts
+    import sitetool
+    try:
+        out = load_profile(args.profile)["_paths"]["out"]
+    except SystemExit as e:
+        shortcuts.tell(str(e.code))
+        return 1
+    if not Path(out).exists():
+        shortcuts.tell(f"Your job tracker isn't made yet. The first run makes it:\n{out}\n\n"
+                       "Start 'DArcane Careers Run now', or wait for the daily run.")
+        return 1
+    sitetool.open_file(out)
+    return 0
+
+
 def cmd_browser(args):
     import browser
     return browser.install()
@@ -585,10 +602,14 @@ def main():
     sc.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
     sc.add_argument("time", nargs="?", help="time of day for 'on', e.g. 07:30")
     sub.add_parser("browser-install", help="download the browser engine for JavaScript-only sites")
-    args = ap.parse_args(["setup"] if paths.setup_app() else None)  # DarcaneCareersSetup.exe only ever opens Setup
+    sub.add_parser("tracker", help="open your job tracker (jobs.xlsx)")
+    argv = None
+    if paths.setup_app():  # DarcaneCareersSetup.exe opens Setup, or the tracker for the jobs shortcut
+        argv = sys.argv[1:] if sys.argv[-1:] == ["tracker"] else ["setup"]
+    args = ap.parse_args(argv)
     cmds = {"init": cmd_init, "run": cmd_run, "rescore": cmd_rescore, "check": cmd_check, "diagnose": cmd_diagnose,
             "discover": cmd_discover, "dump": cmd_dump, "setup": cmd_setup, "sites": cmd_sites,
-            "schedule": cmd_schedule, "browser-install": cmd_browser}
+            "schedule": cmd_schedule, "browser-install": cmd_browser, "tracker": cmd_tracker}
     pause = (args.pause or (args.cmd is None and paths.frozen())) and not paths.setup_app()  # a shortcut or a double-click
     try:
         return cmds[args.cmd or "setup"](args)

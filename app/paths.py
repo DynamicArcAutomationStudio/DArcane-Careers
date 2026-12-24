@@ -67,8 +67,25 @@ def resource(*parts):
     return RESOURCE_DIR.joinpath(*parts)
 
 
+STORE_ALIASES = {"console": "darcane.exe", "setup": "darcane-setup.exe"}  # declared in the Store package's manifest
+
+
+def store_package():
+    """True when running from the Microsoft Store package. Windows keeps those programs in WindowsApps, where a
+    scheduled task or shortcut can't start them directly, so they are started by their Store alias instead."""
+    return frozen() and "\\windowsapps\\" in str(Path(sys.executable)).lower()
+
+
+def store_alias(kind):
+    """The full path of a Store alias: the small starter Windows puts in %LOCALAPPDATA%\\Microsoft\\WindowsApps."""
+    local = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+    return Path(local) / "Microsoft" / "WindowsApps" / STORE_ALIASES[kind]
+
+
 def self_command(*args):
     """The command line that starts DArcane Careers itself. Used by the daily schedule and shortcuts."""
+    if store_package():
+        return [str(store_alias("console")), *args]
     if frozen():
         exe = Path(sys.executable)
         if exe.stem.lower().endswith("setup"):  # the windowed Setup app: run commands with the console app beside it
