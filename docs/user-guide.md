@@ -86,6 +86,7 @@ The installer adds a **DArcane Careers** folder to your Start menu:
 |---|---|
 | DArcane Careers Setup | Change what DArcane Careers looks for, your sites list, the daily run |
 | DArcane Careers Run now | Check all career sites now |
+| DArcane Careers jobs | Opens your job tracker, `jobs.xlsx`. To pin it to the taskbar, right-click it and choose **Pin to taskbar** |
 | My DArcane Careers files | Opens your DarcaneCareers folder with your tracker |
 | DArcane Careers User Guide | This guide |
 | Uninstall DArcane Careers | Removes the program; keeps your files |
@@ -221,7 +222,7 @@ Extra spaces and stray marks at the start (such as `-` or `*`) are tidied away w
 | **8. Extra points and other places** | Extra points for a country; other place words | For example Portugal +8, or a city such as london. |
 | **9. Pay, search words and tracker** | Minimum salary in USD; search words for Workday and Oracle sites; where jobs.xlsx is saved | The salary floor only applies when a posting states a USD figure. **Fill in from my job titles** suggests search words. A OneDrive, Google Drive or iCloud folder lets you read the tracker on your phone. |
 | **10. Sites list** | Start with the shared list; open it in Excel; check it; add one site; start over | See [Managing your sites list](#managing-your-sites-list). |
-| **11. Daily run and finish** | The time of the daily run; the browser engine | The browser engine is a one-time 150 MB download for sites built entirely in JavaScript. |
+| **11. Daily run and finish** | The time of the daily run; the browser engine; a desktop shortcut to your job tracker | The browser engine is a one-time 150 MB download for sites built entirely in JavaScript. The desktop shortcut box is ticked the first time; untick it to remove the shortcut. |
 
 ![Choosing countries by region](images/setup-countries.png)
 
@@ -469,6 +470,7 @@ Run `darcane --help` or `darcane <command> --help` for the full list.
 | `darcane check [--only TEXT] [--browser]` | Test every site without saving anything; writes `site_check.xlsx` with suggested fixes |
 | `darcane diagnose <url> [--browser]` | Explain why one URL does or doesn't work |
 | `darcane discover [--only TEXT] [--all]` | For sites returning nothing, open them in the browser engine and report which hiring platform they use. Writes `discovery.xlsx` |
+| `darcane tracker` | Open your job tracker, `jobs.xlsx` (what the **DArcane Careers jobs** shortcuts run) |
 | `darcane dump` | Write every job in the database to `jobs_all.xlsx`, including low scores |
 | `darcane sites add <url> [--company NAME]` | Add a site, detecting its platform |
 | `darcane sites check` | List problems. Exit code 1 if any |

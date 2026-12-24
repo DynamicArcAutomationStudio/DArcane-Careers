@@ -214,6 +214,23 @@ class Window(unittest.TestCase):
         a.save()
         self.assertNotIn("setup_unticked", self.saved())
 
+    def test_desktop_shortcut_to_the_tracker(self):
+        import shortcuts
+        a = self.app()
+        with mock.patch.object(shortcuts, "has_shortcut", return_value=False), \
+                mock.patch.object(shortcuts, "make_shortcut") as make:
+            a.go(10)
+            self.assertTrue(a.desktop_var.get(), "ticked on a first run")
+            a.save()
+        make.assert_called_once_with(a.profile_path)
+        with mock.patch.object(shortcuts, "has_shortcut", return_value=True), \
+                mock.patch.object(shortcuts, "remove_shortcut") as remove:
+            a.go(10)
+            self.assertTrue(a.desktop_var.get(), "ticked while the shortcut is there")
+            a.desktop_var.set(False)
+            a.save()
+        remove.assert_called_once()
+
     def test_unticked_country_points_are_kept_but_not_used(self):
         a = self.app()
         a.go(7)

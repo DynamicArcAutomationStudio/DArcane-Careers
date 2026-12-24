@@ -46,12 +46,17 @@ Source: "..\dist\docs\DArcane-Careers-User-Guide.pdf"; DestDir: "{app}\docs"; Fl
 [Icons]
 Name: "{group}\DArcane Careers Setup"; Filename: "{app}\DarcaneCareersSetup.exe"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Change what DArcane Careers looks for"
 Name: "{group}\DArcane Careers Run now"; Filename: "{app}\DarcaneCareers.exe"; Parameters: "--pause run"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Check all career sites now"
+Name: "{group}\DArcane Careers jobs"; Filename: "{app}\DarcaneCareersSetup.exe"; Parameters: "tracker"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Open your job tracker (jobs.xlsx)"
 Name: "{group}\My DArcane Careers files"; Filename: "{%USERPROFILE}\DarcaneCareers"; Comment: "Your tracker, sites list and settings"
 Name: "{group}\DArcane Careers User Guide"; Filename: "{app}\docs\DArcane-Careers-User-Guide.pdf"; Check: GuideExists
 Name: "{group}\Uninstall DArcane Careers"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "{app}\DarcaneCareersSetup.exe"; Description: "Start DArcane Careers Setup now"; Flags: postinstall nowait skipifsilent
+
+[UninstallDelete]
+; The desktop shortcut to the job tracker that Setup can make. Your files are kept.
+Type: files; Name: "{userdesktop}\DArcane Careers jobs.lnk"
 
 [UninstallRun]
 ; Remove the daily task. Your files in %USERPROFILE%\DarcaneCareers are kept.

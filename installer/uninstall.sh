@@ -16,6 +16,9 @@ fi
 rm -f "$HOME/.local/bin/darcane"
 rm -rf "$HOME/Applications/DArcane Careers"
 rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/darcane-careers-setup.desktop" \
-      "${XDG_DATA_HOME:-$HOME/.local/share}/applications/darcane-careers-run.desktop"
+      "${XDG_DATA_HOME:-$HOME/.local/share}/applications/darcane-careers-run.desktop" \
+      "${XDG_DATA_HOME:-$HOME/.local/share}/applications/darcane-careers-tracker.desktop"
+DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"   # the shortcut Setup can make
+rm -f "$DESKTOP/darcane-careers-jobs.desktop" "$HOME/Desktop/DArcane Careers jobs.command"
 rm -rf "$APP_ROOT"
 echo "DArcane Careers has been removed. Your files are still in $HOME/DarcaneCareers; delete that folder yourself if you no longer need them."

@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **Job tracker shortcuts:** a **DArcane Careers jobs** entry in the Start menu (installer and script install) and
+  the Linux applications menu opens `jobs.xlsx`. Setup's last step can put the same shortcut on the desktop
+  (ticked the first time). It runs without a console window and explains when the first run hasn't made the
+  tracker yet. Uninstalling removes the desktop shortcut; your files are kept.
+- New command `darcane tracker`, which opens the job tracker.
+
 ## [0.4.0] - 2026-12-23
 
 - **State column** in the tracker, after Country: the state, province or county, written out in full. The US, Canada

@@ -137,7 +137,7 @@ fi
 if [ "$OS" = mac ]; then
     LAUNCH="$HOME/Applications/DArcane Careers"
     mkdir -p "$LAUNCH"
-    for pair in "DArcane Careers Setup:setup" "DArcane Careers Run now:run"; do
+    for pair in "DArcane Careers Setup:setup" "DArcane Careers Run now:run" "DArcane Careers jobs:tracker"; do
         name="${pair%%:*}"; cmd="${pair#*:}"
         printf '#!/bin/sh\n"%s" --pause %s\n' "$BIN_DIR/darcane" "$cmd" > "$LAUNCH/$name.command"
         chmod +x "$LAUNCH/$name.command"
@@ -147,12 +147,13 @@ if [ "$OS" = mac ]; then
 else
     APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     mkdir -p "$APPS"
-    for pair in "DArcane Careers Setup:setup:Change what DArcane Careers looks for" "DArcane Careers Run now:run:Check all career sites now"; do
+    for pair in "DArcane Careers Setup:setup:Change what DArcane Careers looks for" "DArcane Careers Run now:run:Check all career sites now" \
+                "DArcane Careers jobs:tracker:Open your job tracker (jobs.xlsx)"; do
         name="${pair%%:*}"; rest="${pair#*:}"; cmd="${rest%%:*}"; desc="${rest#*:}"
         file="$APPS/darcane-careers-$cmd.desktop"
-        if [ "$cmd" = setup ] && [ "$HAS_TK" = 1 ]; then   # the Setup window needs no terminal
-            printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec="%s" setup\nIcon=%s\nTerminal=false\nCategories=Office;\n' \
-                "$name" "$desc" "$BIN_DIR/darcane" "$APP_DIR/assets/darcane.png" > "$file"
+        if [ "$cmd" != run ] && [ "$HAS_TK" = 1 ]; then   # Setup and the tracker need no terminal
+            printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec="%s" %s\nIcon=%s\nTerminal=false\nCategories=Office;\n' \
+                "$name" "$desc" "$BIN_DIR/darcane" "$cmd" "$APP_DIR/assets/darcane.png" > "$file"
         else
             printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec="%s" --pause %s\nIcon=%s\nTerminal=true\nCategories=Office;\n' \
                 "$name" "$desc" "$BIN_DIR/darcane" "$cmd" "$APP_DIR/assets/darcane.png" > "$file"

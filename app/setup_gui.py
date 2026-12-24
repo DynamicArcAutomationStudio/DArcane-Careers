@@ -1335,8 +1335,20 @@ class SetupApp:
                        command=lambda: CommandWindow(self, "Downloading the browser engine", ["browser-install"])).pack(
                 anchor="w", pady=4)
 
+        import shortcuts
+        sc = ttk.Frame(self.body)
+        sc.grid(row=2, column=0, sticky="w", pady=(0, 18))
+        ttk.Label(sc, text="Job tracker shortcut", style="Section.TLabel").pack(anchor="w")
+        self.desktop_var = tk.BooleanVar(value=shortcuts.has_shortcut() or self.first_run)
+        ttk.Checkbutton(sc, text="Put a shortcut to my job tracker (jobs.xlsx) on the desktop",
+                        variable=self.desktop_var).pack(anchor="w", pady=(2, 2))
+        where = ("It is also in the Start menu as 'DArcane Careers jobs'. To pin it to the taskbar, "
+                 "right-click it and choose Pin to taskbar." if sys.platform.startswith("win") else
+                 "It opens jobs.xlsx in your spreadsheet program. The tracker is made by the first run.")
+        ttk.Label(sc, text=where, style="Note.TLabel", wraplength=self.px(760), justify="left").pack(anchor="w")
+
         fin = ttk.Frame(self.body)
-        fin.grid(row=2, column=0, sticky="w")
+        fin.grid(row=3, column=0, sticky="w")
         ttk.Label(fin, text="Finish", style="Section.TLabel").pack(anchor="w")
         ttk.Label(fin, text="Click Save and close. You can open DArcane Careers Setup again whenever you want "
                   "to change something.", style="Help.TLabel", wraplength=self.px(760)).pack(anchor="w")
@@ -1403,6 +1415,7 @@ class SetupApp:
         exists = self.profile_path.exists()
         diff = self._changes()
         if exists and not diff:
+            self._apply_shortcut()
             if not finishing:
                 messagebox.showinfo("Nothing to save", "Nothing has changed since you last saved.", parent=self.root)
             return True
@@ -1414,6 +1427,7 @@ class SetupApp:
         sw.save(self.prof, self.profile_path)
         self.before = sw.load(self.profile_path)
         self._refresh_daily_run()
+        self._apply_shortcut()
         self.first_run = False
         self._show_state()
         db = self.data_dir / str(self.value("files.db_file", "jobhunt.db") or "jobhunt.db")
@@ -1429,6 +1443,19 @@ class SetupApp:
             messagebox.showinfo("Saved", "Your settings are saved. New matching jobs appear after the next run.",
                                 parent=self.root)
         return True
+
+    def _apply_shortcut(self):
+        """Make or remove the desktop shortcut to the job tracker, as ticked on the last step."""
+        import shortcuts
+        if not hasattr(self, "desktop_var"):  # the last step was never shown
+            return
+        try:
+            if self.desktop_var.get() and not shortcuts.has_shortcut():
+                shortcuts.make_shortcut(self.profile_path)
+            elif not self.desktop_var.get() and shortcuts.has_shortcut():
+                shortcuts.remove_shortcut()
+        except OSError as e:
+            messagebox.showwarning("Desktop shortcut", f"The desktop shortcut could not be changed:\n{e}", parent=self.root)
 
     def _refresh_daily_run(self):
         """A daily run set up by an older version keeps its old command; rewrite it so it uses the Day column."""
