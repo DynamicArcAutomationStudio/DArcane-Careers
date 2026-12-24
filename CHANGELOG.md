@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.1] - 2026-12-25
 
 - **Job tracker shortcuts:** a **DArcane Careers jobs** entry in the Start menu (installer and script install) and
   the Linux applications menu opens `jobs.xlsx`. Setup's last step can put the same shortcut on the desktop
