@@ -76,6 +76,29 @@ class DesktopShortcut(unittest.TestCase):
         self.assertTrue(cmd[1].endswith("jobhunt.py"))
 
 
+class StorePackage(unittest.TestCase):
+    """From the Store, the daily run and the shortcuts start the program by its Store alias."""
+
+    def test_aliases_are_used(self):
+        import paths
+        exe = r"C:\Program Files\WindowsApps\DynamicArcGroup.DArcaneCareers_0.4.1.0_x64__abc\DarcaneCareers.exe"
+        with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(sys, "executable", exe), \
+                mock.patch.dict(os.environ, {"LOCALAPPDATA": r"C:\Users\me\AppData\Local"}):
+            self.assertTrue(paths.store_package())
+            run = paths.self_command("run", "--today")
+            self.assertTrue(run[0].endswith("WindowsApps" + os.sep + "darcane.exe") or run[0].endswith("darcane.exe"))
+            self.assertIn("Microsoft", run[0])
+            self.assertEqual(run[1:], ["run", "--today"])
+            self.assertTrue(shortcuts.gui_command("tracker")[0].endswith("darcane-setup.exe"))
+
+    def test_normal_installs_do_not(self):
+        import paths
+        exe = r"C:\Users\me\AppData\Local\Programs\DArcane Careers\DarcaneCareers.exe"
+        with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(sys, "executable", exe):
+            self.assertFalse(paths.store_package())
+            self.assertEqual(paths.self_command("run")[0], exe)
+
+
 class Installers(unittest.TestCase):
     def test_start_menu_entries(self):
         iss = (ROOT / "installer" / "darcane.iss").read_text(encoding="utf-8")

@@ -19,6 +19,8 @@ DESCRIPTION = "Open your DArcane Careers job tracker (jobs.xlsx)"
 
 def gui_command(*args):
     """The command line that starts DArcane Careers without a console window."""
+    if paths.store_package():
+        return [str(paths.store_alias("setup")), *args]
     exe = Path(sys.executable)
     if paths.frozen():
         if not exe.stem.lower().endswith("setup"):

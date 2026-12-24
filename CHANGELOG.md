@@ -9,6 +9,9 @@ All notable changes are listed here. Versions follow [semantic versioning](https
   (ticked the first time). It runs without a console window and explains when the first run hasn't made the
   tracker yet. Uninstalling removes the desktop shortcut; your files are kept.
 - New command `darcane tracker`, which opens the job tracker.
+- Groundwork for the Microsoft Store version: when run from the Store, the daily run and the shortcuts start
+  the program by its Store alias (`darcane.exe`, `darcane-setup.exe`), because Windows doesn't let a
+  scheduled task start a program inside the Store's install folder.
 
 ## [0.4.0] - 2026-12-23
 
