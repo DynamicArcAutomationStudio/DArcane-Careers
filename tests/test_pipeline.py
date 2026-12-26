@@ -144,7 +144,7 @@ class TestPipeline(unittest.TestCase):
         self.assertGreater(titles["Director of IT Service Delivery"]["Score"], 70)
         self.assertEqual(rows[0]["Title"], "Director of IT Service Delivery")  # sorted best-first
         self.assertIn("Region-restricted", titles["Technology Risk Manager"]["Flags"])  # remote, US only
-        self.assertTrue(titles["Director of IT Service Delivery"]["Link"].startswith("https://"))
+        self.assertTrue(titles["Director of IT Service Delivery"]["View job"].startswith("https://"))
         # sites health sheet shows the broken site
         sites = {r[0].value: [c.value for c in r] for r in wb["Sites"].iter_rows(min_row=2)}
         self.assertEqual(sites["Broken"][5], "FAILED")

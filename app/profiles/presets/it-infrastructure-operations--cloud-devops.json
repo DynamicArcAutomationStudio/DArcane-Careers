@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "IT infrastructure and operations",
+  "family_id": "it-infrastructure-operations",
+  "role": "Cloud and DevOps engineering",
+  "role_id": "cloud-devops",
+  "description": "Cloud platforms, automation, reliability and DevOps.",
+  "examples": [
+    "Cloud Engineer",
+    "DevOps Engineer",
+    "Site Reliability Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Cloud Engineer",
+      "DevOps Engineer",
+      "Site Reliability Engineer",
+      "Cloud Architect",
+      "Platform Engineer",
+      "Cloud Infrastructure Engineer",
+      "Senior DevOps Engineer",
+      "Cloud Operations Engineer",
+      "Release Engineer",
+      "Infrastructure Automation Engineer"
+    ],
+    "title_keywords": [
+      "cloud engineer",
+      "devops",
+      "site reliability",
+      "cloud architect",
+      "platform engineer",
+      "cloud infrastructure"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "software engineer",
+      "data scientist"
+    ],
+    "keywords_must": [
+      "aws",
+      "azure",
+      "kubernetes",
+      "terraform",
+      "ci/cd"
+    ],
+    "keywords_nice": [
+      "docker",
+      "ansible",
+      "python",
+      "gcp",
+      "jenkins",
+      "github actions",
+      "prometheus",
+      "linux",
+      "helm"
+    ],
+    "workday_search_terms": [
+      "cloud engineer",
+      "devops",
+      "site reliability",
+      "cloud architect",
+      "platform engineer",
+      "cloud infrastructure"
+    ]
+  }
+}

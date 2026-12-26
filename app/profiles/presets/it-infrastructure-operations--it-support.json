@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "IT infrastructure and operations",
+  "family_id": "it-infrastructure-operations",
+  "role": "IT support and service desk",
+  "role_id": "it-support",
+  "description": "Help desk, desktop and end-user support.",
+  "examples": [
+    "IT Support Specialist",
+    "Help Desk Technician",
+    "Service Desk Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "IT Support Specialist",
+      "Help Desk Technician",
+      "Service Desk Analyst",
+      "Desktop Support Technician",
+      "Technical Support Specialist",
+      "IT Support Analyst",
+      "End User Support Specialist",
+      "Help Desk Analyst",
+      "Desktop Support Engineer",
+      "IT Service Desk Technician"
+    ],
+    "title_keywords": [
+      "it support",
+      "help desk",
+      "service desk",
+      "desktop support",
+      "technical support",
+      "end user"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "software engineer",
+      "data scientist",
+      "customer service representative",
+      "call center"
+    ],
+    "keywords_must": [
+      "troubleshooting",
+      "windows",
+      "active directory",
+      "ticketing",
+      "customer service"
+    ],
+    "keywords_nice": [
+      "microsoft 365",
+      "servicenow",
+      "jira",
+      "mac os",
+      "remote support",
+      "itil",
+      "intune",
+      "hardware",
+      "vpn"
+    ],
+    "workday_search_terms": [
+      "it support",
+      "help desk",
+      "service desk",
+      "desktop support",
+      "technical support",
+      "end user"
+    ]
+  }
+}

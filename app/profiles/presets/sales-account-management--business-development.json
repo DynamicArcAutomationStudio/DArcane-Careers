@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Sales and account management",
+  "family_id": "sales-account-management",
+  "role": "Business development",
+  "role_id": "business-development",
+  "description": "Finding partners and new business.",
+  "examples": [
+    "Business Development Manager",
+    "Business Development Representative",
+    "Sales Development Representative"
+  ],
+  "values": {
+    "target_titles": [
+      "Business Development Manager",
+      "Business Development Representative",
+      "Sales Development Representative",
+      "Business Development Executive",
+      "Partnerships Manager",
+      "Senior Business Development Manager",
+      "Channel Manager",
+      "Director of Business Development",
+      "Partner Manager",
+      "Lead Generation Specialist"
+    ],
+    "title_keywords": [
+      "business development",
+      "sales development",
+      "partnerships",
+      "channel manager",
+      "partner manager",
+      "lead generation",
+      "bdr",
+      "sdr"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "accountant",
+      "driver",
+      "technician"
+    ],
+    "keywords_must": [
+      "business development",
+      "prospecting",
+      "lead generation",
+      "partnerships",
+      "crm"
+    ],
+    "keywords_nice": [
+      "salesforce",
+      "linkedin sales navigator",
+      "outreach",
+      "cold email",
+      "pipeline",
+      "negotiation",
+      "go-to-market",
+      "channel"
+    ],
+    "workday_search_terms": [
+      "business development",
+      "sales development",
+      "partnerships",
+      "channel manager",
+      "partner manager",
+      "lead generation"
+    ]
+  }
+}

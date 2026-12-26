@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Finance and accounting",
+  "family_id": "finance-accounting",
+  "role": "Accounts payable, receivable and payroll",
+  "role_id": "accounts-payable-receivable",
+  "description": "Transaction processing, billing, collections and payroll.",
+  "examples": [
+    "Accounts Payable Specialist",
+    "Accounts Receivable Specialist",
+    "Accounts Payable Clerk"
+  ],
+  "values": {
+    "target_titles": [
+      "Accounts Payable Specialist",
+      "Accounts Receivable Specialist",
+      "Accounts Payable Clerk",
+      "Billing Specialist",
+      "Collections Specialist",
+      "Payroll Specialist",
+      "Accounts Payable Manager",
+      "Credit Analyst",
+      "Bookkeeper",
+      "Accounts Receivable Manager"
+    ],
+    "title_keywords": [
+      "accounts payable",
+      "accounts receivable",
+      "billing",
+      "collections",
+      "payroll",
+      "bookkeeper",
+      "credit analyst"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "developer",
+      "technician"
+    ],
+    "keywords_must": [
+      "accounts payable",
+      "accounts receivable",
+      "invoice processing",
+      "reconciliation",
+      "excel"
+    ],
+    "keywords_nice": [
+      "quickbooks",
+      "sap",
+      "oracle",
+      "netsuite",
+      "adp",
+      "workday",
+      "vendor management",
+      "cash application",
+      "expense reports"
+    ],
+    "workday_search_terms": [
+      "accounts payable",
+      "accounts receivable",
+      "billing",
+      "collections",
+      "payroll",
+      "bookkeeper"
+    ]
+  }
+}

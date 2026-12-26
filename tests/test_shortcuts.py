@@ -21,7 +21,7 @@ class Tracker(unittest.TestCase):
         self.env.start()
         self.profile = self.tmp / "profile.yaml"
         presets = dict((p.stem, p) for _, p in sw.presets())
-        sw.save(sw.new_profile(presets["data-analytics"]), self.profile)
+        sw.save(sw.new_profile(presets["data-analytics-bi--data-analyst"]), self.profile)
 
     def tearDown(self):
         self.env.stop()

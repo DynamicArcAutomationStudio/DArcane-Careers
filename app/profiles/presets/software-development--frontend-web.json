@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Software development",
+  "family_id": "software-development",
+  "role": "Front-end and web developer",
+  "role_id": "frontend-web",
+  "description": "Web and user interface development.",
+  "examples": [
+    "Front End Developer",
+    "Frontend Engineer",
+    "Web Developer"
+  ],
+  "values": {
+    "target_titles": [
+      "Front End Developer",
+      "Frontend Engineer",
+      "Web Developer",
+      "Senior Front End Engineer",
+      "UI Developer",
+      "React Developer",
+      "JavaScript Developer",
+      "Full Stack Web Developer",
+      "Web Application Developer",
+      "User Interface Engineer"
+    ],
+    "title_keywords": [
+      "front end",
+      "frontend",
+      "web developer",
+      "ui developer",
+      "react",
+      "javascript"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "technician"
+    ],
+    "keywords_must": [
+      "javascript",
+      "html",
+      "css",
+      "react",
+      "git"
+    ],
+    "keywords_nice": [
+      "typescript",
+      "angular",
+      "vue",
+      "responsive design",
+      "accessibility",
+      "webpack",
+      "rest api",
+      "jest",
+      "figma"
+    ],
+    "workday_search_terms": [
+      "front end",
+      "frontend",
+      "web developer",
+      "ui developer",
+      "react",
+      "javascript"
+    ]
+  }
+}

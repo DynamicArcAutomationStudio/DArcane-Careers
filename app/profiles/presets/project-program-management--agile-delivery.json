@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Project and program management",
+  "family_id": "project-program-management",
+  "role": "Agile and scrum delivery",
+  "role_id": "agile-delivery",
+  "description": "Scrum master, agile coach and product delivery roles.",
+  "examples": [
+    "Scrum Master",
+    "Agile Coach",
+    "Agile Project Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Scrum Master",
+      "Agile Coach",
+      "Agile Project Manager",
+      "Release Manager",
+      "Delivery Lead",
+      "Product Owner",
+      "Senior Scrum Master",
+      "Agile Delivery Manager",
+      "Release Train Engineer",
+      "Agile Program Manager"
+    ],
+    "title_keywords": [
+      "scrum master",
+      "agile coach",
+      "agile",
+      "release manager",
+      "delivery lead",
+      "product owner",
+      "release train"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "developer"
+    ],
+    "keywords_must": [
+      "scrum",
+      "agile",
+      "jira",
+      "sprint",
+      "kanban"
+    ],
+    "keywords_nice": [
+      "safe",
+      "csm",
+      "psm",
+      "retrospective",
+      "backlog",
+      "confluence",
+      "okr",
+      "ceremonies"
+    ],
+    "workday_search_terms": [
+      "scrum master",
+      "agile coach",
+      "agile",
+      "release manager",
+      "delivery lead",
+      "product owner"
+    ]
+  }
+}

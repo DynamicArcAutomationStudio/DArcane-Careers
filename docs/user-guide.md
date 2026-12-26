@@ -212,7 +212,7 @@ Extra spaces and stray marks at the start (such as `-` or `*`) are tidied away w
 
 | Step | What you choose | Tips |
 |---|---|---|
-| **1. Career type** | A starting point: *Data analytics*, *Executive and administrative support*, *Finance and accounting*, *Genetics and genomics laboratory*, *IT infrastructure and service management leadership*, *Software engineering*, *Supply chain and operations*, or *Start from scratch* | It fills in typical titles, levels, skills and search words, which you then adjust. Later, you can start again from another career type here: your countries, sites and daily run stay the same. |
+| **1. Career type** | A career family and a role, such as *Data analytics and business intelligence: Data analyst* or *Laboratory: Genetics and genomics laboratory* (79 roles in 20 families), or *Custom / Start from scratch* | Picking a role replaces the titles, levels, skills, hide-a-job words and search words with that role's, which you then adjust. Your countries, pay, sites and daily run stay the same. |
 | **2. Job titles** | Titles you want; title words; titles to rank lower | Full titles score highest. Title words give partial credit, so "supply chain" also catches "Supply Chain Planner". *Titles to rank lower* are titles you want to see but rank lower: they stay in your tracker, lose 15 points (you can change that) and are flagged *Lower priority*. |
 | **3. Level** | Levels you want; levels that are fine; stretch levels; words that rule a title out | Put "intern" or "sales" in *rule out* to drop those jobs completely. |
 | **4. Skills** | Key skills; nice-to-have skills; phrases that cost points | Looked for in the job title and description. A key skill found earns 2 points, a nice-to-have 1. 8 points earn the full skills score. Each "costs points" phrase found takes 10 points off. |
@@ -584,3 +584,7 @@ Change it in Setup or with `darcane schedule`. Uninstalling removes it.
 - **Security problems:** report them privately; see `SECURITY.md` on GitHub.
 
 Support is given in spare time, through GitHub only. DArcane Careers is provided under the GNU GPL v3, **without any warranty**.
+
+## Credits
+
+This product includes information from the O*NET Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 license. O*NET is a trademark of USDOL/ETA. DArcane Careers has modified this information. USDOL/ETA has not approved, endorsed, or tested these modifications.

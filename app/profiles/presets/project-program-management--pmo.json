@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "family": "Project and program management",
+  "family_id": "project-program-management",
+  "role": "PMO and project controls",
+  "role_id": "pmo",
+  "description": "Project office, reporting, planning and controls.",
+  "examples": [
+    "PMO Analyst",
+    "PMO Manager",
+    "Project Controls Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "PMO Analyst",
+      "PMO Manager",
+      "Project Controls Analyst",
+      "Project Controller",
+      "Project Scheduler",
+      "Project Analyst",
+      "PMO Lead",
+      "Project Planning Analyst",
+      "Portfolio Analyst",
+      "Director of PMO"
+    ],
+    "title_keywords": [
+      "pmo",
+      "project controls",
+      "project analyst",
+      "project scheduler",
+      "portfolio analyst",
+      "project planning"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "developer"
+    ],
+    "keywords_must": [
+      "pmo",
+      "reporting",
+      "project controls",
+      "scheduling",
+      "budget tracking"
+    ],
+    "keywords_nice": [
+      "primavera",
+      "ms project",
+      "earned value",
+      "smartsheet",
+      "power bi",
+      "excel",
+      "governance",
+      "risk register"
+    ],
+    "workday_search_terms": [
+      "pmo",
+      "project controls",
+      "project analyst",
+      "project scheduler",
+      "portfolio analyst",
+      "project planning"
+    ]
+  }
+}

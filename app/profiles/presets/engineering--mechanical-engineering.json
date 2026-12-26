@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Engineering",
+  "family_id": "engineering",
+  "role": "Mechanical engineering",
+  "role_id": "mechanical-engineering",
+  "description": "Design, analysis and development of mechanical systems.",
+  "examples": [
+    "Mechanical Engineer",
+    "Senior Mechanical Engineer",
+    "Design Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Mechanical Engineer",
+      "Senior Mechanical Engineer",
+      "Design Engineer",
+      "Mechanical Design Engineer",
+      "Product Development Engineer",
+      "HVAC Design Engineer",
+      "Mechanical Engineer II",
+      "Project Engineer",
+      "Manufacturing Design Engineer",
+      "Principal Mechanical Engineer"
+    ],
+    "title_keywords": [
+      "mechanical engineer",
+      "design engineer",
+      "mechanical design",
+      "product development engineer",
+      "hvac",
+      "project engineer"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "help desk"
+    ],
+    "keywords_must": [
+      "solidworks",
+      "cad",
+      "mechanical design",
+      "gd&t",
+      "fea"
+    ],
+    "keywords_nice": [
+      "autocad",
+      "creo",
+      "ansys",
+      "thermodynamics",
+      "prototyping",
+      "pdm",
+      "bill of materials",
+      "inventor",
+      "root cause"
+    ],
+    "workday_search_terms": [
+      "mechanical engineer",
+      "design engineer",
+      "mechanical design",
+      "product development engineer",
+      "hvac",
+      "project engineer"
+    ]
+  }
+}

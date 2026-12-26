@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Manufacturing management",
+  "family_id": "manufacturing-management",
+  "role": "Environmental, health and safety",
+  "role_id": "ehs-management",
+  "description": "EHS programs, safety and environmental compliance.",
+  "examples": [
+    "EHS Manager",
+    "Safety Manager",
+    "Environmental Health and Safety Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "EHS Manager",
+      "Safety Manager",
+      "Environmental Health and Safety Specialist",
+      "EHS Specialist",
+      "Safety Coordinator",
+      "Environmental Manager",
+      "Director of EHS",
+      "Safety Specialist",
+      "Industrial Hygienist",
+      "Environmental Compliance Specialist"
+    ],
+    "title_keywords": [
+      "ehs",
+      "safety manager",
+      "environmental health and safety",
+      "safety specialist",
+      "environmental manager",
+      "industrial hygienist",
+      "environmental compliance",
+      "safety coordinator"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "recruiter",
+      "accountant",
+      "marketing",
+      "nurse"
+    ],
+    "keywords_must": [
+      "osha",
+      "safety",
+      "environmental compliance",
+      "incident investigation",
+      "training"
+    ],
+    "keywords_nice": [
+      "iso 14001",
+      "iso 45001",
+      "csp",
+      "risk assessment",
+      "ppe",
+      "epa",
+      "audits",
+      "behavior based safety",
+      "workers compensation"
+    ],
+    "workday_search_terms": [
+      "ehs",
+      "safety manager",
+      "environmental health and safety",
+      "safety specialist",
+      "environmental manager",
+      "industrial hygienist"
+    ]
+  }
+}

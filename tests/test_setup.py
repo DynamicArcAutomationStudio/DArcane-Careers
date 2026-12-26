@@ -140,8 +140,8 @@ class ListEditing(unittest.TestCase):
 class FirstRun(TempDir):
     def test_first_run_with_data_analytics_preset(self):
         names = [p.stem for _, p in sw.presets()]
-        self.assertEqual(names[-1], "blank")
-        analyst = names.index("data-analytics") + 1
+        self.assertEqual(names[-1], "_custom")
+        analyst = names.index("data-analytics-bi--data-analyst") + 1
         answers = [str(analyst)]
         # titles: add one; title words: keep
         answers += ["Logistics Analyst", "", "", "", ""]  # + lower-priority titles (keep) and their points (keep)
@@ -186,7 +186,7 @@ class FirstRun(TempDir):
     def test_profile_loads_in_jobhunt(self):
         import jobhunt
         import scoring
-        prof = sw.new_profile(dict((p.stem, p) for _, p in sw.presets())["it-infrastructure"])
+        prof = sw.new_profile(dict((p.stem, p) for _, p in sw.presets())["it-infrastructure-operations--infrastructure-service-leadership"])
         sw.save(prof, self.profile)
         loaded = jobhunt.load_profile(self.profile)
         s = scoring.Scorer(loaded)
@@ -196,7 +196,7 @@ class FirstRun(TempDir):
 class Rerun(TempDir):
     def setUp(self):
         super().setUp()
-        sw.save(sw.new_profile(dict((p.stem, p) for _, p in sw.presets())["data-analytics"]), self.profile)
+        sw.save(sw.new_profile(dict((p.stem, p) for _, p in sw.presets())["data-analytics-bi--data-analyst"]), self.profile)
 
     def test_menu_change_one_thing_and_save_with_backup(self):
         answers = ["1", "Category Analyst", "", "", "", "", "s", "y"]
@@ -317,7 +317,7 @@ class Sites(TempDir):
         from openpyxl import load_workbook
         wb = load_workbook(out)
         ws = wb["Healthcare & Pharma"]
-        self.assertEqual([c.value for c in ws[1]][-2:], ["Group", "Day"])
+        self.assertEqual([c.value for c in ws[1]][-3:], ["Group", "Day", "Families"])
         ws.cell(row=2, column=7, value="Mon, Fryday")
         wb.save(out)
         problems = sitetool.check(out)[1]
@@ -336,28 +336,31 @@ class Sites(TempDir):
 
     def test_presets_keep_lower_priority_titles(self):
         presets = dict((p.stem, p) for _, p in sw.presets())
-        it = sw.new_profile(presets["it-infrastructure"])
+        it = sw.new_profile(presets["it-infrastructure-operations--infrastructure-service-leadership"])
         self.assertTrue(sw.get(it, ("lower_priority_title_terms",)), "the IT preset's lower-priority titles are kept")
         self.assertEqual(sw.get(it, ("lower_priority_points",)), 15)
-        sw.apply_preset(it, presets["data-analytics"], reset=True)  # starting again from another career type clears them
+        sw.apply_preset(it, presets["data-analytics-bi--data-analyst"], reset=True)  # starting again from another career type clears them
         self.assertEqual(list(sw.get(it, ("lower_priority_title_terms",))), [])
         self.assertEqual(sw.get(sw.new_profile(), ("lower_priority_points",)), 15)
 
 
     def test_new_career_type_clears_unticked_titles(self):
         presets = dict((p.stem, p) for _, p in sw.presets())
-        prof = sw.new_profile(presets["data-analytics"])
+        prof = sw.new_profile(presets["data-analytics-bi--data-analyst"])
         sw.set_unticked(prof, "target_titles", ["Old Title"])
         sw.set_unticked(prof, "locations_ok", ["london"])
-        sw.apply_preset(prof, presets["genetics-genomics-lab"], reset=True)
+        sw.apply_preset(prof, presets["laboratory--genetics-genomics-lab"], reset=True)
         self.assertEqual(sw.unticked(prof, "target_titles"), [], "titles start fresh")
         self.assertEqual(sw.unticked(prof, "locations_ok"), ["london"], "places are not part of a career type")
         sw.set_unticked(prof, "locations_ok", None)
         self.assertNotIn(sw.UNTICKED, prof, "no unticked items, no section")
     def test_every_preset_has_a_name_and_description(self):
         names = {p.stem for _, p in sw.presets()}
-        self.assertTrue({"data-analytics", "executive-admin", "it-infrastructure", "software-engineering",
-                         "finance-accounting", "supply-chain-operations", "genetics-genomics-lab", "blank"} <= names)
+        self.assertTrue({"data-analytics-bi--data-analyst", "administrative-support--executive-admin",
+                         "it-infrastructure-operations--infrastructure-service-leadership", "software-development--software-engineer",
+                         "finance-accounting--finance-accounting-general", "supply-chain-logistics--supply-chain-operations",
+                         "laboratory--genetics-genomics-lab", "_custom"} <= names)
+        self.assertFalse(list(Path(sw.paths.resource("profiles", "presets")).glob("*.yaml")), "career types are JSON now")
         self.assertNotIn("analyst", names, "the combined analyst-and-admin type is replaced by the two above")
         for name, p in sw.presets():
             self.assertTrue(name and sw.preset_description(p), p)
@@ -367,7 +370,7 @@ class Sites(TempDir):
     def test_genetics_lab_titles(self):
         import scoring
         presets = dict((p.stem, p) for _, p in sw.presets())
-        s = scoring.Scorer(sw.new_profile(presets["genetics-genomics-lab"]))
+        s = scoring.Scorer(sw.new_profile(presets["laboratory--genetics-genomics-lab"]))
         for title in ["Cytogenetics Technologist II", "Clinical Laboratory Scientist - Cytogenetics", "Clinical Variant Scientist",
                       "Variant Curator - Molecular Pathology", "Clinical Laboratory Technologist - Molecular Genetics",
                       "Scientist I, Assay Development", "Associate Genomic Analyst", "Clinical Bioinformatics Scientist"]:
@@ -383,7 +386,7 @@ class Sites(TempDir):
     def test_starter_list_is_valid(self):
         starter = ROOT / "app" / "starter" / "sites.csv"
         rows = sitetool.read_csv(starter)
-        self.assertEqual(list(rows[0].keys()) if rows else sitetool.CSV_HEADERS, sitetool.CSV_HEADERS)
+        self.assertEqual(list(rows[0].keys()), sitetool.CSV_HEADERS + ["Day", "Families"])  # the starter list also says which day and families
         types = sitetool.known_types()
         seen = set()
         for r in rows:

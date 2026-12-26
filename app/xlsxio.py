@@ -7,27 +7,68 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.comments import Comment
 from openpyxl.formatting.rule import CellIsRule, ColorScaleRule
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-STATUSES = ["New", "Interested", "Applied", "Phone Screen", "Interview", "Offer", "Rejected", "Withdrawn", "Not a fit"]
+STATUSES = ["New", "Interested", "Applied", "Interviewing", "Offer", "Not applying", "Closed"]
+# Values used by versions before 0.4: still understood in jobs.xlsx and in the database, and converted on the next run.
+LEGACY_STATUS = {"phone screen": "Interviewing", "interview": "Interviewing", "interviews": "Interviewing",
+                 "rejected": "Closed", "withdrawn": "Closed", "not a fit": "Not applying"}
+
+
+def normalize_status(v):
+    """Map a Status typed in jobs.xlsx (or stored by an older version) onto the current list. Unknown text is kept as typed."""
+    v = ("" if v is None else str(v)).strip()
+    if not v:
+        return "New"
+    if v.lower() in LEGACY_STATUS:
+        return LEGACY_STATUS[v.lower()]
+    for st in STATUSES:
+        if v.lower() == st.lower():
+            return st
+    return v
+
+
+# Match = a plain-words reading of the score. Strong needs a high score AND a title that matched AND several skills that matched.
+MATCH_STRONG_SCORE, MATCH_STRONG_TITLE, MATCH_STRONG_KEYWORDS, MATCH_POSSIBLE_SCORE = 80, 0.7, 0.5, 55
+MATCH_RANK = {"Strong": 0, "Possible": 1, "Low": 2}
+
+
+def match_label(score, detail="", prof=None):
+    """Strong / Possible / Low from the stored score and its 'Why Scored' text ('title 1.00 | keywords 0.50 | ...').
+    Thresholds can be overridden in the profile with match_strong_score and match_possible_score; the title and skill
+    conditions for Strong are fixed. Without a score the answer is ''."""
+    if score is None or score == "":
+        return ""
+    p = prof or {}
+    strong = float(p.get("match_strong_score", MATCH_STRONG_SCORE))
+    possible = float(p.get("match_possible_score", MATCH_POSSIBLE_SCORE))
+    parts = {k: float(v) for k, v in re.findall(r"(\w+) (\d\.\d+)", detail or "")}
+    if parts:
+        is_strong = score >= strong and parts.get("title", 0) >= MATCH_STRONG_TITLE and parts.get("keywords", 0) >= MATCH_STRONG_KEYWORDS
+    else:                                   # no breakdown stored: the score alone decides
+        is_strong = score >= strong
+    if is_strong:
+        return "Strong"
+    return "Possible" if score >= possible else "Low"
 ILLEGAL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 HEAD_FILL = PatternFill("solid", fgColor="1F3864")
 HEAD_FONT = Font(bold=True, color="FFFFFF")
 
 # (header, db column, width)
 JOB_COLS = [
-    ("Score", "_score", 7), ("Status", "status", 14), ("Company", "company", 24), ("Title", "title", 48),
+    ("Match", "_match", 10), ("Score", "_score", 7), ("Status", "status", 14), ("Company", "company", 24), ("Title", "title", 48),
     ("Region", "_region", 22), ("Country", "_country", 16), ("State", "_state", 18), ("City", "_city", 18), ("Remote", "_remote", 8), ("Degree", "_degree", 17),
-    ("Flags", "_flags", 24), ("Link", "url", 34), ("Posted", "posted", 11), ("First Seen", "first_seen", 11),
+    ("Flags", "_flags", 24), ("View job", "url", 34), ("Posted", "posted", 11), ("First Seen", "first_seen", 11),
     ("Applied Date", "applied_date", 12), ("Follow-up", "followup", 12), ("Contact", "contact", 18), ("Notes", "notes", 40),
     ("Job ID", "id", 20),
     ("Location (raw)", "location", 30), ("Why Scored", "score_detail", 40), ("AI Note", "llm_note", 40),   # hidden, kept for reference
 ]
 HIDDEN_COLS = ("Location (raw)", "Why Scored", "AI Note")
-APPLIED_STATUSES = ("Applied", "Phone Screen", "Interview", "Offer")
+APPLIED_STATUSES = ("Applied", "Interviewing", "Offer")
 TRACK_HEADERS = {"Status": "status", "Applied Date": "applied_date", "Follow-up": "followup", "Contact": "contact", "Notes": "notes"}
 
 
@@ -133,6 +174,7 @@ SITE_HEADS = {
     "notes": {"notes", "note", "comment", "tags", "category"},
     "group": {"group", "industry", "sector", "batch"},
     "day": {"day", "days", "run day", "run days", "schedule"},
+    "families": {"families", "family", "career families", "career family"},
 }
 
 
@@ -171,7 +213,8 @@ def read_sites(path, include_disabled=False):
             company = str(g("company")).strip() or re.sub(r"^www\.", "", re.sub(r"https?://", "", url).split("/")[0])
             out.append({"url": url, "company": company, "type": str(g("type")).strip() or "Auto",
                         "notes": str(g("notes")).strip(), "sheet": ws.title,
-                        "group": str(g("group")).strip(), "day": str(g("day")).strip()})
+                        "group": str(g("group")).strip(), "day": str(g("day")).strip(),
+                        "families": str(g("families")).strip()})
     wb.close()
     return out
 
@@ -209,21 +252,21 @@ def write_sites_template(path):
     wb = Workbook()
     ws = wb.active
     ws.title = "Sites"
-    heads = ["Enabled", "Company", "URL", "Type", "Notes", "Group", "Day"]
+    heads = ["Enabled", "Company", "URL", "Type", "Notes", "Group", "Day", "Families"]
     ws.append(heads)
     examples = [
-        ("Y", "Example - Greenhouse company", "https://boards.greenhouse.io/examplecompany", "Auto", "delete these example rows", "Technology", "Daily"),
-        ("Y", "Example - Lever company", "https://jobs.lever.co/examplecompany", "Auto", "", "Technology", "Daily"),
-        ("Y", "Example - Workday company", "https://example.wd5.myworkdayjobs.com/en-US/External", "Auto", "", "Finance", "Mon"),
-        ("Y", "Example - own careers page", "https://www.example.com/careers", "Auto", "tries JSON-LD, then job links", "Manufacturing", "Tue, Fri"),
-        ("N", "Example - switched off", "https://jobs.ashbyhq.com/example", "Auto", "Enabled = N skips the row", "", ""),
+        ("Y", "Example - Greenhouse company", "https://boards.greenhouse.io/examplecompany", "Auto", "delete these example rows", "Technology", "Daily", ""),
+        ("Y", "Example - Lever company", "https://jobs.lever.co/examplecompany", "Auto", "", "Technology", "Daily", ""),
+        ("Y", "Example - Workday company", "https://example.wd5.myworkdayjobs.com/en-US/External", "Auto", "", "Finance", "Mon", ""),
+        ("Y", "Example - own careers page", "https://www.example.com/careers", "Auto", "tries JSON-LD, then job links", "Manufacturing", "Tue, Fri", ""),
+        ("N", "Example - switched off", "https://jobs.ashbyhq.com/example", "Auto", "Enabled = N skips the row", "", "", ""),
     ]
     for r in examples:
         ws.append(r)
-    for c in range(1, 8):
+    for c in range(1, 9):
         ws.cell(row=1, column=c).font = HEAD_FONT
         ws.cell(row=1, column=c).fill = HEAD_FILL
-    for i, w in enumerate([9, 34, 70, 16, 44, 22, 14], 1):
+    for i, w in enumerate([9, 34, 70, 16, 44, 22, 14, 28], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "A2"
     dv = DataValidation(type="list", formula1='"Auto,greenhouse,lever,ashby,workday,smartrecruiters,workable,recruitee,oracle_hcm,eightfold,sf_rmk,jsonapi,adecco,phenom,radancy,icims,generic,playwright"', allow_blank=True)
@@ -245,6 +288,7 @@ def write_sites_template(path):
         "Group: any label you like (Finance, Manufacturing, Healthcare ...). Use it with:  python jobhunt.py run --group Finance",
         "Day: when to poll the site: Daily (or blank), Mon ... Sun, several days like 'Mon, Thu', or Weekdays. Used by:  python jobhunt.py run --today",
         "  A site with no Day is polled every day, so you can add Day later, group by group.",
+        "Families: optional. Starter employers carry the career family they suit (e.g. Finance and accounting). Leave blank for a general site.",
         "You may add more tabs (e.g. one per category). Any tab with a 'URL' column is read; this Instructions tab is ignored.",
         "After editing, save and close the file, then run the tool. See the 'Sites' tab in jobs.xlsx for per-site health.",
     ]:
@@ -296,8 +340,8 @@ def import_tracking(path, store):
         for h, i in cols.items():
             v = row[i] if i < len(row) else None
             v = as_date_text(v) if h in ("Applied Date", "Follow-up") else ("" if v is None else str(v).strip())
-            if h == "Status" and not v:
-                v = "New"
+            if h == "Status":
+                v = normalize_status(v)
             new[TRACK_HEADERS[h]] = v
         diff = {k: v for k, v in new.items() if (cur.get(k) or "") != v}
         if diff:
@@ -319,9 +363,11 @@ def _backup(path, keep=14):
         old.unlink(missing_ok=True)
 
 
-def write_tracker(path, store, sites_cfg, min_score, stale_days=0):
+def write_tracker(path, store, sites_cfg, min_score, stale_days=0, match_cfg=None):
     path = Path(path)
     today = date.today()
+    for old, new in LEGACY_STATUS.items():                  # versions before 0.4 stored other Status words
+        store.db.execute("UPDATE jobs SET status=? WHERE LOWER(status)=?", (new, old))
     # Applied Date is stamped once, the first time a job's Status shows you applied; an existing date is never changed.
     store.db.execute("UPDATE jobs SET applied_date=? WHERE status IN (%s) AND COALESCE(applied_date,'')=''" % ",".join("?" * len(APPLIED_STATUSES)),
                      (today.isoformat(),) + APPLIED_STATUSES)
@@ -337,7 +383,9 @@ def write_tracker(path, store, sites_cfg, min_score, stale_days=0):
     ws.title = "Jobs"
     ws.append([h for h, _, _ in JOB_COLS])
     _style_header(ws, len(JOB_COLS))
-    link_col = [h for h, _, _ in JOB_COLS].index("Link") + 1
+    link_col = [h for h, _, _ in JOB_COLS].index("View job") + 1
+    status_col = get_column_letter([h for h, _, _ in JOB_COLS].index("Status") + 1)
+    score_col = get_column_letter([h for h, _, _ in JOB_COLS].index("Score") + 1)
     new_cut = (today - timedelta(days=2)).isoformat()
     for r in rows:
         flags = r.get("flags") or ""
@@ -346,7 +394,7 @@ def write_tracker(path, store, sites_cfg, min_score, stale_days=0):
         if not r["is_open"]:
             flags = (flags + "; CLOSED (no longer listed)").strip("; ")
         pi = place_info(r.get("location"))
-        r = dict(r, _score=_display_score(r), _flags=flags, _remote="Y" if r.get("remote") else "",
+        r = dict(r, _score=_display_score(r), _match=match_label(_display_score(r), r.get("score_detail"), match_cfg), _flags=flags, _remote="Y" if r.get("remote") else "",
                  _region=pi["region"], _country=pi["country"], _state=pi["state"], _city=pi["city"],
                  _degree=degree_requirement(r.get("description")))
         ri = ws.max_row + 1
@@ -372,17 +420,18 @@ def write_tracker(path, store, sites_cfg, min_score, stale_days=0):
         if h in HIDDEN_COLS:
             ws.column_dimensions[get_column_letter(ci)].hidden = True
     last = max(ws.max_row, 2)
-    ws.freeze_panes = "E2"
+    ws.freeze_panes = "F2"
+    ws[f"{score_col}1"].comment = Comment("Strong means the title matched and several skills matched.", "DArcane Careers")
     ws.auto_filter.ref = f"A1:{get_column_letter(len(JOB_COLS))}{last}"
     dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=True)
     ws.add_data_validation(dv)
-    dv.add(f"B2:B{max(last, 2000)}")
-    ws.conditional_formatting.add(f"A2:A{last}", ColorScaleRule(start_type="num", start_value=30, start_color="F8696B",
+    dv.add(f"{status_col}2:{status_col}{max(last, 2000)}")
+    ws.conditional_formatting.add(f"{score_col}2:{score_col}{last}", ColorScaleRule(start_type="num", start_value=30, start_color="F8696B",
                                                                 mid_type="num", mid_value=60, mid_color="FFEB84",
                                                                 end_type="num", end_value=85, end_color="63BE7B"))
-    for text, color in [("Applied", "BDD7EE"), ("Phone Screen", "C6E0B4"), ("Interview", "A9D08E"), ("Offer", "70AD47"),
-                        ("Rejected", "D9D9D9"), ("Withdrawn", "D9D9D9"), ("Not a fit", "D9D9D9"), ("Interested", "FFE699")]:
-        ws.conditional_formatting.add(f"B2:B{last}", CellIsRule(operator="equal", formula=[f'"{text}"'], fill=PatternFill("solid", bgColor=color)))
+    for text, color in [("Applied", "BDD7EE"), ("Interviewing", "A9D08E"), ("Offer", "70AD47"),
+                        ("Not applying", "D9D9D9"), ("Closed", "D9D9D9"), ("Interested", "FFE699")]:
+        ws.conditional_formatting.add(f"{status_col}2:{status_col}{last}", CellIsRule(operator="equal", formula=[f'"{text}"'], fill=PatternFill("solid", bgColor=color)))
 
     # ---- Sites health sheet
     ss = wb.create_sheet("Sites")

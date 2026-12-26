@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Manufacturing management",
+  "family_id": "manufacturing-management",
+  "role": "Maintenance and reliability management",
+  "role_id": "maintenance-reliability",
+  "description": "Maintenance, reliability and facilities engineering management.",
+  "examples": [
+    "Maintenance Manager",
+    "Maintenance Supervisor",
+    "Reliability Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Maintenance Manager",
+      "Maintenance Supervisor",
+      "Reliability Manager",
+      "Facilities Manager",
+      "Plant Engineer",
+      "Maintenance Planner",
+      "Director of Maintenance",
+      "Reliability Engineer",
+      "Maintenance Superintendent",
+      "Engineering Manager Plant"
+    ],
+    "title_keywords": [
+      "maintenance manager",
+      "maintenance supervisor",
+      "reliability manager",
+      "facilities manager",
+      "plant engineer",
+      "maintenance planner",
+      "maintenance superintendent"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "recruiter",
+      "accountant",
+      "marketing",
+      "nurse"
+    ],
+    "keywords_must": [
+      "maintenance",
+      "preventive maintenance",
+      "team leadership",
+      "safety",
+      "budget"
+    ],
+    "keywords_nice": [
+      "cmms",
+      "sap pm",
+      "maximo",
+      "plc",
+      "root cause analysis",
+      "tpm",
+      "osha",
+      "contractors",
+      "reliability centered"
+    ],
+    "workday_search_terms": [
+      "maintenance manager",
+      "maintenance supervisor",
+      "reliability manager",
+      "facilities manager",
+      "plant engineer",
+      "maintenance planner"
+    ]
+  }
+}

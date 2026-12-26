@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Procurement and sourcing",
+  "family_id": "procurement-sourcing",
+  "role": "Contract and vendor management",
+  "role_id": "contracts-vendor-management",
+  "description": "Contracts, suppliers and vendor performance.",
+  "examples": [
+    "Contract Manager",
+    "Contract Administrator",
+    "Vendor Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Contract Manager",
+      "Contract Administrator",
+      "Vendor Manager",
+      "Supplier Manager",
+      "Contracts Analyst",
+      "Vendor Management Specialist",
+      "Supplier Quality Manager",
+      "Contract Specialist",
+      "Third Party Risk Analyst",
+      "Supplier Relationship Manager"
+    ],
+    "title_keywords": [
+      "contract manager",
+      "contract administrator",
+      "vendor manager",
+      "supplier manager",
+      "contracts analyst",
+      "contract specialist",
+      "supplier relationship"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "accountant"
+    ],
+    "keywords_must": [
+      "contract management",
+      "vendor management",
+      "negotiation",
+      "supplier performance",
+      "contracts"
+    ],
+    "keywords_nice": [
+      "sla",
+      "ariba",
+      "coupa",
+      "risk assessment",
+      "compliance",
+      "renewals",
+      "contract lifecycle",
+      "far",
+      "clm"
+    ],
+    "workday_search_terms": [
+      "contract manager",
+      "contract administrator",
+      "vendor manager",
+      "supplier manager",
+      "contracts analyst",
+      "contract specialist"
+    ]
+  }
+}

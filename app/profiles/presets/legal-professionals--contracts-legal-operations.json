@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Legal professionals",
+  "family_id": "legal-professionals",
+  "role": "Contracts and legal operations",
+  "role_id": "contracts-legal-operations",
+  "description": "Contract management and legal operations.",
+  "examples": [
+    "Contract Manager",
+    "Contracts Administrator",
+    "Legal Operations Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Contract Manager",
+      "Contracts Administrator",
+      "Legal Operations Manager",
+      "Contract Specialist",
+      "Legal Operations Analyst",
+      "Contracts Analyst",
+      "Contract Negotiator",
+      "Legal Project Manager",
+      "Director of Legal Operations",
+      "Compliance and Contracts Manager"
+    ],
+    "title_keywords": [
+      "contract manager",
+      "contracts administrator",
+      "legal operations",
+      "contract specialist",
+      "contracts analyst",
+      "contract negotiator"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "driver",
+      "accountant"
+    ],
+    "keywords_must": [
+      "contract management",
+      "contract review",
+      "legal operations",
+      "negotiation",
+      "compliance"
+    ],
+    "keywords_nice": [
+      "clm",
+      "docusign",
+      "ironclad",
+      "redlining",
+      "sla",
+      "vendor agreements",
+      "legal technology",
+      "e-billing",
+      "salesforce"
+    ],
+    "workday_search_terms": [
+      "contract manager",
+      "contracts administrator",
+      "legal operations",
+      "contract specialist",
+      "contracts analyst",
+      "contract negotiator"
+    ]
+  }
+}

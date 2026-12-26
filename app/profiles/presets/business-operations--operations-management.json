@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "family": "Business operations",
+  "family_id": "business-operations",
+  "role": "Operations management",
+  "role_id": "operations-management",
+  "description": "Running day-to-day business operations.",
+  "examples": [
+    "Operations Manager",
+    "Senior Operations Manager",
+    "Director of Operations"
+  ],
+  "values": {
+    "target_titles": [
+      "Operations Manager",
+      "Senior Operations Manager",
+      "Director of Operations",
+      "General Manager",
+      "Business Operations Manager",
+      "Operations Supervisor",
+      "Head of Operations",
+      "Regional Operations Manager",
+      "Operations Lead",
+      "Vice President of Operations"
+    ],
+    "title_keywords": [
+      "operations manager",
+      "director of operations",
+      "general manager",
+      "business operations",
+      "operations lead",
+      "head of operations"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "nurse",
+      "driver",
+      "software engineer",
+      "recruiter",
+      "security",
+      "it",
+      "software",
+      "network",
+      "legal",
+      "marketing",
+      "sales",
+      "clinical",
+      "school",
+      "academic",
+      "finance",
+      "hr"
+    ],
+    "keywords_must": [
+      "operations",
+      "budget",
+      "process improvement",
+      "team leadership",
+      "kpi"
+    ],
+    "keywords_nice": [
+      "p&l",
+      "lean",
+      "six sigma",
+      "vendor management",
+      "metrics",
+      "strategic planning",
+      "cross-functional",
+      "reporting"
+    ],
+    "workday_search_terms": [
+      "operations manager",
+      "director of operations",
+      "general manager",
+      "business operations",
+      "operations lead",
+      "head of operations"
+    ]
+  }
+}

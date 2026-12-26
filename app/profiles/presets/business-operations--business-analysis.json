@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "family": "Business operations",
+  "family_id": "business-operations",
+  "role": "Business analysis",
+  "role_id": "business-analysis",
+  "description": "Requirements, process and systems analysis.",
+  "examples": [
+    "Business Analyst",
+    "Senior Business Analyst",
+    "IT Business Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Business Analyst",
+      "Senior Business Analyst",
+      "IT Business Analyst",
+      "Systems Analyst",
+      "Business Systems Analyst",
+      "Business Process Analyst",
+      "Product Analyst",
+      "Functional Analyst",
+      "Lead Business Analyst",
+      "Requirements Analyst"
+    ],
+    "title_keywords": [
+      "business analyst",
+      "systems analyst",
+      "business systems",
+      "process analyst",
+      "functional analyst",
+      "requirements analyst"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "nurse",
+      "driver",
+      "software engineer",
+      "recruiter"
+    ],
+    "keywords_must": [
+      "requirements gathering",
+      "business analysis",
+      "process mapping",
+      "stakeholder",
+      "user stories"
+    ],
+    "keywords_nice": [
+      "sql",
+      "jira",
+      "visio",
+      "agile",
+      "uat",
+      "excel",
+      "confluence",
+      "bpmn",
+      "use cases"
+    ],
+    "workday_search_terms": [
+      "business analyst",
+      "systems analyst",
+      "business systems",
+      "process analyst",
+      "functional analyst",
+      "requirements analyst"
+    ]
+  }
+}

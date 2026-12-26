@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "family": "IT infrastructure and operations",
+  "family_id": "it-infrastructure-operations",
+  "role": "Systems administration",
+  "role_id": "systems-administration",
+  "description": "Server, Windows and Linux administration and engineering.",
+  "examples": [
+    "Systems Administrator",
+    "System Administrator",
+    "Windows Systems Administrator"
+  ],
+  "values": {
+    "target_titles": [
+      "Systems Administrator",
+      "System Administrator",
+      "Windows Systems Administrator",
+      "Linux Systems Administrator",
+      "Systems Engineer",
+      "Server Administrator",
+      "Infrastructure Engineer",
+      "Senior Systems Administrator",
+      "IT Systems Engineer",
+      "Virtualization Engineer"
+    ],
+    "title_keywords": [
+      "systems administrator",
+      "system administrator",
+      "systems engineer",
+      "sysadmin",
+      "server",
+      "infrastructure engineer",
+      "virtualization"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "software engineer",
+      "data scientist"
+    ],
+    "keywords_must": [
+      "windows server",
+      "linux",
+      "active directory",
+      "vmware",
+      "powershell"
+    ],
+    "keywords_nice": [
+      "azure",
+      "aws",
+      "ansible",
+      "bash",
+      "backup",
+      "patching",
+      "group policy",
+      "exchange",
+      "terraform"
+    ],
+    "workday_search_terms": [
+      "systems administrator",
+      "system administrator",
+      "systems engineer",
+      "sysadmin",
+      "server",
+      "infrastructure engineer"
+    ]
+  }
+}

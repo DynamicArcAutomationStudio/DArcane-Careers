@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "family": "Education administration",
+  "family_id": "education-administration",
+  "role": "School and district administration",
+  "role_id": "school-administration",
+  "description": "Principals and school administrators (many postings are on separate school-hiring sites).",
+  "examples": [
+    "School Principal",
+    "Assistant Principal",
+    "School Administrator"
+  ],
+  "values": {
+    "target_titles": [
+      "School Principal",
+      "Assistant Principal",
+      "School Administrator",
+      "Dean of Students",
+      "Director of Curriculum",
+      "Head of School",
+      "District Administrator",
+      "Athletic Director",
+      "School Operations Manager",
+      "Director of Student Services"
+    ],
+    "title_keywords": [
+      "school principal",
+      "assistant principal",
+      "school administrator",
+      "dean of students",
+      "head of school",
+      "district administrator",
+      "director of curriculum"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "driver",
+      "accountant",
+      "recruiter",
+      "sales"
+    ],
+    "keywords_must": [
+      "school administration",
+      "leadership",
+      "curriculum",
+      "student discipline",
+      "budget"
+    ],
+    "keywords_nice": [
+      "administrative license",
+      "master's degree",
+      "staff evaluation",
+      "compliance",
+      "community engagement",
+      "iep",
+      "state standards",
+      "scheduling"
+    ],
+    "workday_search_terms": [
+      "school principal",
+      "assistant principal",
+      "school administrator",
+      "dean of students",
+      "head of school",
+      "district administrator"
+    ]
+  },
+  "allow_terms": [
+    "student"
+  ]
+}

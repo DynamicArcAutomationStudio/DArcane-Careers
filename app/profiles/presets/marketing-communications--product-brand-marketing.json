@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Marketing and communications",
+  "family_id": "marketing-communications",
+  "role": "Product and brand marketing",
+  "role_id": "product-brand-marketing",
+  "description": "Product marketing, brand and go-to-market.",
+  "examples": [
+    "Product Marketing Manager",
+    "Brand Manager",
+    "Senior Product Marketing Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Product Marketing Manager",
+      "Brand Manager",
+      "Senior Product Marketing Manager",
+      "Marketing Manager",
+      "Brand Marketing Manager",
+      "Go-to-Market Manager",
+      "Product Marketing Specialist",
+      "Director of Marketing",
+      "Marketing Director",
+      "Head of Marketing"
+    ],
+    "title_keywords": [
+      "product marketing",
+      "brand manager",
+      "marketing manager",
+      "brand marketing",
+      "go-to-market",
+      "director of marketing",
+      "head of marketing"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "driver"
+    ],
+    "keywords_must": [
+      "product marketing",
+      "go-to-market",
+      "positioning",
+      "market research",
+      "campaigns"
+    ],
+    "keywords_nice": [
+      "messaging",
+      "sales enablement",
+      "competitive analysis",
+      "launch",
+      "brand strategy",
+      "budget",
+      "analytics",
+      "customer insights"
+    ],
+    "workday_search_terms": [
+      "product marketing",
+      "brand manager",
+      "marketing manager",
+      "brand marketing",
+      "go-to-market",
+      "director of marketing"
+    ]
+  }
+}

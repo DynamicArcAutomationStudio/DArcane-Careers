@@ -12,9 +12,11 @@ from pathlib import Path
 import yaml
 
 import adapters
+import batching
 import diagnose
 import paths
 import scoring
+import summary
 import xlsxio
 from store import Store, job_id, now
 
@@ -138,9 +140,16 @@ def _keep_awake(on):
         pass
 
 
-def pick_sites(sites, group=None, today=False, day=None, weekday=None):
-    """Apply --group and --today/--day to the site list. Returns (sites, message). Sites with no Day are polled every day."""
+def pick_sites(sites, group=None, today=False, day=None, weekday=None, family=None):
+    """Apply --group, --today/--day and --family to the site list. Returns (sites, message). Sites with no Day are polled every day.
+    --family is the first check for a career family: every site tagged for it plus today's general (untagged) sites."""
     note = []
+    if family:
+        wd = weekday if weekday is not None else datetime.now().weekday()
+        sites, ntag, ngen = batching.pick_family_sites(sites, family, wd)
+        note.append(f"family '{family}': {ntag} site(s) tagged for it" + (f" + {ngen} general site(s) scheduled for today" if ngen else "")
+                    + ("  (no site is tagged for this family yet, so today's batch of all sites)" if not ntag else ""))
+        return sites, "; ".join(note)
     if group:
         want = group.strip().lower()
         names = sorted({s.get("group") for s in sites if s.get("group")})
@@ -190,12 +199,41 @@ def quiet_sites(sites, rows, last_new, today=None, quiet_days=90, every_days=7):
 def cmd_run(args):
     _keep_awake(True)
     try:
-        return _run(args)
+        return _run_logged(args)
     finally:
         _keep_awake(False)
 
 
-def _run(args):
+def _run_logged(args):
+    """Run a check and keep last_run.json (start, finish, counts) up to date for the daily window."""
+    prof = load_profile(args.profile)
+    root = prof["_paths"]["root"]
+    mode = "family" if getattr(args, "family", None) else ("all" if args.all else ("today" if getattr(args, "today", False) else "custom"))
+    try:
+        summary.start_run(root, mode)
+    except OSError:
+        pass
+    out = {}
+    try:
+        rc = _run(args, out)
+    except BaseException as e:
+        try:
+            summary.fail_run(root, f"{type(e).__name__}: {e}")
+        except OSError:
+            pass
+        raise
+    try:
+        if rc:
+            summary.fail_run(root, "the check could not start (see logs/jobhunt.log)")
+        else:
+            summary.finish_run(root, sites_checked=out.get("polled", 0), sites_skipped=out.get("failed", 0),
+                               new_jobs=out.get("new", 0), tracker=out.get("tracker", ""))
+    except OSError:
+        pass
+    return rc
+
+
+def _run(args, out=None):
     prof = load_profile(args.profile)
     P = prof["_paths"]
     R = prof["run"]
@@ -227,7 +265,8 @@ def _run(args):
         log(f"[1] closed {orphans} job(s) belonging to site URLs that are no longer in sites.xlsx (URL changed or row removed)")
     if args.only:
         sites = [s for s in sites if args.only.lower() in (s["company"] + s["url"]).lower()]
-    sites, note = pick_sites(sites, group=getattr(args, "group", None), today=getattr(args, "today", False), day=getattr(args, "day", None))
+    sites, note = pick_sites(sites, group=getattr(args, "group", None), today=getattr(args, "today", False), day=getattr(args, "day", None),
+                             family=getattr(args, "family", None))
     store.sync_sites(sites)
     rows = store.site_rows()
     quiet = []
@@ -326,7 +365,9 @@ def _run(args):
     log("[4] Writing tracker workbook")
     store.log_run(started=started, finished=now(), sites_polled=stats["polled"], sites_failed=stats["failed"],
                   jobs_listed=stats["listed"], new_jobs=stats["new"], closed=stats["closed"], llm_scored=llm_n, note="")
-    path, nrows = xlsxio.write_tracker(P["out"], store, xlsxio.read_sites(P["sites"]), R.get("min_score_export", 35), R.get("stale_after_days", 0))
+    path, nrows = xlsxio.write_tracker(P["out"], store, xlsxio.read_sites(P["sites"]), R.get("min_score_export", 35), R.get("stale_after_days", 0), match_cfg=prof)
+    if out is not None:
+        out.update(polled=stats["polled"], failed=stats["failed"], new=stats["new"], tracker=str(path))
     hash_file.write_text(rules_hash)
     log(f"\nDone. {stats['polled']} sites polled ({stats['failed']} failed), {stats['listed']} postings listed, "
         f"{stats['new']} new relevant jobs, {stats['closed']} closed.\n{nrows} jobs in {path}")
@@ -347,7 +388,7 @@ def cmd_rescore(args):
     store.db.execute("DELETE FROM skipped")
     n = score_stage(store, scoring.Scorer(prof, None if args.no_embed else scoring.make_embedder(prof)), everything=True)
     path, rows = xlsxio.write_tracker(P["out"], store, xlsxio.read_sites(P["sites"]) if P["sites"].exists() else [],
-                                      R.get("min_score_export", 35), R.get("stale_after_days", 0))
+                                      R.get("min_score_export", 35), R.get("stale_after_days", 0), match_cfg=prof)
     print(f"Re-scored {n} jobs; {rows} rows written to {path}")
     store.close()
     return 0
@@ -439,9 +480,45 @@ def cmd_dump(args):
     P = prof["_paths"]
     store = Store(P["db"])
     out = P["root"] / "jobs_all.xlsx"
-    path, rows = xlsxio.write_tracker(out, store, xlsxio.read_sites(P["sites"]) if P["sites"].exists() else [], -1, 0)
+    path, rows = xlsxio.write_tracker(out, store, xlsxio.read_sites(P["sites"]) if P["sites"].exists() else [], -1, 0, match_cfg=prof)
     store.close()
     print(f"{rows} jobs written to {path} (this is a read-only view; edits in it are not imported)")
+    return 0
+
+
+def cmd_summary(args):
+    """Print what the daily window shows, as JSON (last check, New and Strong counts, top rows)."""
+    prof = load_profile(args.profile)
+    P = prof["_paths"]
+    print(json.dumps(summary.daily_summary(P["out"], P["root"], limit=args.limit), indent=2, default=str))
+    return 0
+
+
+def cmd_balance_days(args):
+    """Spread the switched-on sites evenly over Mon..Sun (Workday sites dealt out in turn). Backs up sites.xlsx first."""
+    prof = load_profile(args.profile)
+    P = prof["_paths"]
+    try:
+        res = batching.auto_balance_days(P["sites"], P["root"] / "backups")
+    except batching.SitesFileLocked:
+        print(f"{P['sites'].name} is open in Excel. Close it and try again.")
+        return 1
+    print(f"{res['sites']} sites spread over the week: " + ", ".join(f"{d} {n}" for d, n in res["per_day"].items()))
+    print("Workday sites per day: " + ", ".join(f"{d} {n}" for d, n in res["workday_per_day"].items()))
+    print(f"Backup: {res['backup']}")
+    return 0
+
+
+def cmd_apply_family(args):
+    """Switch on the starter employers tagged for a career family (and, with --pause-others, pause those tagged only for other families)."""
+    prof = load_profile(args.profile)
+    P = prof["_paths"]
+    try:
+        res = batching.apply_family(P["sites"], args.family, P["root"] / "backups", pause_others=args.pause_others)
+    except batching.SitesFileLocked:
+        print(f"{P['sites'].name} is open in Excel. Close it and try again.")
+        return 1
+    print(f"{res['enabled']} starter employer(s) switched on, {res['paused']} paused, {res['general']} general site(s) untouched.")
     return 0
 
 
@@ -576,6 +653,7 @@ def main():
     r.add_argument("--group", help="only sites in this Group (the Group column of sites.xlsx), e.g. Finance")
     r.add_argument("--today", action="store_true", help="only sites whose Day column includes today (blank or Daily = every day)")
     r.add_argument("--day", help="like --today for another weekday, e.g. --day Mon (for testing)")
+    r.add_argument("--family", help="first check for a career family: sites tagged for it (Families column) plus today's general sites")
     r.add_argument("--include-quiet", action="store_true", help="also poll quiet sites (no relevant job for 90+ days), which are normally checked weekly")
     r.add_argument("--redetect", action="store_true", help="re-detect the ATS type of each site")
     r.add_argument("--rescore", action="store_true", help="re-score all stored jobs")
@@ -601,6 +679,12 @@ def main():
     sc = sub.add_parser("schedule", help="switch the daily automatic run on or off")
     sc.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
     sc.add_argument("time", nargs="?", help="time of day for 'on', e.g. 07:30")
+    sm = sub.add_parser("summary", help="print the daily-window data (last check, New, Strong, top jobs) as JSON")
+    sm.add_argument("--limit", type=int, default=10)
+    sub.add_parser("balance-days", help="spread the switched-on sites evenly over the week (backs up sites.xlsx first)")
+    af = sub.add_parser("apply-family", help="switch on the starter employers tagged for a career family")
+    af.add_argument("family")
+    af.add_argument("--pause-others", action="store_true", help="also pause starter employers tagged only for other families")
     sub.add_parser("browser-install", help="download the browser engine for JavaScript-only sites")
     sub.add_parser("tracker", help="open your job tracker (jobs.xlsx)")
     argv = None
@@ -609,7 +693,8 @@ def main():
     args = ap.parse_args(argv)
     cmds = {"init": cmd_init, "run": cmd_run, "rescore": cmd_rescore, "check": cmd_check, "diagnose": cmd_diagnose,
             "discover": cmd_discover, "dump": cmd_dump, "setup": cmd_setup, "sites": cmd_sites,
-            "schedule": cmd_schedule, "browser-install": cmd_browser, "tracker": cmd_tracker}
+            "schedule": cmd_schedule, "browser-install": cmd_browser, "tracker": cmd_tracker,
+            "summary": cmd_summary, "balance-days": cmd_balance_days, "apply-family": cmd_apply_family}
     pause = (args.pause or (args.cmd is None and paths.frozen())) and not paths.setup_app()  # a shortcut or a double-click
     try:
         return cmds[args.cmd or "setup"](args)

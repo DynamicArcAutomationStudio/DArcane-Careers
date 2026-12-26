@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Data analytics and business intelligence",
+  "family_id": "data-analytics-bi",
+  "role": "Business intelligence analyst and developer",
+  "role_id": "bi-developer",
+  "description": "Dashboards, reporting and BI development.",
+  "examples": [
+    "Business Intelligence Analyst",
+    "BI Developer",
+    "BI Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Business Intelligence Analyst",
+      "BI Developer",
+      "BI Analyst",
+      "Reporting Analyst",
+      "Business Intelligence Developer",
+      "Senior BI Analyst",
+      "Power BI Developer",
+      "Tableau Developer",
+      "Analytics Developer",
+      "Business Intelligence Manager"
+    ],
+    "title_keywords": [
+      "business intelligence",
+      "bi analyst",
+      "bi developer",
+      "reporting analyst",
+      "power bi",
+      "tableau",
+      "analytics developer"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "nurse",
+      "recruiter",
+      "driver",
+      "accountant"
+    ],
+    "keywords_must": [
+      "power bi",
+      "tableau",
+      "sql",
+      "dashboards",
+      "data visualization"
+    ],
+    "keywords_nice": [
+      "excel",
+      "dax",
+      "looker",
+      "etl",
+      "data modeling",
+      "snowflake",
+      "reporting",
+      "kpi",
+      "ssrs"
+    ],
+    "workday_search_terms": [
+      "business intelligence",
+      "bi analyst",
+      "bi developer",
+      "reporting analyst",
+      "power bi",
+      "tableau"
+    ]
+  }
+}

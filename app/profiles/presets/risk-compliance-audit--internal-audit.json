@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Risk, compliance, and audit",
+  "family_id": "risk-compliance-audit",
+  "role": "Internal audit",
+  "role_id": "internal-audit",
+  "description": "Internal audit, controls testing and assurance.",
+  "examples": [
+    "Internal Auditor",
+    "Senior Internal Auditor",
+    "Internal Audit Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Internal Auditor",
+      "Senior Internal Auditor",
+      "Internal Audit Manager",
+      "Audit Manager",
+      "Operational Auditor",
+      "SOX Auditor",
+      "Audit Analyst",
+      "Director of Internal Audit",
+      "Compliance Auditor",
+      "Controls Testing Analyst"
+    ],
+    "title_keywords": [
+      "internal auditor",
+      "internal audit",
+      "audit manager",
+      "sox",
+      "operational audit",
+      "controls testing",
+      "audit analyst"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "driver"
+    ],
+    "keywords_must": [
+      "internal audit",
+      "sox",
+      "controls testing",
+      "risk assessment",
+      "audit reports"
+    ],
+    "keywords_nice": [
+      "cia",
+      "cpa",
+      "workpapers",
+      "coso",
+      "data analytics",
+      "teammate",
+      "auditboard",
+      "walkthroughs",
+      "issue tracking"
+    ],
+    "workday_search_terms": [
+      "internal auditor",
+      "internal audit",
+      "audit manager",
+      "sox",
+      "operational audit",
+      "controls testing"
+    ],
+    "allow_audit_titles": true
+  }
+}

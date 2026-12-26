@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Risk, compliance, and audit",
+  "family_id": "risk-compliance-audit",
+  "role": "Financial crime and regulatory",
+  "role_id": "financial-crime",
+  "description": "AML, KYC and sanctions compliance.",
+  "examples": [
+    "AML Analyst",
+    "KYC Analyst",
+    "Financial Crimes Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "AML Analyst",
+      "KYC Analyst",
+      "Financial Crimes Analyst",
+      "BSA Officer",
+      "Sanctions Analyst",
+      "AML Investigator",
+      "Fraud Analyst",
+      "Financial Crime Compliance Manager",
+      "Transaction Monitoring Analyst",
+      "Fraud Investigator"
+    ],
+    "title_keywords": [
+      "aml",
+      "kyc",
+      "financial crime",
+      "bsa",
+      "sanctions",
+      "fraud",
+      "transaction monitoring",
+      "anti-money laundering"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "driver"
+    ],
+    "keywords_must": [
+      "aml",
+      "kyc",
+      "investigations",
+      "transaction monitoring",
+      "regulatory"
+    ],
+    "keywords_nice": [
+      "bsa",
+      "ofac",
+      "sar",
+      "fincen",
+      "case management",
+      "due diligence",
+      "sql",
+      "fraud detection"
+    ],
+    "workday_search_terms": [
+      "aml",
+      "kyc",
+      "financial crime",
+      "bsa",
+      "sanctions",
+      "fraud"
+    ]
+  }
+}

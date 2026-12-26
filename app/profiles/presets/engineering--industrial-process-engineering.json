@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Engineering",
+  "family_id": "engineering",
+  "role": "Industrial and process engineering",
+  "role_id": "industrial-process-engineering",
+  "description": "Process, industrial and manufacturing engineering.",
+  "examples": [
+    "Industrial Engineer",
+    "Process Engineer",
+    "Manufacturing Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Industrial Engineer",
+      "Process Engineer",
+      "Manufacturing Engineer",
+      "Senior Process Engineer",
+      "Quality Engineer",
+      "Continuous Improvement Engineer",
+      "Chemical Engineer",
+      "Production Engineer",
+      "Reliability Engineer",
+      "Packaging Engineer"
+    ],
+    "title_keywords": [
+      "industrial engineer",
+      "process engineer",
+      "manufacturing engineer",
+      "quality engineer",
+      "chemical engineer",
+      "reliability engineer",
+      "production engineer"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "help desk"
+    ],
+    "keywords_must": [
+      "process improvement",
+      "lean",
+      "six sigma",
+      "root cause analysis",
+      "manufacturing"
+    ],
+    "keywords_nice": [
+      "minitab",
+      "autocad",
+      "sap",
+      "fmea",
+      "spc",
+      "value stream mapping",
+      "capa",
+      "dmaic",
+      "iso 9001"
+    ],
+    "workday_search_terms": [
+      "industrial engineer",
+      "process engineer",
+      "manufacturing engineer",
+      "quality engineer",
+      "chemical engineer",
+      "reliability engineer"
+    ]
+  }
+}

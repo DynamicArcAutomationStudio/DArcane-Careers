@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Risk, compliance, and audit",
+  "family_id": "risk-compliance-audit",
+  "role": "Risk management",
+  "role_id": "risk-management",
+  "description": "Enterprise, operational and credit risk.",
+  "examples": [
+    "Risk Analyst",
+    "Senior Risk Analyst",
+    "Risk Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Risk Analyst",
+      "Senior Risk Analyst",
+      "Risk Manager",
+      "Operational Risk Manager",
+      "Enterprise Risk Manager",
+      "Credit Risk Analyst",
+      "Model Risk Analyst",
+      "Director of Risk Management",
+      "Risk Management Specialist",
+      "Market Risk Analyst"
+    ],
+    "title_keywords": [
+      "risk analyst",
+      "risk manager",
+      "operational risk",
+      "enterprise risk",
+      "credit risk",
+      "model risk",
+      "market risk"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "driver"
+    ],
+    "keywords_must": [
+      "risk assessment",
+      "risk management",
+      "controls",
+      "reporting",
+      "excel"
+    ],
+    "keywords_nice": [
+      "sql",
+      "python",
+      "basel",
+      "var",
+      "stress testing",
+      "grc",
+      "key risk indicators",
+      "scenario analysis"
+    ],
+    "workday_search_terms": [
+      "risk analyst",
+      "risk manager",
+      "operational risk",
+      "enterprise risk",
+      "credit risk",
+      "model risk"
+    ]
+  }
+}

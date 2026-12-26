@@ -298,6 +298,20 @@ class Window(unittest.TestCase):
         self.assertTrue(list((self.tmp / "backups").glob("profile-*.yaml")))
         self.assertFalse(b.unsaved())
 
+    def test_career_family_then_role_with_custom_last(self):
+        a = self.app()
+        families = list(a.family_box["values"])
+        self.assertIn("Laboratory", families)
+        self.assertEqual(families, sorted(families, key=str.lower))
+        self.root.update()
+        radios = sorted(self.widgets(a, g.ttk.Radiobutton), key=lambda w: w.winfo_rooty())
+        self.assertEqual(radios[-1].cget("text"), "Custom / Start from scratch", "pinned below the family's roles")
+        a.family_var.set("Laboratory")
+        a.family_box.event_generate("<<ComboboxSelected>>")
+        self.root.update_idletasks()
+        texts = sorted(w.cget("text") for w in self.widgets(a, g.ttk.Radiobutton))
+        self.assertEqual(texts, ["Custom / Start from scratch", "Genetics and genomics laboratory"])
+
     def test_start_again_from_a_career_type_keeps_countries(self):
         a = self.app()
         sw.put(a.prof, ("countries_favored",), sw.as_seq(["Portugal"]))
@@ -306,7 +320,7 @@ class Window(unittest.TestCase):
         self.root = tk.Tk()
         self.root.withdraw()
         b = self.app()
-        blank = next(p for n, p in b.presets if p.stem == "blank")
+        blank = next(p for n, p in b.presets if p.stem == "_custom")
         b.start_choice.set(str(blank))
         b.go(1)
         b.save()

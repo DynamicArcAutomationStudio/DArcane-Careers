@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "IT infrastructure and operations",
+  "family_id": "it-infrastructure-operations",
+  "role": "Network engineering and administration",
+  "role_id": "network-engineering",
+  "description": "Network design, administration and support.",
+  "examples": [
+    "Network Engineer",
+    "Network Administrator",
+    "Senior Network Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Network Engineer",
+      "Network Administrator",
+      "Senior Network Engineer",
+      "Network Architect",
+      "Network Operations Engineer",
+      "Network Security Engineer",
+      "Wireless Network Engineer",
+      "Network Analyst",
+      "Telecommunications Engineer",
+      "Network Operations Center Engineer"
+    ],
+    "title_keywords": [
+      "network engineer",
+      "network administrator",
+      "network architect",
+      "network operations",
+      "telecommunications",
+      "wireless"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "software engineer",
+      "data scientist"
+    ],
+    "keywords_must": [
+      "cisco",
+      "tcp/ip",
+      "routing",
+      "switching",
+      "firewall"
+    ],
+    "keywords_nice": [
+      "juniper",
+      "palo alto",
+      "bgp",
+      "ospf",
+      "vpn",
+      "sd-wan",
+      "meraki",
+      "wireshark",
+      "load balancer"
+    ],
+    "workday_search_terms": [
+      "network engineer",
+      "network administrator",
+      "network architect",
+      "network operations",
+      "telecommunications",
+      "wireless"
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Marketing and communications",
+  "family_id": "marketing-communications",
+  "role": "Marketing operations and analytics",
+  "role_id": "marketing-operations-analytics",
+  "description": "Marketing technology, data and measurement.",
+  "examples": [
+    "Marketing Operations Manager",
+    "Marketing Analyst",
+    "Marketing Automation Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "Marketing Operations Manager",
+      "Marketing Analyst",
+      "Marketing Automation Specialist",
+      "Marketing Data Analyst",
+      "Marketing Technology Manager",
+      "Marketing Operations Analyst",
+      "CRM Marketing Manager",
+      "Marketing Insights Analyst",
+      "Campaign Manager",
+      "Marketing Analytics Manager"
+    ],
+    "title_keywords": [
+      "marketing operations",
+      "marketing analyst",
+      "marketing automation",
+      "marketing data",
+      "marketing technology",
+      "campaign manager",
+      "marketing analytics"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "driver"
+    ],
+    "keywords_must": [
+      "marketing automation",
+      "analytics",
+      "crm",
+      "reporting",
+      "campaigns"
+    ],
+    "keywords_nice": [
+      "marketo",
+      "hubspot",
+      "salesforce",
+      "sql",
+      "tableau",
+      "google analytics",
+      "lead scoring",
+      "attribution",
+      "pardot"
+    ],
+    "workday_search_terms": [
+      "marketing operations",
+      "marketing analyst",
+      "marketing automation",
+      "marketing data",
+      "marketing technology",
+      "campaign manager"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Supply chain and logistics",
+  "family_id": "supply-chain-logistics",
+  "role": "Logistics and transportation",
+  "role_id": "logistics-transportation",
+  "description": "Freight, transportation and logistics coordination.",
+  "examples": [
+    "Logistics Coordinator",
+    "Logistics Analyst",
+    "Transportation Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Logistics Coordinator",
+      "Logistics Analyst",
+      "Transportation Manager",
+      "Logistics Manager",
+      "Freight Coordinator",
+      "Transportation Planner",
+      "Logistics Specialist",
+      "Dispatcher",
+      "Customs Specialist",
+      "Director of Logistics"
+    ],
+    "title_keywords": [
+      "logistics coordinator",
+      "logistics analyst",
+      "transportation manager",
+      "logistics manager",
+      "freight",
+      "transportation planner",
+      "customs",
+      "dispatcher"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "logistics",
+      "transportation",
+      "freight",
+      "carrier management",
+      "shipping"
+    ],
+    "keywords_nice": [
+      "tms",
+      "customs",
+      "incoterms",
+      "sap",
+      "route optimization",
+      "3pl",
+      "excel",
+      "import export",
+      "warehouse management"
+    ],
+    "workday_search_terms": [
+      "logistics coordinator",
+      "logistics analyst",
+      "transportation manager",
+      "logistics manager",
+      "freight",
+      "transportation planner"
+    ]
+  }
+}

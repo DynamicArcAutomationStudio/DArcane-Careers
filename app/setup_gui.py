@@ -850,13 +850,45 @@ class SetupApp:
         if not self.first_run:
             ttk.Radiobutton(frame, text="Keep my current settings", value="keep", variable=self.start_choice).pack(anchor="w")
             ttk.Label(frame, text="Start again from:", style="Note.TLabel").pack(anchor="w", pady=(8, 0))
-        for name, path in self.presets:
-            ttk.Radiobutton(frame, text=name, value=str(path), variable=self.start_choice).pack(anchor="w", pady=(6, 0))
-            desc = sw.preset_description(path)
-            if desc:
-                self.note(frame, desc).pack(anchor="w", fill="x", padx=(24, 0))
+        self._role_picker(frame)
         self.note(frame, sw.DISCLAIMER.replace("\n", " ")).pack(anchor="w", fill="x", pady=(24, 0))
         self.collectors.append(self._leave_start)
+
+    def _role_picker(self, frame):
+        """Career family drop-down, that family's roles, and Custom / Start from scratch pinned last."""
+        families, custom = {}, None
+        for name, path in self.presets:
+            fam, sep, role = name.partition(": ")
+            if sep:
+                families.setdefault(fam, []).append((role, path))
+            else:
+                custom = (name, path)
+        chosen = self.start_choice.get()
+        start = next((f for f, roles in families.items() if any(str(p) == chosen for _, p in roles)), next(iter(families), ""))
+        self.family_var = tk.StringVar(value=start)
+        row = ttk.Frame(frame)
+        row.pack(anchor="w", fill="x", pady=(6, 0))
+        ttk.Label(row, text="Career family").pack(side="left")
+        self.family_box = ttk.Combobox(row, textvariable=self.family_var, values=list(families), state="readonly", width=48)
+        self.family_box.pack(side="left", padx=(8, 0))
+        roles_frame = ttk.Frame(frame)
+        roles_frame.pack(anchor="w", fill="x", pady=(4, 0))
+
+        def show(_=None):
+            for w in roles_frame.winfo_children():
+                w.destroy()
+            for role, path in families.get(self.family_var.get(), []):
+                ttk.Radiobutton(roles_frame, text=role, value=str(path), variable=self.start_choice).pack(anchor="w", pady=(6, 0))
+                desc = sw.preset_description(path)
+                if desc:
+                    self.note(roles_frame, desc).pack(anchor="w", fill="x", padx=(24, 0))
+        self.family_box.bind("<<ComboboxSelected>>", show)
+        show()
+        if custom:
+            ttk.Radiobutton(frame, text=custom[0], value=str(custom[1]), variable=self.start_choice).pack(anchor="w", pady=(14, 0))
+            desc = sw.preset_description(custom[1])
+            if desc:
+                self.note(frame, desc).pack(anchor="w", fill="x", padx=(24, 0))
 
     def _leave_start(self):
         choice = self.start_choice.get()

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Software development",
+  "family_id": "software-development",
+  "role": "Quality assurance and test engineering",
+  "role_id": "qa-test",
+  "description": "Testing, test automation and software quality.",
+  "examples": [
+    "QA Engineer",
+    "Quality Assurance Engineer",
+    "Software Test Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "QA Engineer",
+      "Quality Assurance Engineer",
+      "Software Test Engineer",
+      "Test Automation Engineer",
+      "SDET",
+      "QA Analyst",
+      "Senior QA Engineer",
+      "Quality Assurance Analyst",
+      "Software Quality Engineer",
+      "Automation Tester"
+    ],
+    "title_keywords": [
+      "qa engineer",
+      "quality assurance",
+      "test engineer",
+      "test automation",
+      "sdet",
+      "qa analyst",
+      "software quality"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "technician"
+    ],
+    "keywords_must": [
+      "test automation",
+      "test plans",
+      "selenium",
+      "qa",
+      "bug tracking"
+    ],
+    "keywords_nice": [
+      "jira",
+      "cypress",
+      "api testing",
+      "postman",
+      "python",
+      "java",
+      "ci/cd",
+      "regression testing",
+      "playwright"
+    ],
+    "workday_search_terms": [
+      "qa engineer",
+      "quality assurance",
+      "test engineer",
+      "test automation",
+      "sdet",
+      "qa analyst"
+    ]
+  }
+}

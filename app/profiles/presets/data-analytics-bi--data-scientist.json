@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Data analytics and business intelligence",
+  "family_id": "data-analytics-bi",
+  "role": "Data science and machine learning",
+  "role_id": "data-scientist",
+  "description": "Statistical modeling and machine learning.",
+  "examples": [
+    "Data Scientist",
+    "Senior Data Scientist",
+    "Machine Learning Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Data Scientist",
+      "Senior Data Scientist",
+      "Machine Learning Engineer",
+      "Applied Scientist",
+      "Research Scientist",
+      "Quantitative Analyst",
+      "Machine Learning Scientist",
+      "AI Engineer",
+      "Statistician",
+      "Lead Data Scientist"
+    ],
+    "title_keywords": [
+      "data scientist",
+      "machine learning",
+      "applied scientist",
+      "quantitative analyst",
+      "statistician",
+      "ai engineer",
+      "research scientist"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "nurse",
+      "recruiter",
+      "driver",
+      "accountant"
+    ],
+    "keywords_must": [
+      "python",
+      "machine learning",
+      "statistics",
+      "sql",
+      "modeling"
+    ],
+    "keywords_nice": [
+      "tensorflow",
+      "pytorch",
+      "scikit-learn",
+      "r",
+      "nlp",
+      "deep learning",
+      "experimentation",
+      "a/b testing",
+      "spark"
+    ],
+    "workday_search_terms": [
+      "data scientist",
+      "machine learning",
+      "applied scientist",
+      "quantitative analyst",
+      "statistician",
+      "ai engineer"
+    ]
+  }
+}

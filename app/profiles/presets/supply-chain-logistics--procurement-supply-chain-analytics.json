@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Supply chain and logistics",
+  "family_id": "supply-chain-logistics",
+  "role": "Supply chain analytics",
+  "role_id": "procurement-supply-chain-analytics",
+  "description": "Analysis and reporting for supply chain decisions.",
+  "examples": [
+    "Supply Chain Data Analyst",
+    "Supply Chain Analytics Manager",
+    "Logistics Data Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Supply Chain Data Analyst",
+      "Supply Chain Analytics Manager",
+      "Logistics Data Analyst",
+      "Operations Research Analyst",
+      "Supply Chain Systems Analyst",
+      "Network Planning Analyst",
+      "Supply Chain Business Analyst",
+      "Inventory Analyst",
+      "Supply Chain Consultant",
+      "Supply Chain Project Manager"
+    ],
+    "title_keywords": [
+      "supply chain data",
+      "supply chain analytics",
+      "operations research",
+      "network planning",
+      "inventory analyst",
+      "supply chain systems",
+      "supply chain consultant"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "sql",
+      "excel",
+      "supply chain",
+      "data analysis",
+      "reporting"
+    ],
+    "keywords_nice": [
+      "tableau",
+      "power bi",
+      "python",
+      "sap",
+      "optimization",
+      "network design",
+      "forecasting",
+      "alteryx",
+      "erp"
+    ],
+    "workday_search_terms": [
+      "supply chain data",
+      "supply chain analytics",
+      "operations research",
+      "network planning",
+      "inventory analyst",
+      "supply chain systems"
+    ]
+  }
+}

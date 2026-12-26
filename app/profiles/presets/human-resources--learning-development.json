@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "family": "Human resources",
+  "family_id": "human-resources",
+  "role": "Learning and development",
+  "role_id": "learning-development",
+  "description": "Training, development and organizational learning.",
+  "examples": [
+    "Learning and Development Specialist",
+    "Training Specialist",
+    "Instructional Designer"
+  ],
+  "values": {
+    "target_titles": [
+      "Learning and Development Specialist",
+      "Training Specialist",
+      "Instructional Designer",
+      "Training Manager",
+      "Learning and Development Manager",
+      "Organizational Development Specialist",
+      "Talent Development Manager",
+      "Corporate Trainer",
+      "Learning Experience Designer",
+      "Director of Learning and Development"
+    ],
+    "title_keywords": [
+      "learning and development",
+      "training",
+      "instructional design",
+      "talent development",
+      "organizational development",
+      "corporate trainer"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "driver",
+      "accountant",
+      "sales"
+    ],
+    "keywords_must": [
+      "training",
+      "instructional design",
+      "curriculum",
+      "facilitation",
+      "needs assessment"
+    ],
+    "keywords_nice": [
+      "lms",
+      "articulate",
+      "storyline",
+      "adult learning",
+      "elearning",
+      "workday learning",
+      "coaching",
+      "onboarding"
+    ],
+    "workday_search_terms": [
+      "learning and development",
+      "training",
+      "instructional design",
+      "talent development",
+      "organizational development",
+      "corporate trainer"
+    ]
+  }
+}

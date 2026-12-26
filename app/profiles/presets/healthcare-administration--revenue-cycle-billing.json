@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Healthcare administration",
+  "family_id": "healthcare-administration",
+  "role": "Revenue cycle, billing and coding",
+  "role_id": "revenue-cycle-billing",
+  "description": "Medical billing, coding and revenue cycle.",
+  "examples": [
+    "Medical Biller",
+    "Medical Coder",
+    "Revenue Cycle Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Medical Biller",
+      "Medical Coder",
+      "Revenue Cycle Analyst",
+      "Patient Access Representative",
+      "Billing Specialist Healthcare",
+      "Medical Coding Specialist",
+      "Revenue Cycle Manager",
+      "Insurance Verification Specialist",
+      "Denials Analyst",
+      "Charge Entry Specialist"
+    ],
+    "title_keywords": [
+      "medical biller",
+      "medical coder",
+      "revenue cycle",
+      "patient access",
+      "medical coding",
+      "denials",
+      "insurance verification",
+      "charge"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "medical billing",
+      "icd-10",
+      "cpt",
+      "claims",
+      "revenue cycle"
+    ],
+    "keywords_nice": [
+      "epic",
+      "cerner",
+      "cpc",
+      "denials management",
+      "payer",
+      "authorization",
+      "hcpcs",
+      "ehr",
+      "collections"
+    ],
+    "workday_search_terms": [
+      "medical biller",
+      "medical coder",
+      "revenue cycle",
+      "patient access",
+      "medical coding",
+      "denials"
+    ]
+  }
+}

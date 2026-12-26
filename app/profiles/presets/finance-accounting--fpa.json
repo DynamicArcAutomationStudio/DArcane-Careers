@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Finance and accounting",
+  "family_id": "finance-accounting",
+  "role": "Financial planning and analysis",
+  "role_id": "fpa",
+  "description": "Budgeting, forecasting and financial analysis.",
+  "examples": [
+    "Financial Analyst",
+    "Senior Financial Analyst",
+    "FP&A Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Financial Analyst",
+      "Senior Financial Analyst",
+      "FP&A Analyst",
+      "FP&A Manager",
+      "Budget Analyst",
+      "Finance Business Partner",
+      "Finance Manager",
+      "Director of FP&A",
+      "Forecasting Analyst",
+      "Corporate Finance Analyst"
+    ],
+    "title_keywords": [
+      "financial analyst",
+      "fp&a",
+      "budget analyst",
+      "finance manager",
+      "finance business partner",
+      "financial planning",
+      "forecasting"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "developer",
+      "technician"
+    ],
+    "keywords_must": [
+      "forecasting",
+      "budgeting",
+      "financial modeling",
+      "variance analysis",
+      "excel"
+    ],
+    "keywords_nice": [
+      "hyperion",
+      "anaplan",
+      "sap",
+      "power bi",
+      "tableau",
+      "sql",
+      "adaptive insights",
+      "month-end",
+      "kpi"
+    ],
+    "workday_search_terms": [
+      "financial analyst",
+      "fp&a",
+      "budget analyst",
+      "finance manager",
+      "finance business partner",
+      "financial planning"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Data analytics and business intelligence",
+  "family_id": "data-analytics-bi",
+  "role": "Data engineering",
+  "role_id": "data-engineer",
+  "description": "Data pipelines, warehouses and platforms.",
+  "examples": [
+    "Data Engineer",
+    "Senior Data Engineer",
+    "Analytics Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Data Engineer",
+      "Senior Data Engineer",
+      "Analytics Engineer",
+      "ETL Developer",
+      "Data Warehouse Engineer",
+      "Big Data Engineer",
+      "Data Platform Engineer",
+      "Cloud Data Engineer",
+      "Data Architect",
+      "Lead Data Engineer"
+    ],
+    "title_keywords": [
+      "data engineer",
+      "analytics engineer",
+      "etl developer",
+      "data warehouse",
+      "data platform",
+      "big data",
+      "data architect"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "nurse",
+      "recruiter",
+      "driver",
+      "accountant"
+    ],
+    "keywords_must": [
+      "sql",
+      "python",
+      "etl",
+      "data pipelines",
+      "data warehouse"
+    ],
+    "keywords_nice": [
+      "spark",
+      "airflow",
+      "snowflake",
+      "aws",
+      "azure",
+      "databricks",
+      "dbt",
+      "kafka",
+      "bigquery",
+      "scala"
+    ],
+    "workday_search_terms": [
+      "data engineer",
+      "analytics engineer",
+      "etl developer",
+      "data warehouse",
+      "data platform",
+      "big data"
+    ]
+  }
+}

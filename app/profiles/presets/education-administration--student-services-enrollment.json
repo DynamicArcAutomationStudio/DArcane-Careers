@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "family": "Education administration",
+  "family_id": "education-administration",
+  "role": "Student services and enrollment",
+  "role_id": "student-services-enrollment",
+  "description": "Admissions, registrar, financial aid and advising.",
+  "examples": [
+    "Admissions Counselor",
+    "Academic Advisor",
+    "Registrar"
+  ],
+  "values": {
+    "target_titles": [
+      "Admissions Counselor",
+      "Academic Advisor",
+      "Registrar",
+      "Financial Aid Counselor",
+      "Enrollment Manager",
+      "Student Services Coordinator",
+      "Director of Admissions",
+      "Student Success Advisor",
+      "Enrollment Coordinator",
+      "Assistant Registrar"
+    ],
+    "title_keywords": [
+      "admissions",
+      "academic advisor",
+      "registrar",
+      "financial aid",
+      "enrollment",
+      "student services",
+      "student success"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "driver",
+      "accountant",
+      "recruiter",
+      "sales"
+    ],
+    "keywords_must": [
+      "student services",
+      "advising",
+      "enrollment",
+      "higher education",
+      "communication"
+    ],
+    "keywords_nice": [
+      "banner",
+      "peoplesoft",
+      "ferpa",
+      "crm",
+      "student information system",
+      "retention",
+      "degree audit",
+      "recruitment"
+    ],
+    "workday_search_terms": [
+      "admissions",
+      "academic advisor",
+      "registrar",
+      "financial aid",
+      "enrollment",
+      "student services"
+    ]
+  },
+  "allow_terms": [
+    "student"
+  ]
+}

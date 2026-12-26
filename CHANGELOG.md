@@ -4,6 +4,14 @@ All notable changes are listed here. Versions follow [semantic versioning](https
 
 ## [Unreleased]
 
+- **Master release 5** (engine): Match (Strong/Possible/Low), Score and Status lead the tracker and Link is now
+  **View job**; the status list is New, Interested, Applied, Interviewing, Offer, Not applying, Closed (old words
+  are carried over). New commands: `summary`, `apply-family`, `balance-days` and `run --family`.
+- **79 career roles in 20 families** replace the 8 career types. They are JSON files in `app/profiles/presets/`;
+  *Genetics and genomics laboratory* moves into a new *Laboratory* family. Picking a role replaces the role
+  settings and never countries or pay. Career data from O*NET (CC BY 4.0), see the README.
+- **Starter list:** each site now has a day and the career families it suits; 25 new employers are in the
+  *New employers - to verify* group and are not checked yet.
 - **Setup no longer jumps when maximized** (seen on step 5): the Select all / Deselect all buttons kept moving
   between a list's title line and their own line, and the page's columns kept trading width.
 

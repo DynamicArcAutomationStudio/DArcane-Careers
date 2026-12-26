@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "family": "Human resources",
+  "family_id": "human-resources",
+  "role": "HR generalist and business partner",
+  "role_id": "hr-generalist",
+  "description": "General HR, employee relations and business partnering.",
+  "examples": [
+    "HR Generalist",
+    "Human Resources Generalist",
+    "HR Business Partner"
+  ],
+  "values": {
+    "target_titles": [
+      "HR Generalist",
+      "Human Resources Generalist",
+      "HR Business Partner",
+      "Senior HR Generalist",
+      "HR Manager",
+      "Employee Relations Specialist",
+      "Human Resources Manager",
+      "HR Coordinator",
+      "Director of Human Resources",
+      "People Partner"
+    ],
+    "title_keywords": [
+      "hr generalist",
+      "human resources",
+      "hr business partner",
+      "hr manager",
+      "employee relations",
+      "people partner"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "driver",
+      "accountant",
+      "sales"
+    ],
+    "keywords_must": [
+      "employee relations",
+      "hris",
+      "onboarding",
+      "performance management",
+      "hr policies"
+    ],
+    "keywords_nice": [
+      "workday",
+      "adp",
+      "shrm",
+      "labor law",
+      "compliance",
+      "benefits",
+      "investigations",
+      "organizational development"
+    ],
+    "workday_search_terms": [
+      "hr generalist",
+      "human resources",
+      "hr business partner",
+      "hr manager",
+      "employee relations",
+      "people partner"
+    ]
+  }
+}

@@ -122,6 +122,11 @@ DArcane Careers is free software: you can redistribute it and/or modify it under
 [GNU General Public License v3](LICENSE). It is distributed **without any warranty**, without even
 the implied warranty of merchantability or fitness for a particular purpose.
 
+### Career data
+
+This product includes information from the O*NET Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 license. O*NET is a trademark of USDOL/ETA. DArcane Careers has modified this information. USDOL/ETA has not approved, endorsed, or tested these modifications.
+The role files are in `app/profiles/presets/` (see its README to add or improve one).
+
 ### Logo and icon images
 
 The DArcane logo, badge and help (wizard) images are the property of Dynamic Arc Group and are **not**

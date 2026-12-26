@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "family": "Data analytics and business intelligence",
+  "family_id": "data-analytics-bi",
+  "role": "Analytics management",
+  "role_id": "analytics-manager",
+  "description": "Leading analytics and data teams.",
+  "examples": [
+    "Analytics Manager",
+    "Director of Analytics",
+    "Data Analytics Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Analytics Manager",
+      "Director of Analytics",
+      "Data Analytics Manager",
+      "Head of Data",
+      "Manager of Business Intelligence",
+      "Director of Data Science",
+      "Head of Analytics",
+      "Data Manager",
+      "Senior Manager Analytics",
+      "Director of Business Intelligence"
+    ],
+    "title_keywords": [
+      "analytics manager",
+      "director of analytics",
+      "head of data",
+      "head of analytics",
+      "data manager",
+      "director of data",
+      "bi manager"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "nurse",
+      "recruiter",
+      "driver",
+      "accountant"
+    ],
+    "keywords_must": [
+      "analytics",
+      "team leadership",
+      "sql",
+      "stakeholder",
+      "data strategy"
+    ],
+    "keywords_nice": [
+      "tableau",
+      "power bi",
+      "python",
+      "roadmap",
+      "data governance",
+      "budget",
+      "kpi",
+      "hiring"
+    ],
+    "workday_search_terms": [
+      "analytics manager",
+      "director of analytics",
+      "head of data",
+      "head of analytics",
+      "data manager",
+      "director of data"
+    ]
+  }
+}
