@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **Setup no longer jumps when maximized** (seen on step 5): the Select all / Deselect all buttons kept moving
+  between a list's title line and their own line, and the page's columns kept trading width.
+
 ## [0.4.1] - 2026-12-25
 
 - **Job tracker shortcuts:** a **DArcane Careers jobs** entry in the Start menu (installer and script install) and

@@ -187,14 +187,22 @@ class TickHeader:
             return
         self.select_inline = inline
         if inline:
-            self.select.grid(row=0, column=1, columnspan=1, sticky="e", pady=0)
+            # place(), not grid(): on the title line the buttons must not make the list ask for more width, or the
+            # columns of the page trade width, the buttons move back, and the page keeps jumping (seen maximized).
+            self.select.grid_forget()
+            self.rowconfigure(0, minsize=self.select.winfo_reqheight())
+            self.select.place(in_=self, relx=1.0, x=0, y=0, anchor="ne")
         else:
+            self.select.place_forget()
+            self.rowconfigure(0, minsize=0)
             self.select.grid(row=self.select_row, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
     def _fit_select(self, _event=None):
         width = self.winfo_width()
         if width > 1:
-            self._place_select(width >= self.title.winfo_reqwidth() + self.select.winfo_reqwidth() + 12)
+            need = self.title.winfo_reqwidth() + self.select.winfo_reqwidth() + 12
+            slack = 0 if self.select_inline is None else 8  # a little room either way, so it can't flip back and forth
+            self._place_select(width >= need + slack if not self.select_inline else width >= need - slack)
 
 
 class ItemList(TickHeader, ttk.Frame):

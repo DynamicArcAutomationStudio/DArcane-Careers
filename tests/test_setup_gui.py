@@ -199,6 +199,18 @@ class Window(unittest.TestCase):
         a.save()
         self.assertNotIn("setup_unticked", self.saved(), "nothing unticked, so the section is left out")
 
+    def test_select_buttons_on_the_title_line_ask_for_no_extra_width(self):
+        """Otherwise the page's columns trade width and the buttons jump back and forth (step 5, maximized)."""
+        a = self.app()
+        a.go(4)
+        for lst in self.widgets(a, g.ItemList):
+            lst._place_select(False)
+            self.root.update_idletasks()
+            below = lst.winfo_reqwidth()
+            lst._place_select(True)
+            self.root.update_idletasks()
+            self.assertLessEqual(lst.winfo_reqwidth(), below, lst.label)
+
     def test_deleting_only_unticked_items_still_saves(self):
         a = self.app()
         a.go(1)
