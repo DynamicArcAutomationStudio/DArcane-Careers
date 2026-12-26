@@ -259,6 +259,19 @@ class RemoteDetectionTests(unittest.TestCase):
         self.assertTrue(remote)
 
 
+class WorkdayHostTests(unittest.TestCase):
+    def test_only_the_host_counts(self):
+        yes = ["https://acme.wd5.myworkdayjobs.com/en-US/Careers", "https://myworkdayjobs.com/x", "POST https://a.myworkdaysite.com/recruiting/b",
+               "acme.wd1.myworkdayjobs.com/Careers", "https://acme.wd1.myworkdayjobs.com:443/x"]
+        no = ["https://example.com/jobs?ref=myworkdayjobs.com", "https://myworkdayjobs.com.evil.example/jobs",
+              "https://notmyworkdayjobs.com/x", "https://myworkdayjobs.com@evil.example/x", "https://example.com/myworkdaysite.com", ""]
+        for u in yes:
+            self.assertTrue(batching.is_workday({"url": u}), u)
+        for u in no:
+            self.assertFalse(batching.is_workday({"url": u}), u)
+        self.assertTrue(batching.is_workday({"url": "https://example.com", "type": "Workday"}))
+
+
 class FamilyIdTests(unittest.TestCase):
     def test_name_and_id_are_the_same_family(self):
         for name, fid in [("Finance and accounting", "finance-accounting"), ("Risk, compliance, and audit", "risk-compliance-audit"),

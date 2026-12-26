@@ -64,8 +64,11 @@ def _host(url):
 
 
 def is_workday(site):
-    t = str(site.get("type") or "").lower()
-    return t == "workday" or "myworkdayjobs.com" in str(site.get("url") or "").lower() or "myworkdaysite.com" in str(site.get("url") or "").lower()
+    """A Workday career site: Type says so, or the web address' host is (a subdomain of) a Workday domain."""
+    if str(site.get("type") or "").lower() == "workday":
+        return True
+    host = _host(site.get("url")).rsplit("@", 1)[-1].split(":")[0]
+    return any(host == d or host.endswith("." + d) for d in ("myworkdayjobs.com", "myworkdaysite.com"))
 
 
 def balance(sites, days=7):
