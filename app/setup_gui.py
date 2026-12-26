@@ -1348,6 +1348,9 @@ class SetupApp:
             pass
 
     def close(self):
+        if self.screen == "setup" and not self.first_run:  # the X on a return visit goes back to Home
+            self.leave_setup()
+            return
         if self.screen == "setup":
             try:
                 self.collect()

@@ -120,6 +120,19 @@ class Installers(unittest.TestCase):
         self.assertIn('"DArcane Careers:app:', (ROOT / "installer" / "install.sh").read_text(encoding="utf-8"))
         self.assertIn("darcane-careers-app.desktop", (ROOT / "installer" / "uninstall.sh").read_text(encoding="utf-8"))
 
+    def test_uninstall_offers_to_delete_the_files(self):
+        iss = (ROOT / "installer" / "darcane.iss").read_text(encoding="utf-8")
+        self.assertIn("procedure CurUninstallStepChanged", iss)
+        self.assertIn("MB_DEFBUTTON2", iss, "No is the default")
+        self.assertIn("GetEnv('DARCANE_HOME') <> ''", iss, "a folder of the person's own choosing is never deleted")
+        self.assertIn("{%USERPROFILE}\\DarcaneCareers", iss)
+        ps1 = (ROOT / "installer" / "uninstall.ps1").read_text(encoding="utf-8")
+        self.assertIn('if ($wipe -eq "yes")', ps1)
+        self.assertIn("-not $env:DARCANE_HOME", ps1)
+        sh = (ROOT / "installer" / "uninstall.sh").read_text(encoding="utf-8")
+        self.assertIn('if [ "$wipe" = yes ]', sh)
+        self.assertIn('[ -z "${DARCANE_HOME:-}" ]', sh)
+
     def test_app_shortcut_opens_the_window(self):
         import shortcuts
         with mock.patch.object(shortcuts, "desktop_dir", return_value=Path(tempfile.mkdtemp())), \

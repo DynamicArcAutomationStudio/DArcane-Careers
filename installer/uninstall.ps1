@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Removes DArcane Careers that was installed with install.ps1. Your files in %USERPROFILE%\DarcaneCareers are kept.
+    Removes DArcane Careers that was installed with install.ps1. At the end it asks whether to delete your files in
+    %USERPROFILE%\DarcaneCareers too (kept unless you type yes).
 #>
 $ErrorActionPreference = "Continue"
 $AppRoot = Join-Path $env:LOCALAPPDATA "DarcaneCareers"
@@ -20,5 +21,13 @@ $AppLink = Join-Path ([Environment]::GetFolderPath("Desktop")) "DArcane Careers.
 if (Test-Path $AppLink) { Remove-Item -Force $AppLink }
 Set-Location $env:USERPROFILE
 if (Test-Path $AppRoot) { Remove-Item -Recurse -Force $AppRoot }
-Write-Host "DArcane Careers has been removed. Your files are still in $DataDir; delete that folder yourself if you no longer need them."
+$removed = $false
+if ((Test-Path $DataDir) -and -not $env:DARCANE_HOME) {
+    Write-Host ""
+    Write-Host "Also delete your files in $DataDir? This deletes your settings, company list and job list (jobs.xlsx)."
+    $wipe = Read-Host "It cannot be undone. Type yes to delete them, or press Enter to keep them"
+    if ($wipe -eq "yes") { Remove-Item -Recurse -Force $DataDir; $removed = $true }
+}
+if ($removed) { Write-Host "DArcane Careers and your files have been removed." }
+else { Write-Host "DArcane Careers has been removed. Your files are still in $DataDir; delete that folder yourself if you no longer need them." }
 Read-Host "Press Enter to close"

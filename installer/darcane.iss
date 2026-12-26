@@ -76,3 +76,25 @@ function GuideExists: Boolean;
 begin
   Result := FileExists(ExpandConstant('{app}\docs\DArcane-Careers-User-Guide.pdf'));
 end;
+
+{ After the program is removed, offer to delete the user's files too. No is the default. Only the standard folder
+  is ever deleted: a folder set with DARCANE_HOME is left alone and named instead. }
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Data: String;
+begin
+  if (CurUninstallStep <> usPostUninstall) or UninstallSilent then
+    exit;
+  if GetEnv('DARCANE_HOME') <> '' then begin
+    MsgBox('Your DArcane Careers files are kept in ' + GetEnv('DARCANE_HOME') + '. Delete that folder yourself if you no longer need it.', mbInformation, MB_OK);
+    exit;
+  end;
+  Data := ExpandConstant('{%USERPROFILE}\DarcaneCareers');
+  if not DirExists(Data) then
+    exit;
+  if MsgBox('Also delete your DArcane Careers files?' + #13#10#13#10 + Data + #13#10#13#10 +
+            'This deletes your settings, company list and job list (jobs.xlsx). It cannot be undone.' + #13#10 +
+            'Choose No to keep them for a later install.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    DelTree(Data, True, True, True);
+end;
+
