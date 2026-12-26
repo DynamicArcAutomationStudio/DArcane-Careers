@@ -16,7 +16,7 @@ notes are kept every time it runs.
 - **Reads the big hiring platforms directly.** Greenhouse, Lever, Ashby, Workday, SmartRecruiters,
   Workable, Recruitee, Oracle Cloud HCM, Eightfold, SAP SuccessFactors, Phenom and Radancy, plus ordinary careers pages. A built-in browser engine handles sites made entirely in JavaScript.
 - **Ranks jobs your way.** Titles, level, skills, locations, countries and remote work all count.
-- **No coding.** A Setup window creates your settings, step by step. Open it again any time to change them.
+- **No coding.** Four short steps set it up. Then a daily home shows your new jobs, with buttons to open the job list or check again.
 - **Runs itself.** Optional daily run on Windows, macOS and Linux.
 
 > Status: early release (0.x). It works well for its author's own search. Expect rough edges, and please report them.
@@ -50,23 +50,28 @@ setup, daily use, every file and setting, and what to do about security warnings
 
 ## Quick start
 
-1. **DArcane Careers Setup** asks what you are looking for, with a ready-made starting point for IT leadership or analyst roles.
+1. **DArcane Careers** asks four questions the first time: your role (79 roles in 20 families), where you can work, what a match is, and when to check.
 2. **DArcane Careers Run now** checks every site. The first run takes a while; later runs are faster.
 3. Open **jobs.xlsx** in your DarcaneCareers folder. Best matches are at the top. Fill in Status, Applied Date and Notes as you go.
 
-Changed your mind about something? Open **DArcane Careers Setup** again and click the step you want to change.
+After that it opens on the **daily home**: when the last check finished, how many jobs are marked New, and the best of them.
+Changed your mind about something? Click **Change what I look for**.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `darcane setup` | Open the Setup window: preferences, sites list, daily run and browser engine (`--text` for the terminal version) |
+| `darcane` or `darcane app` | Open the DArcane Careers window: the setup the first time, then the daily home |
+| `darcane setup` | Open the four setup steps (`--text` for the terminal version) |
 | `darcane run` | Check the career sites, score jobs, update `jobs.xlsx` (`--batch N`, `--all`, `--only TEXT`, `--group NAME`, `--today`) |
 | `darcane rescore` | Re-rank the jobs you already have after changing settings. No internet needed |
 | `darcane sites add <url>` | Add a career site; the platform is detected for you |
 | `darcane sites check` | Find problems in your sites list |
 | `darcane sites export` | Save your list as CSV, e.g. to share it |
 | `darcane schedule on 07:30` / `off` | Switch the daily run on or off |
+| `darcane run --family NAME` | First check for a career family: its companies first, then today's share |
+| `darcane summary` | Print what the daily home shows (last check, jobs marked New, Strong matches) |
+| `darcane apply-family NAME` / `balance-days` | Switch on the included companies for a family / spread companies evenly over the week |
 
 ## Your files
 

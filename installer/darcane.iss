@@ -39,24 +39,33 @@ UninstallDisplayIcon={app}\DarcaneCareers.exe
 ; Your files. Created now so the shortcut works; never removed by uninstall.
 Name: "{%USERPROFILE}\DarcaneCareers"; Flags: uninsneveruninstall
 
+[Tasks]
+Name: "desktopicon"; Description: "Put a DArcane Careers icon on the desktop"; GroupDescription: "Shortcuts:"
+
+[InstallDelete]
+; Older versions called the main entry "DArcane Careers Setup".
+Type: files; Name: "{group}\DArcane Careers Setup.lnk"
+
 [Files]
 Source: "..\dist\DarcaneCareers\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\dist\docs\DArcane-Careers-User-Guide.pdf"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
-Name: "{group}\DArcane Careers Setup"; Filename: "{app}\DarcaneCareersSetup.exe"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Change what DArcane Careers looks for"
+Name: "{group}\DArcane Careers"; Filename: "{app}\DarcaneCareersSetup.exe"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "See your new jobs, check again, or change what DArcane Careers looks for"
+Name: "{userdesktop}\DArcane Careers"; Filename: "{app}\DarcaneCareersSetup.exe"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "See your new jobs, check again, or change what DArcane Careers looks for"; Tasks: desktopicon
 Name: "{group}\DArcane Careers Run now"; Filename: "{app}\DarcaneCareers.exe"; Parameters: "--pause run"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Check all career sites now"
-Name: "{group}\DArcane Careers jobs"; Filename: "{app}\DarcaneCareersSetup.exe"; Parameters: "tracker"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Open your job tracker (jobs.xlsx)"
+Name: "{group}\DArcane Careers jobs"; Filename: "{app}\DarcaneCareersSetup.exe"; Parameters: "tracker"; WorkingDir: "{%USERPROFILE}\DarcaneCareers"; Comment: "Open your job list (jobs.xlsx)"
 Name: "{group}\My DArcane Careers files"; Filename: "{%USERPROFILE}\DarcaneCareers"; Comment: "Your tracker, sites list and settings"
 Name: "{group}\DArcane Careers User Guide"; Filename: "{app}\docs\DArcane-Careers-User-Guide.pdf"; Check: GuideExists
 Name: "{group}\Uninstall DArcane Careers"; Filename: "{uninstallexe}"
 
 [Run]
-Filename: "{app}\DarcaneCareersSetup.exe"; Description: "Start DArcane Careers Setup now"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\DarcaneCareersSetup.exe"; Description: "Start DArcane Careers now"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
-; The desktop shortcut to the job tracker that Setup can make. Your files are kept.
+; Desktop icons that the program can make (the first setup, or older versions). Your files are kept.
 Type: files; Name: "{userdesktop}\DArcane Careers jobs.lnk"
+Type: files; Name: "{userdesktop}\DArcane Careers.lnk"
 
 [UninstallRun]
 ; Remove the daily task. Your files in %USERPROFILE%\DarcaneCareers are kept.

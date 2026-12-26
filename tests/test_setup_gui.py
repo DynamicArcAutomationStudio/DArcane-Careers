@@ -93,13 +93,30 @@ class Helpers(unittest.TestCase):
         self.assertEqual(bad, ["Narnia"])
 
 
-@unittest.skipUnless(HAS_SCREEN, "no screen for the Setup window")
+@unittest.skipUnless(HAS_SCREEN, "no screen for the window")
 class Window(unittest.TestCase):
+    """The four setup steps, the daily home, the company list, Help and About. Nothing here starts a real check,
+    changes the real schedule or puts an icon on the real desktop."""
+
+    BANNED = ["career type", "tracker", "tick", "untick", "deselect", "delete unticked", "points", "stretch",
+              "cost points", "sites list", "enabled", "playwright"]
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.profile = self.tmp / "profile.yaml"
         self.patches = [mock.patch.object(g.messagebox, name, return_value=True)
                         for name in ("askyesno", "showinfo", "showwarning", "showerror", "askyesnocancel")]
+        import scheduler
+        import shortcuts
+        self.checks = []
+        self.patches += [
+            mock.patch.object(g.SetupApp, "start_check", lambda app, mode: self.checks.append((mode, app._family_id()))),
+            mock.patch.object(shortcuts, "has_app_shortcut", return_value=False),
+            mock.patch.object(shortcuts, "make_app_shortcut", side_effect=lambda p: self.checks.append(("icon", None))),
+            mock.patch.object(scheduler, "status", return_value=None),
+            mock.patch.object(scheduler, "install", side_effect=lambda p, h, m: self.checks.append(("schedule", f"{h:02d}:{m:02d}"))),
+            mock.patch.object(scheduler, "remove"),
+        ]
         for p in self.patches:
             p.start()
         self.root = tk.Tk()
@@ -114,13 +131,13 @@ class Window(unittest.TestCase):
             pass
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def app(self):
-        a = g.SetupApp(self.profile, root=self.root)
+    def app(self, start="auto"):
+        a = g.SetupApp(self.profile, root=self.root, start=start)
         self.root.update_idletasks()
         return a
 
-    def widgets(self, a, kind):
-        out, todo = [], [a.body]
+    def widgets(self, kind, top=None):
+        out, todo = [], [top or self.root]
         while todo:
             w = todo.pop()
             if isinstance(w, kind):
@@ -128,280 +145,367 @@ class Window(unittest.TestCase):
             todo.extend(w.winfo_children())
         return out
 
+    def texts(self):
+        out = []
+        for w in self.widgets((tk.Label, g.ttk.Label, g.ttk.Button, g.ttk.Checkbutton, g.ttk.Radiobutton)):
+            try:
+                out.append(str(w.cget("text")))
+            except tk.TclError:
+                pass
+        return [t for t in out if t]
+
+    def button(self, text):
+        return next(b for b in self.widgets(g.ttk.Button) if b.cget("text") == text)
+
     def saved(self):
         return yaml.safe_load(self.profile.read_text(encoding="utf-8"))
 
-    def test_first_run_goes_through_every_step_and_saves(self):
+    def finished_check(self, rows=()):
+        import summary
+        from openpyxl import Workbook
+        summary.start_run(self.tmp, "today")
+        summary.finish_run(self.tmp, sites_checked=12, new_jobs=len(rows))
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Jobs"
+        ws.append(["Match", "Score", "Status", "Title", "Company", "View job"])
+        for r in rows:
+            ws.append(list(r))
+        wb.save(self.tmp / "jobs.xlsx")
+
+    # ---- first launch ----------------------------------------------------------------
+    def test_first_launch_is_four_steps_with_the_first_role_chosen(self):
         a = self.app()
-        self.assertEqual(a.header.cget("text"), f"Step 1 of {len(a.steps)}: Career type")
-        for i in range(1, len(a.steps)):
+        self.assertEqual(a.screen, "setup")
+        self.assertEqual(self.root.title(), "DArcane Careers", "no version number in the title")
+        self.assertEqual([lab.cget("text") for lab in a.nav], ["1. Role", "2. Where you can work", "3. What a match is", "4. Start"])
+        first = a.cat["families"][0]
+        self.assertEqual(a.family_list.get(0), first["name"])
+        self.assertEqual(a.family_list.get("end"), "Custom / Start from scratch", "Custom is pinned at the bottom")
+        self.assertEqual(a.family_list.curselection(), (0,))
+        self.assertEqual(a.role_choice.get(), str(Path(first["roles"][0]["file"])))
+        self.assertNotIn("Keep my current settings", self.texts(), "only on a return visit")
+        for t in self.texts():
+            self.assertNotIn("GNU", t, "no license text on the role step")
+            self.assertNotIn(str(self.tmp), t, "no disk path on the role step")
+        self.assertFalse([b for b in self.widgets(g.ttk.Button) if b.cget("text") == "Save"], "no Save button")
+
+    def test_first_launch_through_to_finish_without_checking(self):
+        a = self.app()
+        lab = next(i for i, (name, _) in enumerate(a.families) if name == "Laboratory")
+        a.family_list.selection_clear(0, "end")
+        a.family_list.selection_set(lab)
+        a._pick_family()
+        a.role_list.selection_set(0)
+        a._pick_role()
+        a.next()
+        a.fav_picker.vars["Canada"].set(True)
+        a.next()
+        a.next()
+        self.assertEqual(a.current, 3)
+        a.repeat_var.set(True)
+        a.repeat_time.set("6:45")
+        self.button("Finish without checking").invoke()
+        prof = self.saved()
+        self.assertEqual(prof["setup_role"], "laboratory--genetics-genomics-lab")
+        self.assertIn("Cytogenetic Technologist", prof["target_titles"])
+        self.assertEqual(prof["countries_favored"], ["Canada"])
+        self.assertTrue(prof["accept_remote"])
+        self.assertTrue({"worldwide", "anywhere"} <= set(prof["locations_ok"]))
+        self.assertTrue((self.tmp / "sites.xlsx").exists(), "the company list is made from the included list")
+        self.assertIn(("schedule", "06:45"), self.checks)
+        self.assertIn(("icon", None), self.checks, "a DArcane Careers icon on the desktop")
+        self.assertFalse([c for c in self.checks if c[0] in ("first", "today", "all")], "no check was started")
+        self.assertEqual(a.screen, "home")
+        self.assertIn("No check has run yet.", self.texts())
+
+    def test_check_companies_now_starts_the_first_check_for_the_family(self):
+        a = self.app()
+        a.go(1)
+        a.fav_picker.vars["United States"].set(True)
+        a.go(3)
+        self.button("Check companies now").invoke()
+        fam = a.cat["families"][0]["id"]
+        self.assertIn(("first", fam), self.checks)
+        self.assertEqual(a.screen, "home")
+        self.assertTrue(self.profile.exists())
+
+    def test_where_you_can_work_needs_a_country_or_no_country_limit(self):
+        a = self.app()
+        a.go(1)
+        a.open_var.set(False)
+        a.next()
+        self.assertEqual(a.current, 1, "stays on the step")
+        self.assertEqual(a.where_problem.cget("text"), g.NO_COUNTRIES)
+        a.open_var.set(True)
+        a.next()
+        self.assertEqual(a.current, 2)
+
+    def test_more_location_options_are_closed_and_keep_their_settings(self):
+        a = self.app()
+        a.go(1)
+        fold = next(w for w in self.widgets(g.Fold))
+        self.assertFalse(fold.opened)
+        self.assertFalse(fold.body.winfo_ismapped())
+        a.fav_picker.vars["Portugal"].set(True)
+        a.exc_picker.vars["China"].set(True)
+        a.points.add_row("Portugal", 8)
+        a.points.add_row("Spain", 0)
+        a.open_var.set(False)
+        a.next()
+        self.assertEqual(a.value("countries_excluded"), ["China"])
+        self.assertEqual(dict(a.value("country_bonus")), {"Portugal": 8})
+        self.assertFalse({"worldwide", "anywhere"} & {w.lower() for w in a.items("locations_ok")})
+
+    def test_countries_included_are_locked_in_leave_out(self):
+        self.profile.write_text(sw.dump(sw.new_profile()), encoding="utf-8")
+        prof = sw.load(self.profile)
+        sw.put(prof, ("countries_favored",), sw.as_seq(["Canada"]))
+        self.profile.write_text(sw.dump(prof), encoding="utf-8")
+        a = self.app(start="setup")
+        a.go(1)
+        self.assertIn("Canada", a.exc_picker.locked)
+        a.exc_picker._set_all(True)
+        self.assertNotIn("Canada", a.exc_picker.values())
+
+    # ---- what a match is -----------------------------------------------------------
+    def test_chips_turn_off_and_on_and_paste_adds(self):
+        a = self.app()
+        a.go(2)
+        titles = a._titles_chips
+        first = titles.items[0][0]
+        titles.flip(titles.items[0])
+        self.assertNotIn(first, titles.values())
+        self.assertIn(first, titles.off_values())
+        added = titles.add_text("Lab Manager, Lab Manager\n  QC Analyst ;")
+        self.assertEqual(added, 2)
+        self.assertGreater(len(titles.items), 10)
+        self.assertTrue(titles.expanded, "a list longer than the short set is shown in full after adding")
+        a.go(0)
+        self.assertNotIn(first, a.value("target_titles"))
+        self.assertIn(first, sw.unticked(a.prof, "target_titles"), "kept for later, not used")
+        self.assertIn("QC Analyst", a.value("target_titles"))
+
+    def test_titles_show_a_short_set_and_show_all(self):
+        a = self.app()
+        a.go(2)
+        titles = a._titles_chips
+        self.assertGreater(len(titles.items), 10)
+        self.assertEqual(len(titles.flow.items), 10)
+        self.assertTrue(titles.more.cget("text").startswith("Show all"))
+        titles._toggle_all()
+        self.assertEqual(len(titles.flow.items), len(titles.items))
+
+    def test_weighting_is_closed_and_pay_is_checked(self):
+        a = self.app()
+        a.go(2)
+        fold = next(w for w in self.widgets(g.Fold))
+        self.assertEqual(fold.title, "Adjust level and skill weighting")
+        self.assertFalse(fold.opened)
+        self.assertTrue(any("0 means ignore pay" in t for t in self.texts()))
+        a.salary.set("abc")
+        a.next()
+        self.assertEqual(a.current, 2, "a bad number keeps you on the step")
+        a.salary.set("85,000")
+        a.next()
+        self.assertEqual(a.value("min_salary_usd"), 85000)
+
+    def test_fill_in_search_words_from_titles(self):
+        a = self.app()
+        a.go(2)
+        words = next(c for c in self.widgets(g.ChipList) if any(b.cget("text") == "Fill in from my job titles"
+                                                                for b in self.widgets(g.ttk.Button, c)))
+        before = len(words.items)
+        a._titles_chips.add_text("Quality Control Microbiologist")
+        self.button("Fill in from my job titles").invoke()
+        self.assertGreaterEqual(len(words.items), before)
+
+    # ---- a returning user ----------------------------------------------------------
+    def returning(self, role="data-analytics-bi--data-analyst"):
+        prof = sw.new_profile(g.role_file(g.catalog(), role))
+        sw.put(prof, ("countries_favored",), sw.as_seq(["Portugal"]))
+        sw.put(prof, ("min_salary_usd",), 90000)
+        sw.put(prof, (g.ROLE_KEY,), role)
+        sw.save(prof, self.profile)
+
+    def test_returning_user_opens_the_daily_home_and_keeps_the_saved_role(self):
+        self.returning()
+        a = self.app()
+        self.assertEqual(a.screen, "home")
+        self.button("Change what I look for").invoke()
+        self.assertEqual(a.screen, "setup")
+        self.assertIn("Keep my current settings", self.texts())
+        self.assertEqual(a.role_choice.get(), "keep")
+        fam = a.family_list.get(a.family_list.curselection()[0])
+        role = a.role_list.get(a.role_list.curselection()[0])
+        self.assertEqual((fam, role), ("Data analytics and business intelligence", "Data analyst"))
+        self.assertFalse(a.unsaved())
+        a.leave_setup()
+        self.assertEqual(a.screen, "home")
+
+    def test_changing_role_replaces_role_settings_and_keeps_countries_and_pay(self):
+        self.returning()
+        a = self.app(start="setup")
+        it = next(i for i, (name, _) in enumerate(a.families) if name == "Finance and accounting")
+        a.family_list.selection_clear(0, "end")
+        a.family_list.selection_set(it)
+        a._pick_family()
+        a.role_list.selection_set(0)
+        a._pick_role()
+        with mock.patch.object(g.messagebox, "askyesno", return_value=True) as ask:
             a.next()
-            self.assertTrue(a.header.cget("text").startswith(f"Step {i + 1} of {len(a.steps)}: "))
-        self.assertEqual(a.next_btn.cget("text"), "Save and close")
-        self.assertTrue(a.save())
+        self.assertIn("Countries and pay stay.", ask.call_args[0][1])
+        a.go(3)
+        self.button("Finish without checking").invoke()
         prof = self.saved()
-        self.assertTrue(prof["target_titles"], "the first career type fills in job titles")
-        import jobhunt
-        loaded = jobhunt.load_profile(str(self.profile))
-        self.assertEqual(loaded["target_titles"], prof["target_titles"])
-
-    def test_unticked_titles_are_kept_but_not_used(self):
-        a = self.app()
-        a.go(1)
-        lst = next(t for t in self.widgets(a, g.ItemList) if t.label == "Job titles you want")
-        self.assertTrue(all(r["tick"].get() for r in lst.rows), "every starting title is ticked")
-        first, second = lst.rows[0]["text"].get(), lst.rows[1]["text"].get()
-        lst.rows[0]["tick"].set(False)
-        lst.rows[1]["tick"].set(False)
-        lst._update()
-        self.assertEqual(str(lst.remove_btn.cget("state")), "normal")
-        row = lst.add_row()
-        row["text"].set("  Chief   Spreadsheet  Officer ")
-        self.assertTrue(row["tick"].get(), "a new title starts ticked")
-        a.go(2)
-        a.save()
-        prof = self.saved()
-        self.assertNotIn(first, prof["target_titles"])
-        self.assertNotIn(second, prof["target_titles"])
-        self.assertIn("Chief Spreadsheet Officer", prof["target_titles"])
-        self.assertEqual(prof["setup_unticked"]["target_titles"], [first, second], "kept for next time")
-        import jobhunt
-        self.assertNotIn(first, jobhunt.load_profile(str(self.profile))["target_titles"], "and not used for matching")
-        # next time Setup opens they are there, unticked; ticking one puts it back
-        self.root.destroy()
-        self.root = tk.Tk()
-        self.root.withdraw()
-        b = self.app()
-        b.go(1)
-        lst = next(t for t in self.widgets(b, g.ItemList) if t.label == "Job titles you want")
-        off = {r["text"].get() for r in lst.rows if not r["tick"].get()}
-        self.assertEqual(off, {first, second})
-        next(r for r in lst.rows if r["text"].get() == first)["tick"].set(True)
-        b.save()
-        prof = self.saved()
-        self.assertIn(first, prof["target_titles"])
-        self.assertEqual(prof["setup_unticked"]["target_titles"], [second])
-
-    def test_select_all_deselect_all_and_delete_unticked(self):
-        a = self.app()
-        a.go(1)
-        lst = next(t for t in self.widgets(a, g.ItemList) if t.label == "Job titles you want")
-        n = len(lst.rows)
-        lst.tick_all(False)
-        self.assertEqual(lst.count.cget("text"), f"0 of {n} ticked")
-        self.assertEqual(lst.values(), [])
-        lst.tick_all(True)
-        self.assertEqual(lst.count.cget("text"), f"{n} of {n} ticked")
-        lst.rows[0]["tick"].set(False)
-        lst.delete_unticked()
-        self.assertEqual(len(lst.rows), n - 1)
-        a.go(2)
-        a.save()
-        self.assertNotIn("setup_unticked", self.saved(), "nothing unticked, so the section is left out")
-
-    def test_select_buttons_on_the_title_line_ask_for_no_extra_width(self):
-        """Otherwise the page's columns trade width and the buttons jump back and forth (step 5, maximized)."""
-        a = self.app()
-        a.go(4)
-        for lst in self.widgets(a, g.ItemList):
-            lst._place_select(False)
-            self.root.update_idletasks()
-            below = lst.winfo_reqwidth()
-            lst._place_select(True)
-            self.root.update_idletasks()
-            self.assertLessEqual(lst.winfo_reqwidth(), below, lst.label)
-
-    def test_deleting_only_unticked_items_still_saves(self):
-        a = self.app()
-        a.go(1)
-        lst = next(t for t in self.widgets(a, g.ItemList) if t.label == "Job titles you want")
-        lst.rows[0]["tick"].set(False)
-        a.save()
-        self.assertIn("setup_unticked", self.saved())
-        a.go(1)
-        lst = next(t for t in self.widgets(a, g.ItemList) if t.label == "Job titles you want")
-        lst.delete_unticked()
-        a.collect()  # as closing the window does
-        self.assertTrue(a.unsaved(), "deleting unticked items is a change to save")
-        a.save()
-        self.assertNotIn("setup_unticked", self.saved())
-
-    def test_desktop_shortcut_to_the_tracker(self):
-        import shortcuts
-        a = self.app()
-        with mock.patch.object(shortcuts, "has_shortcut", return_value=False), \
-                mock.patch.object(shortcuts, "make_shortcut") as make:
-            a.go(10)
-            self.assertTrue(a.desktop_var.get(), "ticked on a first run")
-            a.save()
-        make.assert_called_once_with(a.profile_path)
-        with mock.patch.object(shortcuts, "has_shortcut", return_value=True), \
-                mock.patch.object(shortcuts, "remove_shortcut") as remove:
-            a.go(10)
-            self.assertTrue(a.desktop_var.get(), "ticked while the shortcut is there")
-            a.desktop_var.set(False)
-            a.save()
-        remove.assert_called_once()
-
-    def test_unticked_country_points_are_kept_but_not_used(self):
-        a = self.app()
-        a.go(7)
-        pts = self.widgets(a, g.PointsList)[0]
-        pts.add_row("Portugal", 8)
-        pts.add_row("Spain", 6)
-        pts.rows[-1]["tick"].set(False)
-        a.save()
-        prof = self.saved()
-        self.assertEqual(dict(prof["country_bonus"]), {"Portugal": 8})
-        self.assertEqual(dict(prof["setup_unticked"]["country_bonus"]), {"Spain": 6})
-
-    def test_enter_adds_a_new_box(self):
-        a = self.app()
-        a.go(1)
-        lst = next(w for w in self.widgets(a, g.ItemList) if w.label == "Job titles you want")
-        n = len(lst.rows)
-        lst.rows[-1]["text"].set("Something")
-        lst._enter(lst.rows[-1])
-        self.assertEqual(len(lst.rows), n + 1)
-
-    def test_countries_everywhere_except_and_locked_in_leave_out(self):
-        a = self.app()
-        a.go(5)
-        picker = self.widgets(a, g.CountryPicker)[0]
-        picker._set_all(True)
-        picker.vars["India"].set(False)
-        picker._refresh()
-        a.go(6)
-        fav = [str(x) for x in a.value("countries_favored")]
-        self.assertNotIn("India", fav)
-        self.assertEqual(len(fav), len(geo.GEO) - 1)
-        out = self.widgets(a, g.CountryPicker)[0]
-        out._set_all(True)
-        self.assertEqual(out.values(), ["India"], "countries ticked in step 6 can't be left out")
-        a.save()
-        self.assertEqual(self.saved()["countries_excluded"], ["India"])
-
-    def test_rerun_changes_one_thing_with_backup(self):
-        a = self.app()
-        a.save()
-        a.root.destroy()
-        self.root = tk.Tk()
-        self.root.withdraw()
-        b = self.app()
-        self.assertFalse(b.first_run)
-        b.go(4)
-        b.remote_bonus.set("7")
-        b.go(5)
-        self.assertTrue(b.unsaved())
-        self.assertTrue(b.save())
-        self.assertEqual(self.saved()["remote_bonus"], 7)
-        self.assertTrue(list((self.tmp / "backups").glob("profile-*.yaml")))
-        self.assertFalse(b.unsaved())
-
-    def test_career_family_then_role_with_custom_last(self):
-        a = self.app()
-        families = list(a.family_box["values"])
-        self.assertIn("Laboratory", families)
-        self.assertEqual(families, sorted(families, key=str.lower))
-        self.root.update()
-        radios = sorted(self.widgets(a, g.ttk.Radiobutton), key=lambda w: w.winfo_rooty())
-        self.assertEqual(radios[-1].cget("text"), "Custom / Start from scratch", "pinned below the family's roles")
-        a.family_var.set("Laboratory")
-        a.family_box.event_generate("<<ComboboxSelected>>")
-        self.root.update_idletasks()
-        texts = sorted(w.cget("text") for w in self.widgets(a, g.ttk.Radiobutton))
-        self.assertEqual(texts, ["Custom / Start from scratch", "Genetics and genomics laboratory"])
-
-    def test_start_again_from_a_career_type_keeps_countries(self):
-        a = self.app()
-        sw.put(a.prof, ("countries_favored",), sw.as_seq(["Portugal"]))
-        a.save()
-        a.root.destroy()
-        self.root = tk.Tk()
-        self.root.withdraw()
-        b = self.app()
-        blank = next(p for n, p in b.presets if p.stem == "_custom")
-        b.start_choice.set(str(blank))
-        b.go(1)
-        b.save()
-        prof = self.saved()
-        self.assertEqual(prof["target_titles"], [])
+        self.assertTrue(prof["setup_role"].startswith("finance-accounting--"))
+        self.assertNotIn("Data Analyst", prof["target_titles"])
         self.assertEqual(prof["countries_favored"], ["Portugal"])
+        self.assertEqual(prof["min_salary_usd"], 90000)
+        self.assertTrue(list((self.tmp / "backups").glob("profile*")), "the old settings were backed up")
+
+    def test_saying_no_to_a_new_role_keeps_everything(self):
+        self.returning()
+        a = self.app(start="setup")
+        a.family_list.selection_clear(0, "end")
+        a.family_list.selection_set(0)
+        a._pick_family()
+        a.role_list.selection_set(0)
+        a._pick_role()
+        with mock.patch.object(g.messagebox, "askyesno", return_value=False):
+            a.next()
+        self.assertEqual(a.current, 0)
+        self.assertIn("Data Analyst", a.value("target_titles"))
+
+    def test_an_old_profile_without_a_saved_role_finds_it_by_titles(self):
+        prof = sw.new_profile(g.role_file(g.catalog(), "software-development--software-engineer"))
+        sw.save(prof, self.profile)
+        a = self.app(start="setup")
+        self.assertEqual(a.applied_preset.stem, "software-development--software-engineer")
 
     def test_unknown_countries_are_dropped_on_save(self):
-        self.profile.write_text(sw.dump(sw.new_profile()), encoding="utf-8")
+        self.returning()
         prof = sw.load(self.profile)
         sw.put(prof, ("countries_favored",), sw.as_seq(["uk", "Narnia"]))
         sw.save(prof, self.profile)
-        a = self.app()
-        a.go(5)
-        a.go(6)
-        a.save()
+        a = self.app(start="setup")
+        a.go(3)
+        self.button("Finish without checking").invoke()
         self.assertEqual(self.saved()["countries_favored"], ["United Kingdom"])
 
-    def test_sites_layout_does_not_leak_into_the_last_step(self):
-        import sitetool
+    # ---- the daily home -----------------------------------------------------------------
+    def test_daily_home_shows_the_last_check_counts_and_best_jobs(self):
+        self.returning()
+        self.finished_check([("Strong", 91, "New", "Data Analyst", "Northwind", "https://x.example/1"),
+                             ("Possible", 60, "New", "Reporting Analyst", "Contoso", "https://x.example/2"),
+                             ("Low", 40, "Applied", "Clerk", "Fabrikam", "https://x.example/3")])
         a = self.app()
-        a.go(9)
-        a._make_sites(sitetool.sites_path(a.profile_path, a.prof), g.paths.resource("starter", "sites.csv"))
-        a.go(10)
-        for c in range(3):
-            self.assertIn(a.body.grid_columnconfigure(c)["uniform"], ("", None), "column settings from step 10 leaked")
+        texts = self.texts()
+        self.assertTrue(any(t.startswith("Last check finished ") for t in texts), texts)
+        self.assertIn("Jobs marked New", texts)
+        self.assertIn("2", texts, "two rows are marked New")
+        self.assertIn("Strong matches", texts)
+        rows = [a.home_table.item(i)["values"] for i in a.home_table.get_children()]
+        self.assertEqual([r[0] for r in rows], ["Strong", "Possible"])
+        self.assertEqual(rows[0][1:], ["Data Analyst", "Northwind", "New"])
+        self.assertEqual(self.button("Open job list").cget("style"), "Primary.TButton")
+        self.button("Check again").invoke()
+        self.assertIn(("today", "data-analytics-bi"), self.checks)
 
-    def test_start_the_sites_list_over_and_put_it_back(self):
-        import sitetool
+    def test_a_running_check_says_so_and_shows_no_count(self):
+        import summary
+        self.returning()
+        self.finished_check([("Strong", 91, "New", "Data Analyst", "Northwind", "")])
+        summary.start_run(self.tmp, "today")
+        self.app()
+        texts = self.texts()
+        self.assertIn("A check is running", texts)
+        self.assertNotIn("Jobs marked New", texts)
+        self.assertIn("disabled", self.button("Check again").state())
+
+    def test_an_old_check_gets_a_banner(self):
+        import json
+        self.returning()
+        self.finished_check([])
+        lr = json.loads((self.tmp / "last_run.json").read_text(encoding="utf-8"))
+        lr["finished"] = "2026-01-02T07:42:00"
+        (self.tmp / "last_run.json").write_text(json.dumps(lr), encoding="utf-8")
+        self.app()
+        self.assertTrue(any(t.startswith("The last check was ") and t.endswith("days ago") for t in self.texts()))
+        self.assertIn("Last check finished Friday, January 2, 2026, 7:42 AM. Open the job list, use View job, then set your status.",
+                      self.texts())
+
+    # ---- company list, help, about ---------------------------------------------------------
+    def test_company_list_keeps_the_site_tools(self):
+        self.returning()
         a = self.app()
-        path = sitetool.sites_path(a.profile_path, a.prof)
-        a.go(9)
-        a._make_sites(path, g.paths.resource("starter", "sites.csv"))
-        before = len(sitetool.rows(path))
-        a._start_sites_over(path)
-        self.assertFalse(path.exists())
-        self.assertTrue(a.sites_backup.exists())
-        shared = a.sites_backup
-        a._make_sites(path, None)
-        empty = len(sitetool.rows(path))  # the empty list holds a few example rows
-        self.assertLess(empty, before)
-        a._start_sites_over(path)
-        a._restore_sites(path, a.sites_backup)
-        self.assertEqual(len(sitetool.rows(path)), empty, "putting back restores the list from just before starting over")
-        a._start_sites_over(path)
-        a._restore_sites(path, shared)
-        self.assertEqual(len(sitetool.rows(path)), before)
+        a.show_companies()
+        for text in ("Open in Excel", "Check the list", "Check and add", "Check everything now", "Balance the week",
+                     "Switch on companies for Data analytics and business intelligence", "Start over with a new list..."):
+            self.button(text)
+        self.assertTrue((self.tmp / "sites.xlsx").exists())
+        self.button("Check everything now").invoke()
+        self.assertIn(("all", "data-analytics-bi"), self.checks)
+
+    def test_start_the_company_list_over(self):
+        self.returning()
+        a = self.app()
+        a.show_companies()
+        a._start_sites_over(self.tmp / "sites.xlsx")
+        self.assertTrue((self.tmp / "sites.xlsx").exists())
+        self.assertTrue(list((self.tmp / "backups").glob("sites*")))
+
+    def test_about_has_the_career_data_credit_and_help_has_the_license(self):
+        self.returning()
+        a = self.app()
+        a.show_about()
+        self.assertTrue(any("O*NET" in t for t in self.texts()))
+        a.show_help()
+        self.assertTrue(any("GNU General Public License" in t for t in self.texts()))
+        self.assertTrue(any(str(self.tmp) in t for t in self.texts()), "the folder is shown in Help")
+
+    def test_main_screens_avoid_the_old_words(self):
+        """The words the UX spec retires are not on the main screens (the weighting section may keep them)."""
+        self.returning()
+        self.finished_check([("Strong", 91, "New", "Data Analyst", "Northwind", "")])
+        a = self.app()
+        screens = [("home", lambda: a.show_home()), ("companies", a.show_companies), ("help", a.show_help)]
+        screens += [(f"step {n}", lambda n=n: a.show_setup(n)) for n in range(4)]
+        for name, show in screens:
+            show()
+            self.root.update_idletasks()
+            folds = [f.body for f in self.widgets(g.Fold) if f.title == "Adjust level and skill weighting"]
+            inside = {w for f in folds for w in self.widgets((tk.Label, g.ttk.Label, g.ttk.Button), f)}
+            for w in self.widgets((tk.Label, g.ttk.Label, g.ttk.Button, g.ttk.Checkbutton, g.ttk.Radiobutton)):
+                if w in inside:
+                    continue
+                text = str(w.cget("text")).lower()
+                for word in self.BANNED:
+                    self.assertNotRegex(text, rf"\b{word}\b", f"{name}: {text!r}")
 
     def test_window_shows_the_badge(self):
         a = self.app()
         if sys.platform != "win32":  # Windows takes the .ico file and keeps no image to look at
             self.assertEqual((a._icon.width(), a._icon.height()), (256, 256))
 
-    def test_sidebar_shows_the_logo_and_help(self):
+    def test_sidebar_shows_the_logo(self):
         a = self.app()
-        self.assertIsNotNone(a.logo, "the company logo heads the sidebar")
-        self.assertIsNotNone(a.help_icon)
-        with mock.patch("webbrowser.open") as browse:
-            a._help()
-        browse.assert_called_once_with(g.GUIDE_URL)
-
-    def test_lower_priority_titles(self):
-        a = self.app()
-        a.go(1)
-        lower = next(w for w in self.widgets(a, g.ItemList) if w.label == "Titles to rank lower")
-        lower.add_row("technician")
-        a.lower_points.set("20")
-        a.go(2)
-        a.save()
-        prof = self.saved()
-        self.assertEqual((prof["lower_priority_title_terms"], prof["lower_priority_points"]), (["technician"], 20))
-
-    def test_points_by_country(self):
-        a = self.app()
-        a.go(7)
-        pts = self.widgets(a, g.PointsList)[0]
-        pts.add_row("Portugal", 8)
-        a.go(8)
-        a.save()
-        self.assertEqual(self.saved()["country_bonus"], {"Portugal": 8})
+        self.assertIsNotNone(a.logo, "the wordmark loads")
+        labels = [w for w in self.widgets(tk.Label) if w.cget("image")]
+        self.assertTrue(labels)
+        self.assertNotIn("Open that folder", self.texts())
 
 
-if __name__ == "__main__":
-    unittest.main()
+@unittest.skipUnless(g, "Python has no Tk here")
+class NoWindow(unittest.TestCase):
+    def test_finished_text(self):
+        self.assertEqual(g.finished_text("2026-12-26T07:42:00"), "Saturday, December 26, 2026, 7:42 AM")
+        self.assertEqual(g.finished_text("2026-12-26T19:05:00"), "Saturday, December 26, 2026, 7:05 PM")
+
+    def test_saved_role_and_family(self):
+        cat = g.catalog()
+        f = g.role_file(cat, "laboratory--genetics-genomics-lab")
+        self.assertEqual(g.family_of(cat, f), ("laboratory", "Laboratory"))
+        self.assertEqual(g.saved_role({"setup_role": "laboratory--genetics-genomics-lab"}, cat), f)
+        self.assertIsNone(g.saved_role({"target_titles": ["Juggler"]}, cat))
+        self.assertEqual(g.family_of(cat, Path(cat["custom"]["file"])), (None, None))

@@ -137,7 +137,8 @@ fi
 if [ "$OS" = mac ]; then
     LAUNCH="$HOME/Applications/DArcane Careers"
     mkdir -p "$LAUNCH"
-    for pair in "DArcane Careers Setup:setup" "DArcane Careers Run now:run" "DArcane Careers jobs:tracker"; do
+    rm -f "$LAUNCH/DArcane Careers Setup.command"   # the name older versions used
+    for pair in "DArcane Careers:app" "DArcane Careers Run now:run" "DArcane Careers jobs:tracker"; do
         name="${pair%%:*}"; cmd="${pair#*:}"
         printf '#!/bin/sh\n"%s" --pause %s\n' "$BIN_DIR/darcane" "$cmd" > "$LAUNCH/$name.command"
         chmod +x "$LAUNCH/$name.command"
@@ -147,11 +148,12 @@ if [ "$OS" = mac ]; then
 else
     APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     mkdir -p "$APPS"
-    for pair in "DArcane Careers Setup:setup:Change what DArcane Careers looks for" "DArcane Careers Run now:run:Check all career sites now" \
-                "DArcane Careers jobs:tracker:Open your job tracker (jobs.xlsx)"; do
+    rm -f "$APPS/darcane-careers-setup.desktop"   # the name older versions used
+    for pair in "DArcane Careers:app:See your new jobs, check again, or change what DArcane Careers looks for" \
+                "DArcane Careers Run now:run:Check all career sites now" "DArcane Careers jobs:tracker:Open your job list (jobs.xlsx)"; do
         name="${pair%%:*}"; rest="${pair#*:}"; cmd="${rest%%:*}"; desc="${rest#*:}"
         file="$APPS/darcane-careers-$cmd.desktop"
-        if [ "$cmd" != run ] && [ "$HAS_TK" = 1 ]; then   # Setup and the tracker need no terminal
+        if [ "$cmd" != run ] && [ "$HAS_TK" = 1 ]; then   # the window and the job list need no terminal
             printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec="%s" %s\nIcon=%s\nTerminal=false\nCategories=Office;\n' \
                 "$name" "$desc" "$BIN_DIR/darcane" "$cmd" "$APP_DIR/assets/darcane.png" > "$file"
         else
@@ -159,7 +161,7 @@ else
                 "$name" "$desc" "$BIN_DIR/darcane" "$cmd" "$APP_DIR/assets/darcane.png" > "$file"
         fi
     done
-    say "Launchers: look for 'DArcane Careers Setup' and 'DArcane Careers Run now' in your applications menu."
+    say "Launchers: look for 'DArcane Careers' in your applications menu."
 fi
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) say "Note: $BIN_DIR is not on your PATH, so type the full path: $BIN_DIR/darcane" ;; esac
 
@@ -168,8 +170,8 @@ step "$("$BIN_DIR/darcane" --version) is installed"
 say "Your files: $DATA_DIR"
 if [ "$RUN_SETUP" = 1 ]; then
     say ""
-    say "Starting DArcane Careers Setup..."
-    if [ -t 0 ]; then "$BIN_DIR/darcane" setup
-    elif [ -r /dev/tty ]; then "$BIN_DIR/darcane" setup </dev/tty   # installer was piped from curl
+    say "Starting DArcane Careers..."
+    if [ -t 0 ]; then "$BIN_DIR/darcane" app
+    elif [ -r /dev/tty ]; then "$BIN_DIR/darcane" app </dev/tty   # installer was piped from curl
     else say "Run 'darcane setup' to finish."; fi
 fi

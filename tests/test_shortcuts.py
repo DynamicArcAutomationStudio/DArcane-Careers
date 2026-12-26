@@ -108,6 +108,29 @@ class Installers(unittest.TestCase):
         self.assertIn("tracker", (ROOT / "installer" / "install.ps1").read_text(encoding="utf-8"))
         self.assertIn("darcane-careers-tracker.desktop", (ROOT / "installer" / "uninstall.sh").read_text(encoding="utf-8"))
 
+    def test_the_darcane_careers_icon(self):
+        """The main entry opens the window (setup, then the daily home); the old Setup entry is removed."""
+        iss = (ROOT / "installer" / "darcane.iss").read_text(encoding="utf-8")
+        self.assertIn('Name: "{group}\\DArcane Careers"; Filename: "{app}\\DarcaneCareersSetup.exe"', iss)
+        self.assertIn('Name: "{userdesktop}\\DArcane Careers"; Filename: "{app}\\DarcaneCareersSetup.exe"', iss)
+        self.assertIn('Tasks: desktopicon', iss)
+        self.assertIn('Type: files; Name: "{group}\\DArcane Careers Setup.lnk"', iss)
+        self.assertIn('{userdesktop}\\DArcane Careers.lnk', iss)
+        self.assertIn('Add-Shortcut "DArcane Careers" $RunPythonW "`"$script`" app"', (ROOT / "installer" / "install.ps1").read_text(encoding="utf-8"))
+        self.assertIn('"DArcane Careers:app:', (ROOT / "installer" / "install.sh").read_text(encoding="utf-8"))
+        self.assertIn("darcane-careers-app.desktop", (ROOT / "installer" / "uninstall.sh").read_text(encoding="utf-8"))
+
+    def test_app_shortcut_opens_the_window(self):
+        import shortcuts
+        with mock.patch.object(shortcuts, "desktop_dir", return_value=Path(tempfile.mkdtemp())), \
+             mock.patch.object(shortcuts, "WINDOWS", False), mock.patch.object(shortcuts.sys, "platform", "linux"):
+            path = shortcuts.make_app_shortcut("/x/profile.yaml")
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(path.name, "darcane-careers.desktop")
+            self.assertIn("Name=DArcane Careers\n", text)
+            self.assertNotIn("tracker", text.split("Exec=")[1].split("\n")[0])
+            self.assertTrue(shortcuts.has_app_shortcut())
+
 
 if __name__ == "__main__":
     unittest.main()

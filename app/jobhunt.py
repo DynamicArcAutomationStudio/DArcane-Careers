@@ -550,18 +550,23 @@ def cmd_init(args):
     return 0
 
 
-def cmd_setup(args):
+def cmd_setup(args, start="setup"):
     """The windowed Setup when this computer can show one; the text version otherwise or with --text."""
     if not getattr(args, "text", False):
         try:
             import setup_gui
             if setup_gui.can_open():
                 args.windowed = True
-                return setup_gui.main(args.profile)
+                return setup_gui.main(args.profile, start=start)
         except ImportError:  # Python without Tk (on Linux: sudo apt install python3-tk)
             pass
     import setup_wizard
     return setup_wizard.main(args.profile)
+
+
+def cmd_app(args):
+    """The DArcane Careers window: Setup on a first launch, otherwise the daily home."""
+    return cmd_setup(args, start="auto")
 
 
 def cmd_sites(args):
@@ -643,7 +648,8 @@ def main():
     ap.add_argument("--version", action="version", version=f"DArcane Careers {__version__}")
     ap.add_argument("--pause", action="store_true", help="wait for Enter before closing (used by shortcuts)")
     sub = ap.add_subparsers(dest="cmd")
-    su = sub.add_parser("setup", help="create or change your preferences (the default when no command is given)")
+    sub.add_parser("app", help="open the DArcane Careers window: Setup the first time, then the daily home (the default)")
+    su = sub.add_parser("setup", help="create or change what DArcane Careers looks for")
     su.add_argument("--text", action="store_true", help="answer the questions in this window instead of opening the Setup window")
     sub.add_parser("init", help="create the sites.xlsx template")
     r = sub.add_parser("run", help="poll -> score -> export (the daily command)")
@@ -688,16 +694,16 @@ def main():
     sub.add_parser("browser-install", help="download the browser engine for JavaScript-only sites")
     sub.add_parser("tracker", help="open your job tracker (jobs.xlsx)")
     argv = None
-    if paths.setup_app():  # DarcaneCareersSetup.exe opens Setup, or the tracker for the jobs shortcut
-        argv = sys.argv[1:] if sys.argv[-1:] == ["tracker"] else ["setup"]
+    if paths.setup_app():  # DarcaneCareersSetup.exe opens the window, Setup, or the job list for the jobs shortcut
+        argv = sys.argv[1:] if sys.argv[-1:] in (["tracker"], ["setup"], ["app"]) else [*sys.argv[1:], "app"]
     args = ap.parse_args(argv)
     cmds = {"init": cmd_init, "run": cmd_run, "rescore": cmd_rescore, "check": cmd_check, "diagnose": cmd_diagnose,
-            "discover": cmd_discover, "dump": cmd_dump, "setup": cmd_setup, "sites": cmd_sites,
+            "discover": cmd_discover, "dump": cmd_dump, "setup": cmd_setup, "app": cmd_app, "sites": cmd_sites,
             "schedule": cmd_schedule, "browser-install": cmd_browser, "tracker": cmd_tracker,
             "summary": cmd_summary, "balance-days": cmd_balance_days, "apply-family": cmd_apply_family}
     pause = (args.pause or (args.cmd is None and paths.frozen())) and not paths.setup_app()  # a shortcut or a double-click
     try:
-        return cmds[args.cmd or "setup"](args)
+        return cmds[args.cmd or "app"](args)
     except KeyboardInterrupt:
         print("Interrupted - progress so far is saved in the database; run again to continue.")
         return 130

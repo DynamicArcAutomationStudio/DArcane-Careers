@@ -1,8 +1,8 @@
-"""Shortcuts to the job tracker (jobs.xlsx).
+"""Shortcuts: the DArcane Careers icon, and the job list (jobs.xlsx).
 
-The `tracker` command opens jobs.xlsx. The desktop shortcut that Setup can make, and the Start menu entry the
-installers add, run that command through the windowed Setup program, so no console window flashes up and a
-friendly message appears when there is no tracker yet.
+The DArcane Careers icon opens the window (Setup the first time, then the daily home). The first setup puts it on
+the desktop unless the installer already did. The `tracker` command opens jobs.xlsx; the installers' "DArcane
+Careers jobs" Start menu entry uses it. Both run through the windowed program, so no console window flashes up.
 """
 import os
 import shlex
@@ -14,7 +14,9 @@ import paths
 
 WINDOWS = sys.platform.startswith("win")
 NAME = "DArcane Careers jobs"
-DESCRIPTION = "Open your DArcane Careers job tracker (jobs.xlsx)"
+DESCRIPTION = "Open your DArcane Careers job list (jobs.xlsx)"
+APP_NAME = "DArcane Careers"
+APP_DESCRIPTION = "See your new jobs, check again, or change what DArcane Careers looks for"
 
 
 def gui_command(*args):
@@ -48,27 +50,42 @@ def desktop_dir():
     return Path.home() / "Desktop"
 
 
-def shortcut_path():
+def shortcut_path(name=NAME, slug="darcane-careers-jobs"):
     folder = desktop_dir()
     if WINDOWS:
-        return folder / f"{NAME}.lnk"
+        return folder / f"{name}.lnk"
     if sys.platform == "darwin":
-        return folder / f"{NAME}.command"
-    return folder / "darcane-careers-jobs.desktop"
+        return folder / f"{name}.command"
+    return folder / f"{slug}.desktop"
 
 
 def has_shortcut():
     return shortcut_path().exists()
 
 
+def app_shortcut_path():
+    return shortcut_path(APP_NAME, "darcane-careers")
+
+
+def has_app_shortcut():
+    return app_shortcut_path().exists()
+
+
 def _desktop_quote(arg):
     return '"' + arg.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("`", "\\`") + '"'
 
 
+def make_app_shortcut(profile_path):
+    """Put the DArcane Careers icon on the desktop. Returns its path; raises OSError if it can't."""
+    return _make(gui_command("--profile", str(profile_path)), app_shortcut_path(), APP_NAME, APP_DESCRIPTION, profile_path)
+
+
 def make_shortcut(profile_path):
-    """Put a shortcut to the job tracker on the desktop. Returns its path; raises OSError if it can't."""
-    cmd = gui_command("--profile", str(profile_path), "tracker")
-    path = shortcut_path()
+    """Put a shortcut to the job list on the desktop. Returns its path; raises OSError if it can't."""
+    return _make(gui_command("--profile", str(profile_path), "tracker"), shortcut_path(), NAME, DESCRIPTION, profile_path)
+
+
+def _make(cmd, path, name, description, profile_path):
     path.parent.mkdir(parents=True, exist_ok=True)
     if WINDOWS:
         script = ("$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:DARCANE_LNK); "
@@ -77,7 +94,7 @@ def make_shortcut(profile_path):
                   "if (Test-Path $env:DARCANE_ICON) { $s.IconLocation = $env:DARCANE_ICON + ',0' }; $s.Save()")
         env = {**os.environ, "DARCANE_LNK": str(path), "DARCANE_EXE": cmd[0],
                "DARCANE_ARGS": subprocess.list2cmdline(cmd[1:]), "DARCANE_DIR": str(Path(profile_path).parent),
-               "DARCANE_DESC": DESCRIPTION, "DARCANE_ICON": str(paths.resource("assets", "darcane.ico"))}
+               "DARCANE_DESC": description, "DARCANE_ICON": str(paths.resource("assets", "darcane.ico"))}
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], env=env,
                            capture_output=True, text=True, check=False, **paths.no_window())
         if r.returncode or not path.exists():
@@ -87,7 +104,7 @@ def make_shortcut(profile_path):
         path.chmod(0o755)
     else:
         path.write_text("[Desktop Entry]\nType=Application\n"
-                        f"Name={NAME}\nComment={DESCRIPTION}\n"
+                        f"Name={name}\nComment={description}\n"
                         f"Exec={' '.join(_desktop_quote(c) for c in cmd)}\n"
                         f"Icon={paths.resource('assets', 'darcane.png')}\nTerminal=false\n", encoding="utf-8")
         path.chmod(0o755)

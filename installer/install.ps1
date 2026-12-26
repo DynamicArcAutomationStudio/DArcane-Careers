@@ -6,8 +6,8 @@
     - Needs Python 3.11 or newer: https://www.python.org/downloads/
     - The program goes to   %LOCALAPPDATA%\DarcaneCareers   (replaced on every update)
     - Your files go to      %USERPROFILE%\DarcaneCareers    (never touched by updates or uninstall)
-    - Adds a "DArcane Careers" folder to the Start menu: Setup, Run now, My DArcane Careers files, Uninstall
-    - Runs DArcane Careers Setup at the end, unless -NoSetup is given
+    - Adds a "DArcane Careers" folder to the Start menu: DArcane Careers, jobs, Run now, My DArcane Careers files, Uninstall
+    - Opens DArcane Careers at the end, unless -NoSetup is given
 
     Run it again at any time to update to the newest version.
 
@@ -162,6 +162,8 @@ function Add-Shortcut([string]$Name, [string]$Target, [string]$Arguments, [strin
     $lnk.Save()
 }
 $script = Join-Path $AppDir "jobhunt.py"
+$old = Join-Path $StartMenu "DArcane Careers Setup.lnk"   # the name older versions used
+if (Test-Path $old) { Remove-Item -Force $old }
 # Setup opens a window, so it starts with pythonw.exe (no console) when this Python can show windows (Tk).
 $RunPythonW = Join-Path (Split-Path $RunPython) "pythonw.exe"
 $hasTk = $false
@@ -170,13 +172,13 @@ try {
     $hasTk = ($LASTEXITCODE -eq 0)
 } catch { }
 if ($hasTk -and (Test-Path $RunPythonW)) {
-    Add-Shortcut "DArcane Careers Setup" $RunPythonW "`"$script`" setup" "Change what DArcane Careers looks for" -Badge
-    Add-Shortcut "DArcane Careers jobs" $RunPythonW "`"$script`" tracker" "Open your job tracker (jobs.xlsx)" -Badge
+    Add-Shortcut "DArcane Careers" $RunPythonW "`"$script`" app" "See your new jobs, check again, or change what DArcane Careers looks for" -Badge
+    Add-Shortcut "DArcane Careers jobs" $RunPythonW "`"$script`" tracker" "Open your job list (jobs.xlsx)" -Badge
 } else {
     Say "This Python has no Tk, so Setup will ask its questions in a console window."
     Say "For the Setup window, reinstall Python from python.org with 'tcl/tk and IDLE' ticked."
-    Add-Shortcut "DArcane Careers Setup" $RunPython "`"$script`" --pause setup" "Change what DArcane Careers looks for" -Badge
-    Add-Shortcut "DArcane Careers jobs" $RunPython "`"$script`" --pause tracker" "Open your job tracker (jobs.xlsx)" -Badge
+    Add-Shortcut "DArcane Careers" $RunPython "`"$script`" --pause setup" "Change what DArcane Careers looks for" -Badge
+    Add-Shortcut "DArcane Careers jobs" $RunPython "`"$script`" --pause tracker" "Open your job list (jobs.xlsx)" -Badge
 }
 Add-Shortcut "DArcane Careers Run now" $RunPython "`"$script`" --pause run" "Check all career sites now" -Badge
 Add-Shortcut "My DArcane Careers files" "$env:WINDIR\explorer.exe" "`"$DataDir`"" "Your tracker, sites list and settings"
@@ -185,10 +187,10 @@ Add-Shortcut "Uninstall DArcane Careers" "powershell.exe" "-NoProfile -Execution
 # --------------------------------------------------------------------------- 5. Done
 $ver = & $RunPython $script --version
 Step "$ver is installed"
-Say "Start menu: DArcane Careers > DArcane Careers Setup / DArcane Careers Run now / My DArcane Careers files"
+Say "Start menu: DArcane Careers > DArcane Careers / DArcane Careers jobs / My DArcane Careers files"
 Say "Your files: $DataDir"
 if (-not $NoSetup) {
     Say ""
-    Say "Starting DArcane Careers Setup..."
-    & $RunPython $script setup
+    Say "Starting DArcane Careers..."
+    & $RunPython $script app
 }
