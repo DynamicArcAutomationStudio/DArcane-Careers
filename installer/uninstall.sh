@@ -1,5 +1,5 @@
 #!/bin/sh
-# Removes DArcane Careers that was installed with install.sh. Your files in ~/DarcaneCareers are kept.
+# Removes DArcane Careers that was installed with install.sh. At the end it asks whether to delete ~/DarcaneCareers too.
 set -u
 case "$(uname -s)" in
     Darwin) APP_ROOT="$HOME/Library/Application Support/DarcaneCareers" ;;
@@ -23,4 +23,11 @@ DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"   # the sh
 rm -f "$DESKTOP/darcane-careers-jobs.desktop" "$HOME/Desktop/DArcane Careers jobs.command" \
       "$DESKTOP/darcane-careers.desktop" "$HOME/Desktop/DArcane Careers.command"
 rm -rf "$APP_ROOT"
-echo "DArcane Careers has been removed. Your files are still in $HOME/DarcaneCareers; delete that folder yourself if you no longer need them."
+DATA="$HOME/DarcaneCareers"
+if [ -d "$DATA" ] && [ -z "${DARCANE_HOME:-}" ]; then
+    printf '\nAlso delete your files in %s? This deletes your settings, company list and job list (jobs.xlsx).\n' "$DATA"
+    printf 'It cannot be undone. Type yes to delete them, or press Enter to keep them: '
+    read -r wipe
+    if [ "$wipe" = yes ]; then rm -rf "$DATA"; echo "DArcane Careers and your files have been removed."; exit 0; fi
+fi
+echo "DArcane Careers has been removed. Your files are still in $DATA; delete that folder yourself if you no longer need them."

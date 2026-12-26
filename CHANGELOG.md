@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **The X on a return visit to the setup steps goes back to Home** (asking to save first if something changed),
+  instead of closing DArcane Careers.
+- **Uninstalling asks whether to delete your files too** (settings, company list and job list). No is the default.
+  A folder set with `DARCANE_HOME` is never deleted.
+
 ## [0.5.0] - 2026-12-26
 
 - **A new DArcane Careers window.** The first launch asks four questions: **Role** (a family, then a role),

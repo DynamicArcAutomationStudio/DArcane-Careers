@@ -25,7 +25,7 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 # Two programs share one folder: DarcaneCareers.exe for commands and the daily run (shows a console window),
-# and DarcaneCareersSetup.exe, which only opens the Setup window (no console window).
+# and DarcaneCareersSetup.exe, which opens the DArcane Careers window: Setup or Home (no console window).
 ICON = os.path.join(APP, "assets", "darcane.ico")  # the badge
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="DarcaneCareers", console=True, icon=ICON)
 setup_exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="DarcaneCareersSetup", console=False, icon=ICON)

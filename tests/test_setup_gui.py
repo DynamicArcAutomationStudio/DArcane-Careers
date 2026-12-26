@@ -366,6 +366,22 @@ class Window(unittest.TestCase):
         a.leave_setup()
         self.assertEqual(a.screen, "home")
 
+    def test_the_x_on_a_return_visit_goes_back_to_home(self):
+        self.returning()
+        a = self.app()
+        self.button("Change what I look for").invoke()
+        a.close()
+        self.assertEqual(a.screen, "home", "the window stays open, on Home")
+        self.assertTrue(self.root.winfo_exists())
+
+    def test_the_x_on_a_first_launch_closes_the_window(self):
+        a = self.app()
+        with mock.patch.object(g.messagebox, "askyesnocancel", return_value=False):
+            a.close()
+        self.assertFalse(self.profile.exists(), "nothing saved when the person says no")
+        with self.assertRaises(tk.TclError):
+            self.root.winfo_exists()
+
     def test_changing_role_replaces_role_settings_and_keeps_countries_and_pay(self):
         self.returning()
         a = self.app(start="setup")

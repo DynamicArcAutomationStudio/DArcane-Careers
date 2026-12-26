@@ -435,7 +435,10 @@ Run the installer for the new version. Your files are kept.
 - **Windows:** Start menu → DArcane Careers → **Uninstall DArcane Careers**, or Settings → Apps.
 - **macOS and Linux:** run `sh "<program folder>/uninstall.sh"` (folders are listed in [Where everything is](#where-everything-is)).
 
-Uninstalling removes the program, its shortcuts and the daily run. **Your DarcaneCareers folder is kept.** Delete it yourself if you no longer need it.
+Uninstalling removes the program, its shortcuts and the daily run. At the end it asks whether to **also delete your
+DarcaneCareers folder** (settings, company list and job list). **No** is the default, so a later install picks up
+where you left off. Choose **Yes** for a fresh start: the next install then opens the four setup steps again.
+If you set `DARCANE_HOME`, that folder is never deleted for you.
 
 The browser engine, if you downloaded it, is kept too, because other programs can share it. To free its 150 MB, delete the
 `ms-playwright` folder: `%LOCALAPPDATA%\ms-playwright` on Windows, `~/Library/Caches/ms-playwright` on macOS,
@@ -456,6 +459,7 @@ The browser engine, if you downloaded it, is kept too, because other programs ca
 | **Jobs I expected are missing** | Check the company is in your sites list and enabled; add titles or title words in Setup; for Workday sites, add search terms. |
 | **The daily run didn't happen** | Windows: the PC must be on, or it runs as soon as you start it. Mac: it must be awake at that time. Check `logs/scheduled.log`. Home shows when the last check finished. |
 | **"No profile found"** | Open DArcane Careers and finish the four setup steps first. |
+| **A new install opens Home, not the setup** | Your DarcaneCareers folder from an earlier install is still there, so your old settings were kept. Click **Change what I look for**, or uninstall and choose to delete your files for a fresh start. |
 | **Setup asks questions in a terminal instead of opening a window** | Your Python has no Tk. Windows: reinstall Python from python.org with *tcl/tk and IDLE* ticked. Mac (Homebrew): `brew install python-tk`. Ubuntu or Debian: `sudo apt install python3-tk`. Then run the installer again. |
 | **Setup shows "Something went wrong"** | The details are in `logs/setup-errors.log`. Please include them in a GitHub issue. |
 | **Browser-type sites fail on Linux** | Install the browser's system libraries; see [Linux](#linux). |
