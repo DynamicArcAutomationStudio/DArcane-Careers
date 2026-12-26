@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "family": "Laboratory",
+  "family_id": "laboratory",
+  "role": "Microbiology and quality control laboratory",
+  "role_id": "microbiology-qc-laboratory",
+  "description": "Microbiology and quality control lab roles in pharmaceutical, food, biotech and clinical labs.",
+  "examples": [
+    "Microbiologist",
+    "QC Microbiologist",
+    "Quality Control Analyst"
+  ],
+  "allow_terms": [],
+  "values": {
+    "target_titles": [
+      "Microbiologist",
+      "Microbiology Technologist",
+      "Microbiology Laboratory Technician",
+      "QC Microbiologist",
+      "Quality Control Microbiologist",
+      "QC Analyst",
+      "Quality Control Analyst",
+      "QC Chemist",
+      "Quality Control Chemist",
+      "Quality Control Laboratory Technician"
+    ],
+    "title_keywords": [
+      "microbiolog*",
+      "quality control",
+      "qc",
+      "laboratory technician",
+      "lab technician",
+      "environmental monitoring",
+      "sterility"
+    ],
+    "seniority_preferred": [
+      "microbiologist",
+      "analyst",
+      "chemist",
+      "technologist",
+      "technician",
+      "scientist",
+      "senior"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "coordinator"
+    ],
+    "seniority_stretch": [
+      "supervisor",
+      "lead",
+      "manager"
+    ],
+    "avoid_title_terms": [
+      "phlebotomist",
+      "phlebotomy",
+      "courier",
+      "driver",
+      "nurse",
+      "physician",
+      "pathologist",
+      "veterinary",
+      "sales",
+      "marketing",
+      "account executive",
+      "field service",
+      "service engineer",
+      "recruiter",
+      "software",
+      "data analyst",
+      "quality assurance auditor"
+    ],
+    "keywords_must": [
+      "microbiology",
+      "aseptic",
+      "environmental monitoring",
+      "gmp",
+      "sterility",
+      "endotoxin",
+      "bioburden",
+      "quality control",
+      "usp"
+    ],
+    "keywords_nice": [
+      "glp",
+      "iso 17025",
+      "hplc",
+      "media preparation",
+      "cleanroom",
+      "deviation",
+      "capa",
+      "lims",
+      "sop",
+      "method validation",
+      "pcr",
+      "identification",
+      "water testing",
+      "fda"
+    ],
+    "avoid_description_terms": [
+      "commission only",
+      "unpaid",
+      "pay to apply",
+      "registration fee",
+      "training fee"
+    ],
+    "workday_search_terms": [
+      "microbiologist",
+      "microbiology",
+      "quality control analyst",
+      "qc analyst",
+      "qc microbiologist",
+      "laboratory technician"
+    ]
+  }
+}

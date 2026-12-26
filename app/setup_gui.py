@@ -1,8 +1,8 @@
 """The DArcane Careers window (Windows, Mac and Linux, using Tk, which comes with Python).
 
 Two surfaces:
-  - Setup, four steps: Role, Where you can work, What a match is, Start. A first launch goes here.
-  - Daily home: when the last check finished, how many jobs are marked New, the best of them, and buttons to open
+  - Setup, four steps: Role, Job Match, Location, Job Details. A first launch goes here.
+  - Home: when the last check finished, how many jobs are marked New, the best of them, and buttons to open
     the job list, check again, change what you look for, or edit the company list. Every later launch goes here.
 Settings are written only by the two buttons on the last step. The previous settings file is backed up first.
 Start the text version instead with:  darcane setup --text
@@ -316,8 +316,8 @@ class ChipList(ttk.Frame):
 
     def chip(self, item):
         text, on, _ = item
-        font = self.app.font if on else self.app.strike
-        w = tk.Label(self.flow, text=text, font=font, cursor="hand2", padx=10, pady=3,
+        font = self.app.font
+        w = tk.Label(self.flow, text=f"{text}   \u00d7" if on else f"{text}   +", font=font, cursor="hand2", padx=10, pady=3,
                      background=SEL_BG if on else CARD_BG, foreground=TEXT if on else GREY,
                      highlightthickness=1, highlightbackground=CHIP_LINE if on else "#CFCFCF", borderwidth=0)
         w.bind("<Button-1>", lambda e, it=item: self.flip(it))
@@ -572,7 +572,7 @@ class CommandWindow(tk.Toplevel):
 
 # --------------------------------------------------------------------------- the window
 class SetupApp:
-    """The DArcane Careers window. start: 'auto' (Setup on a first launch, otherwise Daily home), 'setup' or 'home'."""
+    """The DArcane Careers window. start: 'auto' (Setup on a first launch, otherwise Home), 'setup' or 'home'."""
 
     def __init__(self, profile_path, root=None, start="setup"):
         self.profile_path = Path(profile_path)
@@ -619,9 +619,9 @@ class SetupApp:
 
         self.steps = [
             ("Role", "What work are you looking for?", self.step_role),
-            ("Where you can work", "Where can you work?", self.step_where),
-            ("What a match is", "What should count as a match?", self.step_match),
-            ("Start", "Start the first check", self.step_start),
+            ("Job Match", "What should count as a match?", self.step_match),
+            ("Location", "Where can you work?", self.step_where),
+            ("Job Details", "Start the first check", self.step_start),
         ]
         self.current = None
         self.collectors = []
@@ -696,7 +696,6 @@ class SetupApp:
         self.bold = tkfont.Font(family=fam, size=size, weight="bold")
         self.head = tkfont.Font(family=fam, size=size + 7, weight="bold")
         self.big = tkfont.Font(family=fam, size=size + 12, weight="bold")
-        self.strike = tkfont.Font(family=fam, size=size, overstrike=1)
         self.underline = tkfont.Font(family=fam, size=size, underline=1)
         self.page_bg = st.lookup("TFrame", "background") or "#F0F0F0"
         st.configure("Head.TLabel", foreground=TEXT, font=self.head)
@@ -801,7 +800,7 @@ class SetupApp:
             self.nav = [self._side_link(side, f"{i + 1}. {title}", lambda i=i: self.go(i)) for i, (title, _, _) in enumerate(self.steps)]
             if not self.first_run:
                 tk.Frame(side, height=self.px(18), background=SIDE_BG).pack()
-                self._side_link(side, "Back to daily home", self.leave_setup)
+                self._side_link(side, "Back to Home", self.leave_setup)
             self.page = self._main()
             self.bottom = self._bottom()
         self.go(n)
@@ -854,7 +853,7 @@ class SetupApp:
         return True
 
     def leave_setup(self):
-        """Back to the daily home from Setup, asking first if something changed."""
+        """Back to Home from Setup, asking first if something changed."""
         try:
             self.collect()
         except Exception:
@@ -981,7 +980,7 @@ class SetupApp:
             self.role_choice.set("keep")
         return True
 
-    # ---- Step 2. Where you can work ------------------------------------------------
+    # ---- Step 3. Location ------------------------------------------------
     def step_where(self, title):
         self._heading(self.page, title, "Jobs in the countries you include get a full location match.")
         inner = self.scroll_body().inner
@@ -1059,10 +1058,10 @@ class SetupApp:
             words += list(OPEN_WORDS)
         self.set_list("locations_ok", words)
 
-    # ---- Step 3. What a match is ---------------------------------------------------
+    # ---- Step 2. Job Match ---------------------------------------------------
     def step_match(self, title):
-        self._heading(self.page, title, "These came from the role you picked. Click a word to turn it off or on, and type "
-                      "or paste more in the box under a list.")
+        self._heading(self.page, title, "These came from the role you picked. Click \u00d7 to turn one off: it turns grey and "
+                      "isn't used. Click it again to turn it back on. Type or paste more in the box under a list.")
         inner = self.scroll_body().inner
         r = 0
 
@@ -1073,10 +1072,15 @@ class SetupApp:
         self._titles_chips = self.chips(inner, "target_titles", "Job titles to look for",
                                         "A job whose title contains one of these is a full title match.", limit=10)
         place(self._titles_chips)
+        place(self.chips(inner, "keywords_must", "Key skills",
+                         "A job whose description mentions these ranks higher. Key skills count twice as much as nice-to-have skills."))
+        place(self.chips(inner, "keywords_nice", "Nice-to-have skills",
+                         "These also raise a job's rank, a little less than key skills."))
         place(self.chips(inner, "avoid_title_terms", "Hide a job that says",
                          "A job whose title has one of these words is left out of the job list."))
-        words = self.chips(inner, "workday_search_terms", "Words for large career sites",
-                           "Workday and Oracle sites are searched with these words, already filled from the role.")
+        words = self.chips(inner, "workday_search_terms", "Search words for big employers' job sites",
+                           "Big employers often list thousands of jobs on Workday or Oracle job sites. Instead of reading "
+                           "every job there, DArcane Careers searches those sites with these words.")
 
         def fill():
             words.add_text("\n".join(sw.suggest_workday_terms(self.prof_with_titles())))
@@ -1103,16 +1107,14 @@ class SetupApp:
             a += 1
         put(self.box(adv, "How a job is ranked", [
             "A title with a level word you want gets full level points. Stretch: 70%. Fine: 60%. None of these: 40%.",
-            f"Each key skill found in a job earns 2 points, each nice-to-have skill 1 point. {sat} points earn the "
-            "full skills score.",
+            f"Each key skill found in a job earns 2 points, each nice-to-have skill 1 point (both are set under Job Match). "
+            f"{sat} points earn the full skills score.",
             "Each phrase in 'Lower a job whose description says' takes 10 points off the job's score."]))
         for key, label, hint in [
                 ("title_keywords", "Title words", "Partial title credit, but only together with a level word."),
                 ("seniority_preferred", FIELD["seniority_preferred"].label, ""),
                 ("seniority_acceptable", FIELD["seniority_acceptable"].label, ""),
                 ("seniority_stretch", FIELD["seniority_stretch"].label, ""),
-                ("keywords_must", "Key skills (2 points each)", "Looked for in the job title and description."),
-                ("keywords_nice", "Nice-to-have skills (1 point each)", ""),
                 ("avoid_description_terms", "Lower a job whose description says (-10 each)",
                  "For example: relocation required. The job stays in the list with a lower score."),
                 ("lower_priority_title_terms", "Titles to rank lower",
@@ -1145,7 +1147,7 @@ class SetupApp:
         sw.put(self.prof, tuple(key.split(".")), max(low, min(high, n)))
         return True
 
-    # ---- Step 4. Start -----------------------------------------------------------
+    # ---- Step 4. Job Details -----------------------------------------------------------
     def step_start(self, title):
         import browser
         import scheduler
@@ -1161,7 +1163,7 @@ class SetupApp:
         state = scheduler.status() if not self.first_run else None
         found = re.search(r"(\d{1,2}):(\d{2})", state or "")
         self.repeat_var = tk.BooleanVar(value=bool(state))
-        self.repeat_time = tk.StringVar(value=f"{int(found.group(1)):02d}:{found.group(2)}" if found else "07:30")
+        self.repeat_time = tk.StringVar(value=f"{int(found.group(1)):02d}:{found.group(2)}" if found else "04:00")
         ttk.Checkbutton(rep, text="Repeat the check every morning at", variable=self.repeat_var).pack(side="left")
         ttk.Entry(rep, textvariable=self.repeat_time, width=7).pack(side="left", padx=6)
         ttk.Label(rep, text="(24-hour time)", style="Note.TLabel").pack(side="left")
@@ -1237,7 +1239,7 @@ class SetupApp:
             return 0
 
     def finish(self, check):
-        """Save, make the company list on a first launch, set the morning check, then check or go to the daily home."""
+        """Save, make the company list on a first launch, set the morning check, then check or go to Home."""
         import scheduler
         if not self.collect():
             return
@@ -1282,7 +1284,7 @@ class SetupApp:
             scheduler.install(self.profile_path, hour, minute)
         except (RuntimeError, OSError) as e:
             messagebox.showerror("Morning check not set up", f"The morning check could not be set up: {e}\n\n"
-                                 "You can still check from the daily home.", parent=self.root)
+                                 "You can still check from Home.", parent=self.root)
 
     def _unschedule(self):
         import scheduler
@@ -1413,13 +1415,13 @@ class SetupApp:
         out = Path(str(self.value("files.output_file", "jobs.xlsx") or "jobs.xlsx"))
         return out if out.is_absolute() else self.data_dir / out
 
-    # ---- Daily home ----------------------------------------------------------------
+    # ---- Home ----------------------------------------------------------------
     def show_home(self):
         self._clear()
         self.screen = "home"
         side = self._side()
-        self._side_link(side, "Daily home", self.show_home, on=True)
-        self._side_link(side, "Company list", self.show_companies)
+        self._side_link(side, "Home", self.show_home, on=True)
+        self._side_link(side, "Company List", self.show_companies)
         self._side_link(side, "Help", self.show_help)
         self._side_link(side, "About", self.show_about)
         page = self._main()
@@ -1534,12 +1536,12 @@ class SetupApp:
         self._clear()
         self.screen = "companies"
         side = self._side()
-        self._side_link(side, "Daily home", self.show_home)
-        self._side_link(side, "Company list", self.show_companies, on=True)
+        self._side_link(side, "Home", self.show_home)
+        self._side_link(side, "Company List", self.show_companies, on=True)
         self._side_link(side, "Help", self.show_help)
         self._side_link(side, "About", self.show_about)
         page = self._main()
-        self._heading(page, "Company list", "These are the company career pages a check reads.")
+        self._heading(page, "Company List", "These are the company career pages a check reads.")
         body = ttk.Frame(page)
         body.grid(row=2, column=0, sticky="nsew")
         body.columnconfigure(0, weight=1, uniform="sites")
@@ -1631,7 +1633,7 @@ class SetupApp:
             self._site_message(f"{len(problems)} problem(s) found in the list. Click Check the list to see them."
                                if problems else "No problems found in the list.")
         bottom = self._bottom()
-        ttk.Button(bottom, text="Back to daily home", style="Plain.TButton", command=self.show_home).pack(side="left")
+        ttk.Button(bottom, text="Back to Home", style="Plain.TButton", command=self.show_home).pack(side="left")
 
     def _site_message(self, text):
         self.site_msgs.configure(state="normal")
@@ -1726,8 +1728,8 @@ class SetupApp:
         self._clear()
         self.screen = name
         side = self._side()
-        self._side_link(side, "Daily home", self.show_home)
-        self._side_link(side, "Company list", self.show_companies)
+        self._side_link(side, "Home", self.show_home)
+        self._side_link(side, "Company List", self.show_companies)
         self._side_link(side, "Help", self.show_help, on=name == "help")
         self._side_link(side, "About", self.show_about, on=name == "about")
         page = self._main()
@@ -1749,7 +1751,7 @@ class SetupApp:
         if extra:
             extra(inner, r)
         bottom = self._bottom()
-        ttk.Button(bottom, text="Back to daily home", style="Plain.TButton", command=self.show_home).pack(side="left")
+        ttk.Button(bottom, text="Back to Home", style="Plain.TButton", command=self.show_home).pack(side="left")
 
     def show_help(self):
         import webbrowser
@@ -1763,18 +1765,18 @@ class SetupApp:
                 row=r + 1, column=0, sticky="w", pady=(10, 0))
         self._text_screen("help", "Help", "How DArcane Careers works, in short.", [
             ("What a check does", ["A check reads the career pages of the companies in your company list, finds the jobs "
-                                   "that match your role, and adds them to your job list (jobs.xlsx). The daily home shows "
+                                   "that match your role, and adds them to your job list (jobs.xlsx). Home shows "
                                    "how many are marked New and which match best."]),
             ("How long it takes", ["A check reads each company in turn and can take a few hours. You can keep using the "
                                    "computer, or close this window: the check keeps going. Each day it reads that day's "
                                    "share of the companies, so the whole list is covered over the week."]),
             ("Close Excel first", ["The check saves its rows when it finishes. If the job list is open in Excel then, that "
                                    "day's rows go to jobs_latest.xlsx instead. Close the job list before a check finishes."]),
-            ("Your job list", ["Open it from the daily home. Use View job to read a posting, then set Status: New, "
+            ("Your job list", ["Open it from Home. Use View job to read a posting, then set Status: New, "
                                "Interested, Applied, Interviewing, Offer, Not applying or Closed. Match is Strong, "
                                "Possible or Low."]),
             ("Where your files are", [f"Your settings, company list and job list are in {self.data_dir}."]),
-            ("Pausing a company", ["Open Company list, click Open in Excel, and type N in the company's first column. "
+            ("Pausing a company", ["Open Company List, click Open in Excel, and type N in the company's first column. "
                                    "Save and close Excel. Type Y to switch it back on."]),
             ("License", ["DArcane Careers is free software under the GNU General Public License v3, provided WITHOUT ANY "
                          "WARRANTY. It reads public career pages. You are responsible for using it in line with each "
@@ -1846,7 +1848,7 @@ class SetupApp:
 
 
 def main(profile_path=None, start="setup"):
-    """start: 'setup' (the four steps), 'home' (the daily home) or 'auto' (Setup on a first launch, else the daily home)."""
+    """start: 'setup' (the four steps), 'home' (Home) or 'auto' (Setup on a first launch, else Home)."""
     profile_path = Path(profile_path or paths.default_profile())
     _log_without_console(profile_path.parent)
     app = SetupApp(profile_path, start=start)

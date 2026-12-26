@@ -5,16 +5,20 @@ All notable changes are listed here. Versions follow [semantic versioning](https
 ## [Unreleased]
 
 - **A new DArcane Careers window.** The first launch asks four questions: **Role** (a family, then a role),
-  **Where you can work** (countries and remote in one screen, with more options behind a link), **What a match is**
-  (the role's titles, hide words and search words as chips you click off or on, plus minimum pay; the level and skill
-  weighting is behind a link) and **Start** (**Check companies now** or **Finish without checking**, and an optional
-  morning check). There is no Save button: the last step saves.
-- **Daily home:** what DArcane Careers opens on after setup. It shows when the last check finished, how many jobs are
+  **Job Match** (the role's titles, key and nice-to-have skills, hide words and search words as chips: click × to turn
+  one off, and it turns grey so you can turn it back on; plus minimum pay, with the level and skill weighting behind a
+  link), **Location** (countries and remote in one screen, with more options behind a link) and **Job Details**
+  (**Check companies now** or **Finish without checking**, and an optional morning check at 04:00). There is no Save
+  button: the last step saves.
+- **Home:** what DArcane Careers opens on after setup. It shows when the last check finished, how many jobs are
   marked New, the Strong matches and the best jobs, with **Open job list**, **Check again** and **Change what I look
   for**. A banner says when a check is running or the last check is old.
-- **Company list, Help and About** screens. The sites tools (Open in Excel, Check the list, Add a company, Start
-  over) moved to Company list, with **Check everything now**, **Balance the week** and switching on the companies for
+- **Company List, Help and About** screens. The sites tools (Open in Excel, Check the list, Add a company, Start
+  over) moved to Company List, with **Check everything now**, **Balance the week** and switching on the companies for
   your role's family. About shows the O*NET credit.
+- **Four new roles,** so every family has at least two: *Office and facilities administration* and *Reception and
+  front desk* (Administrative support), *Clinical laboratory* and *Microbiology and quality control laboratory*
+  (Laboratory).
 - **A DArcane Careers icon:** the Start menu entry is now **DArcane Careers** (it was DArcane Careers Setup), the
   Windows installer can put it on the desktop, and the first setup puts it there if it isn't. `darcane` with no
   command opens the window (`darcane app`).
@@ -23,7 +27,7 @@ All notable changes are listed here. Versions follow [semantic versioning](https
 - **Master release 5** (engine): Match (Strong/Possible/Low), Score and Status lead the tracker and Link is now
   **View job**; the status list is New, Interested, Applied, Interviewing, Offer, Not applying, Closed (old words
   are carried over). New commands: `summary`, `apply-family`, `balance-days` and `run --family`.
-- **79 career roles in 20 families** replace the 8 career types. They are JSON files in `app/profiles/presets/`;
+- **83 career roles in 20 families** replace the 8 career types. They are JSON files in `app/profiles/presets/`;
   *Genetics and genomics laboratory* moves into a new *Laboratory* family. Picking a role replaces the role
   settings and never countries or pay. Career data from O*NET (CC BY 4.0), see the README.
 - **Starter list:** each site now has a day and the career families it suits. 12 new employers are in the

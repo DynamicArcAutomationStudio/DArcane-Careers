@@ -178,7 +178,7 @@ class Window(unittest.TestCase):
         a = self.app()
         self.assertEqual(a.screen, "setup")
         self.assertEqual(self.root.title(), "DArcane Careers", "no version number in the title")
-        self.assertEqual([lab.cget("text") for lab in a.nav], ["1. Role", "2. Where you can work", "3. What a match is", "4. Start"])
+        self.assertEqual([lab.cget("text") for lab in a.nav], ["1. Role", "2. Job Match", "3. Location", "4. Job Details"])
         first = a.cat["families"][0]
         self.assertEqual(a.family_list.get(0), first["name"])
         self.assertEqual(a.family_list.get("end"), "Custom / Start from scratch", "Custom is pinned at the bottom")
@@ -196,13 +196,15 @@ class Window(unittest.TestCase):
         a.family_list.selection_clear(0, "end")
         a.family_list.selection_set(lab)
         a._pick_family()
-        a.role_list.selection_set(0)
+        a.role_list.selection_set(list(a.role_list.get(0, "end")).index("Genetics and genomics laboratory"))
         a._pick_role()
         a.next()
+        a.next()
+        self.assertEqual(a.current, 2)
         a.fav_picker.vars["Canada"].set(True)
         a.next()
-        a.next()
         self.assertEqual(a.current, 3)
+        self.assertEqual(a.repeat_time.get(), "04:00", "the morning check defaults to 4 AM")
         a.repeat_var.set(True)
         a.repeat_time.set("6:45")
         self.button("Finish without checking").invoke()
@@ -221,7 +223,7 @@ class Window(unittest.TestCase):
 
     def test_check_companies_now_starts_the_first_check_for_the_family(self):
         a = self.app()
-        a.go(1)
+        a.go(2)
         a.fav_picker.vars["United States"].set(True)
         a.go(3)
         self.button("Check companies now").invoke()
@@ -232,18 +234,18 @@ class Window(unittest.TestCase):
 
     def test_where_you_can_work_needs_a_country_or_no_country_limit(self):
         a = self.app()
-        a.go(1)
+        a.go(2)
         a.open_var.set(False)
         a.next()
-        self.assertEqual(a.current, 1, "stays on the step")
+        self.assertEqual(a.current, 2, "stays on the step")
         self.assertEqual(a.where_problem.cget("text"), g.NO_COUNTRIES)
         a.open_var.set(True)
         a.next()
-        self.assertEqual(a.current, 2)
+        self.assertEqual(a.current, 3)
 
     def test_more_location_options_are_closed_and_keep_their_settings(self):
         a = self.app()
-        a.go(1)
+        a.go(2)
         fold = next(w for w in self.widgets(g.Fold))
         self.assertFalse(fold.opened)
         self.assertFalse(fold.body.winfo_ismapped())
@@ -263,7 +265,7 @@ class Window(unittest.TestCase):
         sw.put(prof, ("countries_favored",), sw.as_seq(["Canada"]))
         self.profile.write_text(sw.dump(prof), encoding="utf-8")
         a = self.app(start="setup")
-        a.go(1)
+        a.go(2)
         self.assertIn("Canada", a.exc_picker.locked)
         a.exc_picker._set_all(True)
         self.assertNotIn("Canada", a.exc_picker.values())
@@ -271,7 +273,7 @@ class Window(unittest.TestCase):
     # ---- what a match is -----------------------------------------------------------
     def test_chips_turn_off_and_on_and_paste_adds(self):
         a = self.app()
-        a.go(2)
+        a.go(1)
         titles = a._titles_chips
         first = titles.items[0][0]
         titles.flip(titles.items[0])
@@ -286,9 +288,30 @@ class Window(unittest.TestCase):
         self.assertIn(first, sw.unticked(a.prof, "target_titles"), "kept for later, not used")
         self.assertIn("QC Analyst", a.value("target_titles"))
 
+    def test_job_match_shows_skills_and_marks_chips(self):
+        a = self.app()
+        a.go(1)
+        heads = [w.cget("text") for w in self.widgets(g.ttk.Label) if w.cget("style") == "Bold.TLabel"]
+        for h in ("Job titles to look for", "Key skills", "Nice-to-have skills", "Hide a job that says",
+                  "Search words for big employers' job sites", "Minimum yearly pay in USD"):
+            self.assertIn(h, heads)
+        titles = a._titles_chips
+        chip = titles.items[0][2]
+        self.assertTrue(chip.cget("text").endswith("\u00d7"), "a chip that is on shows x")
+        titles.flip(titles.items[0])
+        chip = titles.items[0][2]
+        self.assertTrue(chip.cget("text").endswith("+"), "a chip that is off is grey and shows +")
+        self.assertEqual(chip.cget("foreground"), g.GREY)
+        titles.flip(titles.items[0])
+        self.assertIn(titles.items[0][0], titles.values(), "and comes back on")
+
+    def test_every_family_has_at_least_two_roles(self):
+        for fam in g.catalog()["families"]:
+            self.assertGreaterEqual(len(fam["roles"]), 2, fam["name"])
+
     def test_titles_show_a_short_set_and_show_all(self):
         a = self.app()
-        a.go(2)
+        a.go(1)
         titles = a._titles_chips
         self.assertGreater(len(titles.items), 10)
         self.assertEqual(len(titles.flow.items), 10)
@@ -298,21 +321,21 @@ class Window(unittest.TestCase):
 
     def test_weighting_is_closed_and_pay_is_checked(self):
         a = self.app()
-        a.go(2)
+        a.go(1)
         fold = next(w for w in self.widgets(g.Fold))
         self.assertEqual(fold.title, "Adjust level and skill weighting")
         self.assertFalse(fold.opened)
         self.assertTrue(any("0 means ignore pay" in t for t in self.texts()))
         a.salary.set("abc")
         a.next()
-        self.assertEqual(a.current, 2, "a bad number keeps you on the step")
+        self.assertEqual(a.current, 1, "a bad number keeps you on the step")
         a.salary.set("85,000")
         a.next()
         self.assertEqual(a.value("min_salary_usd"), 85000)
 
     def test_fill_in_search_words_from_titles(self):
         a = self.app()
-        a.go(2)
+        a.go(1)
         words = next(c for c in self.widgets(g.ChipList) if any(b.cget("text") == "Fill in from my job titles"
                                                                 for b in self.widgets(g.ttk.Button, c)))
         before = len(words.items)
@@ -440,6 +463,8 @@ class Window(unittest.TestCase):
         self.returning()
         a = self.app()
         a.show_companies()
+        self.assertIn("Company List", self.texts())
+        self.assertIn("Home", self.texts())
         for text in ("Open in Excel", "Check the list", "Check and add", "Check everything now", "Balance the week",
                      "Switch on companies for Data analytics and business intelligence", "Start over with a new list..."):
             self.button(text)

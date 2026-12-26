@@ -84,7 +84,7 @@ The installer adds a **DArcane Careers** folder to your Start menu:
 
 | Item | What it does |
 |---|---|
-| DArcane Careers | Opens the daily home: your new jobs, Check again, Change what I look for, Company list. The first time, it opens the setup |
+| DArcane Careers | Opens Home: your new jobs, Check again, Change what I look for, Company List. The first time, it opens the setup |
 | DArcane Careers Run now | Check all career sites now |
 | DArcane Careers jobs | Opens your job list, `jobs.xlsx`. To pin it to the taskbar, right-click it and choose **Pin to taskbar** |
 | My DArcane Careers files | Opens your DarcaneCareers folder with your tracker |
@@ -179,7 +179,7 @@ The commands are in the project's README. They download and run the same install
 
 Open **DArcane Careers** from the Start menu, the desktop icon or your applications menu. The first time, it asks
 four questions and writes your answers to `profile.yaml` in your DarcaneCareers folder. After that it opens on the
-[daily home](#the-daily-home). To change your answers later, click **Change what I look for** there.
+[Home](#home). To change your answers later, click **Change what I look for** there.
 
 Each step has one button that moves you on: **Continue**. Nothing is saved until the last step, and your previous
 settings are copied to the `backups` folder first. If you close the window with changes that aren't saved, it asks
@@ -188,7 +188,7 @@ whether to save them. Click a step in the list on the left to go straight back t
 ## 1. Role
 
 Choose a **family** on the left, then a **role** on the right: for example *Data analytics and business intelligence*,
-then *Data analyst*. There are 79 roles in 20 families, and *Custom / Start from scratch* at the bottom for empty lists.
+then *Data analyst*. There are 83 roles in 20 families, at least two in each, and *Custom / Start from scratch* at the bottom for empty lists.
 The box underneath describes the role and shows a few of its job titles.
 
 A role fills in your job titles, level words, skills, the words that hide a job, and the search words for large career
@@ -197,7 +197,28 @@ sites. Choosing a different role later replaces all of those together; your coun
 
 ![Choosing a role](images/setup-role.png)
 
-## 2. Where you can work
+## 2. Job Match
+
+Your role's lists appear as **chips**. A chip that is on is used and shows **×**. Click it to turn it off: it turns
+grey, shows **+**, and isn't used, but it stays in the list. Click it again to turn it back on, so nothing is lost by
+accident. To add more, type or paste into the box under a list, one per line or separated by commas, and click **Add**.
+
+| List | What it does |
+|---|---|
+| Job titles to look for | A job whose title contains one of these is a full title match. A short set is shown; **Show all** shows the rest |
+| Key skills | A job whose description mentions these ranks higher. Key skills count twice as much as nice-to-have skills |
+| Nice-to-have skills | These also raise a job's rank, a little less than key skills |
+| Hide a job that says | A job whose title has one of these words is left out of the job list |
+| Search words for big employers' job sites | Big employers often list thousands of jobs on Workday or Oracle job sites. Instead of reading every job there, DArcane Careers searches those sites with these words. **Fill in from my job titles** suggests more |
+| Minimum yearly pay in USD | 0 means ignore pay. A number only affects postings that show a US salary |
+
+**Adjust level and skill weighting** opens the finer settings: title words, the level lists, phrases in a description
+that lower a job's score, titles to rank lower, and the points for each. See
+[How a score is worked out](#how-a-score-is-worked-out).
+
+![Job Match](images/setup-match.png)
+
+## 3. Location
 
 Include the countries you can work in, region by region. Jobs there get a full location match.
 **Include every country** and **Clear all** help when you can work almost anywhere.
@@ -212,31 +233,12 @@ leave them out too if you don't want jobs there.
 
 ![Where you can work](images/setup-where.png)
 
-## 3. What a match is
-
-Your role's lists appear as **chips**. A chip that is on is used. Click it to turn it off: it stays in the list,
-so you can click it again later, but it isn't used. To add more, type or paste into the box under a list, one per
-line or separated by commas, and click **Add**.
-
-| List | What it does |
-|---|---|
-| Job titles to look for | A job whose title contains one of these is a full title match. A short set is shown; **Show all** shows the rest |
-| Hide a job that says | A job whose title has one of these words is left out of the job list |
-| Words for large career sites | Workday and Oracle sites hold thousands of jobs, so they are searched with these words. **Fill in from my job titles** suggests more |
-| Minimum yearly pay in USD | 0 means ignore pay. A number only affects postings that show a US salary |
-
-**Adjust level and skill weighting** opens the finer settings: title words, the level lists, key and nice-to-have
-skills, phrases in a description that lower a job's score, titles to rank lower, and the points for each. See
-[How a score is worked out](#how-a-score-is-worked-out).
-
-![What a match is](images/setup-match.png)
-
-## 4. Start
+## 4. Job Details
 
 - **Check companies now** saves and starts the first check. It reads the companies that suit your role's family first,
   then that day's share of the rest.
-- **Finish without checking** saves and opens the daily home.
-- **Repeat the check every morning at** sets a daily check at the time you choose (24-hour time, for example 07:30).
+- **Finish without checking** saves and opens Home.
+- **Repeat the check every morning at** sets a daily check at the time you choose (24-hour time). It starts at 04:00, so the check is done before you sit down.
 
 The first time, your company list is made from the included list of company career pages. The job list is saved in
 your DarcaneCareers folder; **Choose another folder** puts it in OneDrive, Google Drive or iCloud so you can read it on
@@ -258,7 +260,7 @@ separated by commas to add them; type `-2,5` to remove items 2 and 5, or `-2-5` 
 
 # Using DArcane Careers day to day
 
-## The daily home
+## Home
 
 This is what DArcane Careers opens on after the first setup.
 
@@ -275,10 +277,10 @@ This is what DArcane Careers opens on after the first setup.
 | **Check again** | Checks that day's share of your companies now |
 | **Change what I look for** | Opens the four setup steps on your saved role |
 
-On the left, **Company list** opens the tools for your list of companies, **Help** explains checks in short, and
+On the left, **Company List** opens the tools for your list of companies, **Help** explains checks in short, and
 **About** shows the version, the license and credits.
 
-![The daily home](images/daily-home.png)
+![Home](images/daily-home.png)
 
 ## Running it
 
@@ -353,12 +355,12 @@ but DArcane Careers rewrites them on each run.
 
 ## Managing your sites list
 
-Your list is **sites.xlsx** in your DarcaneCareers folder. Change it from **Company list** on the daily home, or in Excel.
+Your list is **sites.xlsx** in your DarcaneCareers folder. Change it from **Company List** on Home, or in Excel.
 
-**Add a company:** in **Company list** (from the daily home), paste the address of the page that **lists** the jobs under *Add a company*,
+**Add a company:** in **Company List** (from Home), paste the address of the page that **lists** the jobs under *Add a company*,
 check the company name, then click **Check and add**. DArcane Careers checks which hiring platform the site uses and adds it.
 
-**Edit in Excel from the Company list:** click **Open in Excel**, make your changes, save the file and close Excel,
+**Edit in Excel from the Company List:** click **Open in Excel**, make your changes, save the file and close Excel,
 then click **Check the list**.
 
 **Start over:** click **Start over with a new list...**, then choose the included list or an empty one. Your current list
@@ -408,7 +410,7 @@ Add local-language titles in **Change what I look for** if you want those jobs.
 **A site returns no jobs?** Run `darcane diagnose <url>`. It explains what it found and suggests a fix, such as the
 right Type. `darcane check` does the same for every site at once and writes `site_check.xlsx`.
 
-After editing, click **Check the list** in **Company list** to catch typos and duplicates.
+After editing, click **Check the list** in **Company List** to catch typos and duplicates.
 
 ## Your tracker on your phone
 
@@ -452,7 +454,7 @@ The browser engine, if you downloaded it, is kept too, because other programs ca
 | **A site says it was rate-limited (429)** | The site asked DArcane Careers to slow down. It retries more slowly next run. Nothing to do unless it continues for days. |
 | **Too many jobs I don't want** | Add words to *rule out* in Setup, or raise `min_score_export` in profile.yaml. |
 | **Jobs I expected are missing** | Check the company is in your sites list and enabled; add titles or title words in Setup; for Workday sites, add search terms. |
-| **The daily run didn't happen** | Windows: the PC must be on, or it runs as soon as you start it. Mac: it must be awake at that time. Check `logs/scheduled.log`. The daily home shows when the last check finished. |
+| **The daily run didn't happen** | Windows: the PC must be on, or it runs as soon as you start it. Mac: it must be awake at that time. Check `logs/scheduled.log`. Home shows when the last check finished. |
 | **"No profile found"** | Open DArcane Careers and finish the four setup steps first. |
 | **Setup asks questions in a terminal instead of opening a window** | Your Python has no Tk. Windows: reinstall Python from python.org with *tcl/tk and IDLE* ticked. Mac (Homebrew): `brew install python-tk`. Ubuntu or Debian: `sudo apt install python3-tk`. Then run the installer again. |
 | **Setup shows "Something went wrong"** | The details are in `logs/setup-errors.log`. Please include them in a GitHub issue. |

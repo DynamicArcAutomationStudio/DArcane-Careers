@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "family": "Laboratory",
+  "family_id": "laboratory",
+  "role": "Clinical laboratory",
+  "role_id": "clinical-laboratory",
+  "description": "Medical laboratory scientists, technologists and technicians in hospital and reference labs.",
+  "examples": [
+    "Medical Laboratory Scientist",
+    "Medical Technologist",
+    "Clinical Laboratory Scientist"
+  ],
+  "allow_terms": [],
+  "values": {
+    "target_titles": [
+      "Medical Laboratory Scientist",
+      "Medical Technologist",
+      "Clinical Laboratory Scientist",
+      "Clinical Laboratory Technologist",
+      "Medical Laboratory Technologist",
+      "Medical Laboratory Technician",
+      "Clinical Laboratory Technician",
+      "Laboratory Technologist",
+      "Generalist Medical Technologist",
+      "Laboratory Scientist"
+    ],
+    "title_keywords": [
+      "medical laboratory",
+      "clinical laboratory",
+      "medical technologist",
+      "laboratory scientist",
+      "mls",
+      "mlt",
+      "core lab",
+      "blood bank",
+      "hematology",
+      "clinical chemistry"
+    ],
+    "seniority_preferred": [
+      "scientist",
+      "technologist",
+      "technician",
+      "specialist",
+      "senior",
+      "lead"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "generalist",
+      "coordinator"
+    ],
+    "seniority_stretch": [
+      "supervisor",
+      "manager",
+      "technical specialist"
+    ],
+    "avoid_title_terms": [
+      "phlebotomist",
+      "phlebotomy",
+      "specimen processor",
+      "accessioner",
+      "courier",
+      "driver",
+      "nurse",
+      "physician",
+      "pathologist",
+      "medical director",
+      "laboratory director",
+      "veterinary",
+      "dental",
+      "sales",
+      "marketing",
+      "account executive",
+      "field service",
+      "service engineer",
+      "recruiter"
+    ],
+    "lower_priority_title_terms": [
+      "histotechnician",
+      "cytotechnologist"
+    ],
+    "keywords_must": [
+      "ascp",
+      "clia",
+      "hematology",
+      "chemistry",
+      "microbiology",
+      "blood bank",
+      "urinalysis",
+      "quality control",
+      "laboratory information system"
+    ],
+    "keywords_nice": [
+      "coagulation",
+      "immunology",
+      "serology",
+      "transfusion",
+      "cap",
+      "lis",
+      "epic beaker",
+      "cerner",
+      "point of care",
+      "proficiency testing",
+      "calibration",
+      "troubleshoot*",
+      "sop",
+      "specimen"
+    ],
+    "avoid_description_terms": [
+      "commission only",
+      "unpaid",
+      "pay to apply",
+      "registration fee",
+      "training fee"
+    ],
+    "workday_search_terms": [
+      "medical laboratory scientist",
+      "medical technologist",
+      "clinical laboratory",
+      "laboratory technologist",
+      "medical laboratory technician"
+    ]
+  }
+}
