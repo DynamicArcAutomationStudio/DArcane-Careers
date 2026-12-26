@@ -240,6 +240,25 @@ def _presets_dir():
     return None
 
 
+class RemoteDetectionTests(unittest.TestCase):
+    def setUp(self):
+        import scoring
+        self.s = scoring.Scorer({"countries_favored": ["Canada"], "accept_remote": True, "remote_bonus": 8,
+                                 "target_titles": ["Engineering Manager"]}, None)
+
+    def test_distributed_in_title_is_not_remote(self):
+        _, _, remote = self.s.location_score({"title": "Engineering Manager - Distributed Systems", "location": "Toronto, Canada"})
+        self.assertFalse(remote)
+
+    def test_real_remote_words_still_count(self):
+        for loc, title in [("Remote - Canada", "Engineering Manager"), ("Toronto", "Engineering Manager (Remote)"),
+                           ("Distributed - Americas", "Engineering Manager")]:
+            _, _, remote = self.s.location_score({"title": title, "location": loc})
+            self.assertTrue(remote, (loc, title))
+        _, _, remote = self.s.location_score({"title": "Engineering Manager", "location": "Berlin", "remote": 1})
+        self.assertTrue(remote)
+
+
 class FamilyIdTests(unittest.TestCase):
     def test_name_and_id_are_the_same_family(self):
         for name, fid in [("Finance and accounting", "finance-accounting"), ("Risk, compliance, and audit", "risk-compliance-audit"),

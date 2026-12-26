@@ -117,7 +117,9 @@ class Scorer:
     def location_score(self, j):
         loc = re.sub(r"\[[a-z_]+\]", "", (j.get("location") or "").lower()).strip(" ,;")
         text = f"{loc} {(j.get('title') or '').lower()}"
-        is_remote = bool(j.get("remote")) or bool(re.search(r"remote|work from home|anywhere|telecommut|distributed", text))
+        # "distributed" counts only in the location ("Distributed - US"), not in a title such as "Distributed Systems Engineer"
+        is_remote = (bool(j.get("remote")) or bool(re.search(r"remote|work from home|anywhere|telecommut", text))
+                     or bool(re.search(r"\bdistributed\b", loc)))
         flags = []
         cs = geo_countries(j.get("location") or "")
         if cs and not (cs & self.fav_c) and cs <= self.exc_c:      # every country named is on the exclusion list
