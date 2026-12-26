@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-26
 
 - **A new DArcane Careers window.** The first launch asks four questions: **Role** (a family, then a role),
   **Job Match** (the role's titles, key and nice-to-have skills, hide words and search words as chips: click × to turn
