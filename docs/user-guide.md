@@ -87,11 +87,11 @@ The installer adds a **DArcane Careers** folder to your Start menu:
 | DArcane Careers | Opens Home: your new jobs, Check again, Change what I look for, Company List. The first time, it opens the setup |
 | DArcane Careers Run now | Check all career sites now |
 | DArcane Careers jobs | Opens your job list, `jobs.xlsx`. To pin it to the taskbar, right-click it and choose **Pin to taskbar** |
-| My DArcane Careers files | Opens your DarcaneCareers folder with your tracker |
+| My DArcane Careers files | Opens your DarcaneCareers folder with your job list |
 | DArcane Careers User Guide | This guide |
-| Uninstall DArcane Careers | Removes the program; keeps your files |
+| Uninstall DArcane Careers | Removes the program, then asks whether to delete your files too (No keeps them) |
 
-You can also type **darcane** in the Start menu search box to find them.
+You can also type **darcane** in the Start menu search box to find them. Choose **Pin to Start** or **Pin to taskbar** on **DArcane Careers** to keep it handy.
 
 ![DArcane Careers in the Start menu](images/win-start-menu.png)
 

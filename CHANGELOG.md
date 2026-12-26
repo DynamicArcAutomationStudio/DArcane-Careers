@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- User guide: a new Start menu picture showing the DArcane Careers entries, and the uninstall row now says it asks
+  about your files.
+
 ## [0.5.3] - 2026-12-27
 
 - **Clearer weighting labels:** *Job Title Words*, *Job Levels that are Acceptable* and *Stretch Job Levels*.
