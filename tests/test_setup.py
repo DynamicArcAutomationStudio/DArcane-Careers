@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -402,7 +403,7 @@ class Schedule(TempDir):
         launcher = scheduler.write_launcher(self.profile)
         self.assertTrue(launcher.exists())
         body = launcher.read_text(encoding="utf-8")
-        self.assertIn("run --today", body, "the daily run honours the Day column")
+        self.assertIn("run-scheduled --days Mon,Tue,Wed,Thu,Fri,Sat,Sun", body, "the automatic check honours the Day column")
         self.assertIn(str(self.profile), body)
         existing = "0 1 * * * backup.sh\n5 6 * * * /old/run_darcane.sh # darcane-careers\n"
         new = scheduler.cron_lines(existing, launcher, 7, 30)
@@ -410,6 +411,44 @@ class Schedule(TempDir):
         self.assertEqual(new.count("# darcane-careers"), 1)
         self.assertIn("30 7 * * *", new)
         self.assertEqual(scheduler.cron_lines(new), "0 1 * * * backup.sh\n")
+
+    def test_chosen_days_catch_up_the_skipped_ones(self):
+        self.assertEqual(scheduler.covered_days([0, 2, 4], 0), [5, 6, 0], "Monday also reads Saturday's and Sunday's")
+        self.assertEqual(scheduler.covered_days([0, 2, 4], 2), [1, 2])
+        self.assertEqual(scheduler.covered_days([0, 2, 4], 4), [3, 4])
+        self.assertEqual(scheduler.covered_days(None, 3), [3], "every day: just today")
+        self.assertEqual(scheduler.covered_days([6], 6), [0, 1, 2, 3, 4, 5, 6], "once a week: the whole week")
+        body = scheduler.write_launcher(self.profile, [0, 2, 4]).read_text(encoding="utf-8")
+        self.assertIn("run-scheduled --days Mon,Wed,Fri", body)
+
+    def test_weekly_task_and_cron(self):
+        xml = scheduler.task_xml(Path("C:/x/run_darcane.cmd"), 4, 0, [0, 2, 4])
+        self.assertIn("<ScheduleByWeek><WeeksInterval>1</WeeksInterval><DaysOfWeek><Monday /><Wednesday /><Friday />", xml)
+        self.assertNotIn("DaysInterval", xml)
+        self.assertIn("<DaysInterval>1</DaysInterval>", scheduler.task_xml(Path("C:/x/run.cmd"), 4, 0, list(range(7))))
+        self.assertIn("0 4 * * 1,3,5 ", scheduler.cron_lines("", "/x/run.sh", 4, 0, [0, 2, 4]))
+        self.assertIn("0 4 * * 0 ", scheduler.cron_lines("", "/x/run.sh", 4, 0, [6]), "cron counts Sunday as 0")
+
+    def test_each_job_profile_has_its_own_schedule(self):
+        extra = self.d / "profiles" / "Admin" / "profile.yaml"
+        with mock.patch.object(scheduler.paths, "default_profile", return_value=self.profile):
+            self.assertEqual(scheduler.task_name(self.profile), "DarcaneCareers")
+            self.assertEqual(scheduler.task_name(extra), "DarcaneCareers - Admin")
+            first = scheduler.cron_lines("", "/a/run.sh", 4, 0, None, scheduler.cron_tag(self.profile))
+            both = scheduler.cron_lines(first, "/b/run.sh", 5, 0, None, scheduler.cron_tag(extra))
+            self.assertEqual(both.count("\n"), 2)
+            self.assertIn("/a/run.sh", scheduler.cron_lines(both, tag=scheduler.cron_tag(extra)), "removing one keeps the other")
+            self.assertNotIn("/b/run.sh", scheduler.cron_lines(both, tag=scheduler.cron_tag(extra)))
+
+    def test_run_scheduled_reads_each_covered_day(self):
+        import jobhunt
+        calls = []
+        args = mock.Mock(profile=self.profile, days="Mon,Wed,Fri")
+        with mock.patch("subprocess.call", side_effect=lambda cmd: calls.append(cmd[cmd.index("--day") + 1]) or 0), \
+             mock.patch.object(jobhunt, "datetime") as dt:
+            dt.now.return_value = datetime(2026, 12, 30)  # a Wednesday
+            self.assertEqual(jobhunt.cmd_run_scheduled(args), 0)
+        self.assertEqual(calls, ["Tue", "Wed"])
 
     def test_task_xml(self):
         xml = scheduler.task_xml(Path("C:/Users/A & B/DArcane Careers/run_darcane.cmd"), 7, 5)
@@ -421,9 +460,9 @@ class Schedule(TempDir):
     @unittest.skipUnless(scheduler.WINDOWS or shutil.which("crontab"), "no crontab on this system")
     def test_real_install_and_remove(self):
         scheduler.install(self.profile, 6, 45)
-        self.assertTrue(scheduler.status())
-        scheduler.remove()
-        self.assertIsNone(scheduler.status())
+        self.assertTrue(scheduler.status(self.profile))
+        scheduler.remove(self.profile)
+        self.assertIsNone(scheduler.status(self.profile))
 
 
 if __name__ == "__main__":

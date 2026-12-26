@@ -98,7 +98,7 @@ class Window(unittest.TestCase):
     """The four setup steps, the daily home, the company list, Help and About. Nothing here starts a real check,
     changes the real schedule or puts an icon on the real desktop."""
 
-    BANNED = ["career type", "tracker", "tick", "untick", "deselect", "delete unticked", "points", "stretch",
+    BANNED = ["career type", "tracker", "tick", "untick", "delete unticked", "points", "stretch",
               "cost points", "sites list", "enabled", "playwright"]
 
     def setUp(self):
@@ -114,7 +114,8 @@ class Window(unittest.TestCase):
             mock.patch.object(shortcuts, "has_app_shortcut", return_value=False),
             mock.patch.object(shortcuts, "make_app_shortcut", side_effect=lambda p: self.checks.append(("icon", None))),
             mock.patch.object(scheduler, "status", return_value=None),
-            mock.patch.object(scheduler, "install", side_effect=lambda p, h, m: self.checks.append(("schedule", f"{h:02d}:{m:02d}"))),
+            mock.patch.object(scheduler, "install", side_effect=lambda p, h, m, days=None: self.checks.append(
+                ("schedule", f"{h:02d}:{m:02d}" + ("" if days is None or len(days) == 7 else " " + ",".join(map(str, days)))))),
             mock.patch.object(scheduler, "remove"),
         ]
         for p in self.patches:
@@ -178,7 +179,7 @@ class Window(unittest.TestCase):
         a = self.app()
         self.assertEqual(a.screen, "setup")
         self.assertEqual(self.root.title(), "DArcane Careers", "no version number in the title")
-        self.assertEqual([lab.cget("text") for lab in a.nav], ["1. Role", "2. Job Match", "3. Location", "4. Job Details"])
+        self.assertEqual([lab.cget("text") for lab in a.nav], ["1. Role", "2. Job Match", "3. Location", "4. Scheduling"])
         first = a.cat["families"][0]
         self.assertEqual(a.family_list.get(0), first["name"])
         self.assertEqual(a.family_list.get("end"), "Custom / Start from scratch", "Custom is pinned at the bottom")
@@ -293,8 +294,10 @@ class Window(unittest.TestCase):
         a.go(1)
         heads = [w.cget("text") for w in self.widgets(g.ttk.Label) if w.cget("style") == "Bold.TLabel"]
         for h in ("Job titles to look for", "Key skills", "Nice-to-have skills", "Hide a job that says",
-                  "Search words for big employers' job sites", "Minimum yearly pay in USD"):
+                  "Minimum yearly pay in USD"):
             self.assertIn(h, heads)
+        self.assertNotIn("Search words for big employers' job sites", heads)
+        self.assertIn("Job Match", self.texts(), "the heading matches the step name")
         titles = a._titles_chips
         chip = titles.items[0][2]
         self.assertTrue(chip.cget("text").endswith("\u00d7"), "a chip that is on shows x")
@@ -308,6 +311,18 @@ class Window(unittest.TestCase):
     def test_every_family_has_at_least_two_roles(self):
         for fam in g.catalog()["families"]:
             self.assertGreaterEqual(len(fam["roles"]), 2, fam["name"])
+
+    def test_chips_are_in_alphabetical_order(self):
+        a = self.app()
+        a.go(1)
+        for c in self.widgets(g.ChipList):
+            texts = [t for t, _, _ in c.items]
+            self.assertEqual(texts, sorted(texts, key=lambda t: (g._sort_key(t), t)))
+        a._titles_chips.add_text("aardvark Analyst")
+        self.assertEqual(a._titles_chips.items[0][0], "aardvark Analyst", "a new item goes into its place")
+        a.go(0)
+        saved = list(a.value("target_titles"))
+        self.assertEqual(saved, sorted(saved, key=lambda t: (g._sort_key(t), t)))
 
     def test_titles_show_a_short_set_and_show_all(self):
         a = self.app()
@@ -333,15 +348,88 @@ class Window(unittest.TestCase):
         a.next()
         self.assertEqual(a.value("min_salary_usd"), 85000)
 
-    def test_fill_in_search_words_from_titles(self):
+    def test_select_all_and_deselect_all_and_titles_are_the_search_words(self):
         a = self.app()
         a.go(1)
-        words = next(c for c in self.widgets(g.ChipList) if any(b.cget("text") == "Fill in from my job titles"
-                                                                for b in self.widgets(g.ttk.Button, c)))
-        before = len(words.items)
-        a._titles_chips.add_text("Quality Control Microbiologist")
-        self.button("Fill in from my job titles").invoke()
-        self.assertGreaterEqual(len(words.items), before)
+        skills = next(c for c in self.widgets(g.ChipList) if any(w.cget("text") == "Key skills" for w in self.widgets(g.ttk.Label, c)))
+        skills.set_all(False)
+        self.assertEqual(skills.values(), [])
+        self.assertTrue(skills.off_values(), "deselected chips stay, grey, so they can come back")
+        skills.set_all(True)
+        self.assertFalse(skills.off_values())
+        for c in self.widgets(g.ChipList):
+            texts = [b.cget("text") for b in self.widgets(g.ttk.Button, c)]
+            self.assertIn("Select all", texts)
+            self.assertIn("Deselect all", texts)
+        a._titles_chips.add_text("Lab Manager")
+        a.go(0)
+        self.assertEqual(list(a.value("workday_search_terms")), list(a.value("target_titles")),
+                         "big employers' sites are searched with the job titles")
+
+    def test_scheduling_on_chosen_days(self):
+        a = self.app()
+        a.go(2)
+        a.fav_picker.vars["Canada"].set(True)
+        a.go(3)
+        self.assertEqual([v.get() for v in a.day_vars], [True] * 7)
+        a.repeat_var.set(True)
+        for d in (1, 3, 5, 6):
+            a.day_vars[d].set(False)
+        self.button("Finish without checking").invoke()
+        self.assertIn(("schedule", "04:00 0,2,4"), self.checks)
+        self.assertEqual(self.saved()["setup_schedule"], {"days": [0, 2, 4], "time": "04:00"})
+
+    def test_scheduling_needs_a_day(self):
+        a = self.app()
+        a.go(2)
+        a.fav_picker.vars["Canada"].set(True)
+        a.go(3)
+        a.repeat_var.set(True)
+        for v in a.day_vars:
+            v.set(False)
+        self.button("Finish without checking").invoke()
+        self.assertFalse(self.profile.exists())
+
+    # ---- job profiles -----------------------------------------------------------------
+    def test_add_a_job_profile_with_its_own_job_list(self):
+        self.returning()
+        a = self.app()
+        with mock.patch("tkinter.simpledialog.askstring", return_value="Admin jobs"):
+            self.button("Add a job profile").invoke()
+        self.assertEqual(a.screen, "setup")
+        self.assertNotIn("Keep my current settings", self.texts(), "a new job profile starts fresh")
+        new = self.tmp / "profiles" / "Admin jobs" / "profile.yaml"
+        self.assertEqual(a.profile_path, new)
+        a.go(2)
+        a.fav_picker.vars["Canada"].set(True)
+        a.go(3)
+        self.button("Finish without checking").invoke()
+        prof = yaml.safe_load(new.read_text(encoding="utf-8"))
+        self.assertEqual(prof["setup_profile_name"], "Admin jobs")
+        self.assertEqual(prof["files"]["output_file"], "jobs - Admin jobs.xlsx")
+        self.assertEqual(Path(prof["files"]["sites_file"]).resolve(), (self.tmp / "sites.xlsx").resolve(), "one shared Company List")
+        self.assertEqual(self.saved()["countries_favored"], ["Portugal"], "the first profile is untouched")
+        self.assertEqual(a.screen, "home")
+        self.assertEqual(a.profile_var.get(), "Admin jobs")
+        a.switch_profile(self.profile)
+        self.assertEqual(a.profile_var.get(), "My jobs")
+
+    def test_adding_a_job_profile_can_be_cancelled(self):
+        self.returning()
+        a = self.app()
+        with mock.patch("tkinter.simpledialog.askstring", return_value="Temp"):
+            a.add_profile()
+        a.close()
+        self.assertEqual(a.screen, "home")
+        self.assertEqual(a.profile_path, self.profile)
+        self.assertFalse((self.tmp / "profiles" / "Temp").exists(), "the empty folder is removed")
+
+    def test_job_profile_names_must_be_new(self):
+        self.returning()
+        import profiles
+        self.assertIsNotNone(profiles.check_name("my jobs", self.tmp))
+        self.assertIsNotNone(profiles.check_name("  ", self.tmp))
+        self.assertIsNone(profiles.check_name("Data analyst", self.tmp))
 
     # ---- a returning user ----------------------------------------------------------
     def returning(self, role="data-analytics-bi--data-analyst"):
@@ -403,6 +491,44 @@ class Window(unittest.TestCase):
         self.assertEqual(prof["min_salary_usd"], 90000)
         self.assertTrue(list((self.tmp / "backups").glob("profile*")), "the old settings were backed up")
 
+    def test_update_the_scores_question(self):
+        self.returning()
+        (self.tmp / "jobhunt.db").write_bytes(b"")
+        a = self.app(start="setup")
+        a.go(1)
+        a._titles_chips.add_text("Report Writer")
+        a.go(3)
+        seen = {}
+        with mock.patch.object(g.SetupApp, "ask_rescore", autospec=True, side_effect=lambda app: seen.setdefault("asked", True)), \
+             mock.patch.object(g, "CommandWindow") as cw:
+            self.button("Finish without checking").invoke()
+        self.assertTrue(seen.get("asked"))
+        self.assertEqual(cw.call_args[0][2][-1], "rescore", "Yes updates the scores now")
+
+    def test_update_the_scores_dialog_wording(self):
+        self.returning()
+        a = self.app()
+        def look():
+            win = a.rescore_dialog
+            texts = [w.cget("text") for w in self.widgets((g.ttk.Button, g.ttk.Label), win)]
+            self.assertIn("Yes, update the scores in my existing results", texts)
+            self.assertIn("No: Update the scores during my next check", texts)
+            self.assertTrue(any("reflected in the Score column" in t for t in texts))
+            next(b for b in self.widgets(g.ttk.Button, win) if b.cget("text").startswith("No:")).invoke()
+        self.root.after(200, look)
+        self.assertFalse(a.ask_rescore(), "No leaves the scores for the next check")
+
+    def test_check_companies_now_does_not_ask(self):
+        self.returning()
+        (self.tmp / "jobhunt.db").write_bytes(b"")
+        a = self.app(start="setup")
+        a.go(1)
+        a._titles_chips.add_text("Report Writer")
+        a.go(3)
+        with mock.patch.object(g.SetupApp, "ask_rescore", side_effect=AssertionError("asked")):
+            self.button("Check companies now").invoke()
+        self.assertEqual(self.checks[-1][0], "first")
+
     def test_saying_no_to_a_new_role_keeps_everything(self):
         self.returning()
         a = self.app(start="setup")
@@ -444,6 +570,9 @@ class Window(unittest.TestCase):
         self.assertIn("Jobs marked New", texts)
         self.assertIn("2", texts, "two rows are marked New")
         self.assertIn("Strong matches", texts)
+        self.assertIn("*Be sure to check your Company List and update if necessary.", texts)
+        self.assertTrue(any(t.startswith("Showing 2 jobs marked New. Open the job list for all jobs.") for t in texts))
+        self.assertIn("Close", texts)
         rows = [a.home_table.item(i)["values"] for i in a.home_table.get_children()]
         self.assertEqual([r[0] for r in rows], ["Strong", "Possible"])
         self.assertEqual(rows[0][1:], ["Data Analyst", "Northwind", "New"])
