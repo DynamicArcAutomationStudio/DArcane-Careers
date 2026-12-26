@@ -2,6 +2,12 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **No false warning when choosing a role for a new job profile.** "This replaces your titles..." appeared because
+  a new job profile's own name and job-list file name counted as changes. Now only what a role replaces (titles,
+  levels, skills, hide words) counts, in any order, so visiting Job Match without changing anything doesn't count either.
+
 ## [0.5.2] - 2026-12-26
 
 - **Job profiles:** look for more than one kind of work, such as admin and data analyst jobs. After the first job

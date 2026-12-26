@@ -104,6 +104,15 @@ def clean_list(values):
     return out
 
 
+def _plain(value):
+    """A setting as plain Python, for comparing: lists of text (order and capitals don't matter), or the value itself."""
+    if isinstance(value, (list, tuple)):
+        return sorted(str(x).strip().lower() for x in value)
+    if hasattr(value, "items"):
+        return {str(k): _plain(v) for k, v in value.items()}
+    return value
+
+
 def catalog():
     """The roles, grouped by family: presetlib.load_catalog() on the installed presets folder."""
     import presetlib
@@ -1038,7 +1047,7 @@ class SetupApp:
         path = Path(choice)
         if path == self.applied_preset and self.first_run:
             return True
-        changed = sw.changes(sw.new_profile(self.applied_preset), self.prof, DIFF_FIELDS) if self.first_run else True
+        changed = self._role_edited() if self.first_run else True
         if changed and not messagebox.askyesno("Change role?", "This replaces your titles, skills, and search words. "
                                                "Countries and pay stay.", parent=self.root):
             return False
@@ -1048,6 +1057,20 @@ class SetupApp:
         if not self.first_run:
             self.role_choice.set("keep")
         return True
+
+    def _role_edited(self):
+        """True if anything a role replaces (titles, levels, skills, hide words) was changed since the role filled it in.
+        The job profile's name, its file names, countries and pay don't count: a new role keeps them."""
+        import presetlib
+        base = sw.new_profile(self.applied_preset)
+        for key in presetlib.REPLACED_KEYS:
+            if key == "workday_search_terms":  # made from the job titles, so it follows them
+                continue
+            if _plain(sw.get(base, (key,))) != _plain(sw.get(self.prof, (key,))):
+                return True
+            if _plain(sw.unticked(base, key)) != _plain(sw.unticked(self.prof, key)):
+                return True
+        return False
 
     # ---- Step 3. Location ------------------------------------------------
     def step_where(self, title):

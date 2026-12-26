@@ -414,6 +414,46 @@ class Window(unittest.TestCase):
         a.switch_profile(self.profile)
         self.assertEqual(a.profile_var.get(), "My jobs")
 
+    def test_a_new_job_profile_changes_role_without_a_warning(self):
+        self.returning()
+        a = self.app()
+        with mock.patch("tkinter.simpledialog.askstring", return_value="Second"):
+            a.add_profile()
+        a.go(1)  # look at Job Match, change nothing
+        a.go(0)
+        a.family_list.selection_clear(0, "end")
+        a.family_list.selection_set(1)
+        a._pick_family()
+        a.role_list.selection_set(0)
+        a._pick_role()
+        with mock.patch.object(g.messagebox, "askyesno", side_effect=AssertionError("warned")):
+            a.next()
+        self.assertEqual(a.current, 1)
+
+    def test_a_first_launch_warns_only_after_role_settings_change(self):
+        a = self.app()
+        a.go(2)
+        a.fav_picker.vars["Canada"].set(True)  # countries don't count: a new role keeps them
+        a.go(0)
+        a.family_list.selection_clear(0, "end")
+        a.family_list.selection_set(1)
+        a._pick_family()
+        a.role_list.selection_set(0)
+        a._pick_role()
+        with mock.patch.object(g.messagebox, "askyesno", side_effect=AssertionError("warned")):
+            a.next()
+        a.go(1)
+        a._titles_chips.add_text("Something Else Entirely")
+        a.go(0)
+        a.family_list.selection_clear(0, "end")
+        a.family_list.selection_set(2)
+        a._pick_family()
+        a.role_list.selection_set(0)
+        a._pick_role()
+        with mock.patch.object(g.messagebox, "askyesno", return_value=True) as ask:
+            a.next()
+        self.assertTrue(ask.called, "a changed title list is worth a warning")
+
     def test_adding_a_job_profile_can_be_cancelled(self):
         self.returning()
         a = self.app()
