@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.1] - 2026-12-26
 
 - **The X on a return visit to the setup steps goes back to Home** (asking to save first if something changed),
   instead of closing DArcane Careers.
