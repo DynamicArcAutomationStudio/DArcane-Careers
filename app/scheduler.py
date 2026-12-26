@@ -1,11 +1,12 @@
-"""Daily automatic run.
+"""Automatic checks: every day, or on chosen days of the week.
 
-Windows: a Task Scheduler task named "DArcane Careers" that runs once a day, and catches up
-         when the computer was asleep or off at the scheduled time.
-Mac/Linux: one line in your crontab, marked "# darcane-careers".
+Windows: a Task Scheduler task ("DarcaneCareers", or "DarcaneCareers - <profile folder>" for an extra job profile)
+         that catches up when the computer was asleep or off at the scheduled time.
+Mac/Linux: one line in your crontab, marked "# darcane-careers" (or "# darcane-careers:<profile folder>").
 
-Both start a small launcher script in your data folder (run_darcane.cmd / run_darcane.sh),
-which writes everything it prints to logs/scheduled.log.
+Both start a small launcher script in the job profile's folder (run_darcane.cmd / run_darcane.sh), which writes
+everything it prints to logs/scheduled.log. It runs `run-scheduled`: on a schedule that skips days, each run also
+checks the companies of the days skipped since the previous scheduled day, so no company is left out.
 """
 import os
 import re
@@ -21,6 +22,43 @@ import paths
 TASK_NAME = "DarcaneCareers"
 CRON_TAG = "# darcane-careers"
 WINDOWS = sys.platform.startswith("win")
+DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+WIN_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def _extra(profile_path):
+    """'' for the main profile (DarcaneCareers/profile.yaml), otherwise the extra job profile's folder name."""
+    if profile_path is None:
+        return ""
+    p = Path(profile_path)
+    return "" if p.resolve() == paths.default_profile().resolve() else p.parent.name
+
+
+def task_name(profile_path=None):
+    extra = _extra(profile_path)
+    return f"{TASK_NAME} - {extra}" if extra else TASK_NAME
+
+
+def cron_tag(profile_path=None):
+    extra = _extra(profile_path)
+    return f"{CRON_TAG}:{extra}" if extra else CRON_TAG
+
+
+def clean_days(days):
+    """Sorted weekday numbers (0 = Monday). None or empty means every day."""
+    out = sorted({int(d) for d in (days or []) if 0 <= int(d) <= 6})
+    return out or list(range(7))
+
+
+def covered_days(days, weekday):
+    """The weekdays a run on `weekday` checks: that day plus the days skipped since the previous scheduled day."""
+    days = clean_days(days)
+    out = [weekday]
+    d = (weekday - 1) % 7
+    while d not in days and d != weekday:
+        out.insert(0, d)
+        d = (d - 1) % 7
+    return out
 
 
 def parse_time(text):
@@ -38,10 +76,11 @@ def parse_time(text):
 
 
 # --------------------------------------------------------------------------- launcher script in the data folder
-def write_launcher(profile_path):
+def write_launcher(profile_path, days=None):
     data = Path(profile_path).parent
     (data / "logs").mkdir(parents=True, exist_ok=True)
-    cmd = paths.self_command("--profile", str(profile_path), "run", "--today")  # honours the Day column of sites.xlsx
+    # honours the Day column of sites.xlsx, and catches up skipped days on a schedule that skips some
+    cmd = paths.self_command("--profile", str(profile_path), "run-scheduled", "--days", ",".join(DAY_NAMES[d] for d in clean_days(days)))
     log = data / "logs" / "scheduled.log"
     if WINDOWS:
         path = data / "run_darcane.cmd"
@@ -66,8 +105,14 @@ def write_launcher(profile_path):
 
 
 # --------------------------------------------------------------------------- Windows: Task Scheduler
-def task_xml(launcher, hour, minute):
-    """A daily task for the current user that catches up after sleep and runs on battery."""
+def task_xml(launcher, hour, minute, days=None):
+    """A daily or weekly task for the current user that catches up after sleep and runs on battery."""
+    days = clean_days(days)
+    if len(days) == 7:
+        when = "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>"
+    else:
+        when = ("<ScheduleByWeek><WeeksInterval>1</WeeksInterval><DaysOfWeek>"
+                + "".join(f"<{WIN_DAYS[d]} />" for d in days) + "</DaysOfWeek></ScheduleByWeek>")
     return f"""<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo><Description>DArcane Careers daily run (created by DArcane Careers Setup)</Description></RegistrationInfo>
@@ -75,7 +120,7 @@ def task_xml(launcher, hour, minute):
     <CalendarTrigger>
       <StartBoundary>2020-01-01T{hour:02d}:{minute:02d}:00</StartBoundary>
       <Enabled>true</Enabled>
-      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
+      {when}
     </CalendarTrigger>
   </Triggers>
   <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
@@ -102,28 +147,28 @@ def _schtasks(*args):
     return subprocess.run(["schtasks", *args], capture_output=True, text=True, check=False, **paths.no_window())
 
 
-def _win_install(launcher, hour, minute):
+def _win_install(launcher, hour, minute, days=None, name=TASK_NAME):
     fd, xml_path = tempfile.mkstemp(suffix=".xml")
     os.close(fd)
     try:
-        Path(xml_path).write_text(task_xml(launcher, hour, minute), encoding="utf-16")
-        r = _schtasks("/Create", "/TN", TASK_NAME, "/XML", xml_path, "/F")
+        Path(xml_path).write_text(task_xml(launcher, hour, minute, days), encoding="utf-16")
+        r = _schtasks("/Create", "/TN", name, "/XML", xml_path, "/F")
         if r.returncode != 0:
             raise RuntimeError((r.stderr or r.stdout).strip() or "schtasks failed")
     finally:
         os.unlink(xml_path)
 
 
-def _win_status():
-    r = _schtasks("/Query", "/TN", TASK_NAME, "/FO", "LIST", "/V")
+def _win_status(name=TASK_NAME):
+    r = _schtasks("/Query", "/TN", name, "/FO", "LIST", "/V")
     if r.returncode != 0:
         return None
     nxt = re.search(r"Next Run Time:\s*(.+)", r.stdout)
     return f"on (next run: {nxt.group(1).strip()})" if nxt else "on"
 
 
-def _win_remove():
-    _schtasks("/Delete", "/TN", TASK_NAME, "/F")
+def _win_remove(name=TASK_NAME):
+    _schtasks("/Delete", "/TN", name, "/F")
 
 
 # --------------------------------------------------------------------------- Mac and Linux: crontab
@@ -138,55 +183,59 @@ def _crontab_write(text):
         raise RuntimeError((r.stderr or "crontab failed").strip())
 
 
-def cron_lines(existing, launcher=None, hour=None, minute=None):
-    keep = [ln for ln in existing.splitlines() if not ln.rstrip().endswith(CRON_TAG)]
+def cron_lines(existing, launcher=None, hour=None, minute=None, days=None, tag=CRON_TAG):
+    keep = [ln for ln in existing.splitlines() if not ln.rstrip().endswith(tag)]
     if launcher is not None:
-        keep.append(f"{minute} {hour} * * * {shlex.quote(str(launcher))} {CRON_TAG}")
+        days = clean_days(days)
+        dow = "*" if len(days) == 7 else ",".join(str((d + 1) % 7) for d in days)  # cron counts Sunday as 0
+        keep.append(f"{minute} {hour} * * {dow} {shlex.quote(str(launcher))} {tag}")
     return "\n".join(keep).strip() + "\n" if keep else ""
 
 
-def _cron_status():
+def _cron_status(tag=CRON_TAG):
     for ln in _crontab_read().splitlines():
-        if ln.rstrip().endswith(CRON_TAG):
+        if ln.rstrip().endswith(tag):
             parts = ln.split()
-            return f"on (daily at {int(parts[1]):02d}:{int(parts[0]):02d})"
+            when = "daily" if parts[4] == "*" else "on " + ", ".join(DAY_NAMES[(int(x) - 1) % 7] for x in parts[4].split(","))
+            return f"on ({when} at {int(parts[1]):02d}:{int(parts[0]):02d})"
     return None
 
 
 # --------------------------------------------------------------------------- public
-def install(profile_path, hour, minute):
-    launcher = write_launcher(profile_path)
+def install(profile_path, hour, minute, days=None):
+    """Check automatically at hour:minute, every day or on the given weekdays (0 = Monday)."""
+    launcher = write_launcher(profile_path, days)
     if WINDOWS:
-        _win_install(launcher, hour, minute)
+        _win_install(launcher, hour, minute, days, task_name(profile_path))
     else:
-        _crontab_write(cron_lines(_crontab_read(), launcher, hour, minute))
+        _crontab_write(cron_lines(_crontab_read(), launcher, hour, minute, days, cron_tag(profile_path)))
     return launcher
 
 
-def remove():
+def remove(profile_path=None):
     if WINDOWS:
-        _win_remove()
+        _win_remove(task_name(profile_path))
     else:
-        _crontab_write(cron_lines(_crontab_read()))
+        _crontab_write(cron_lines(_crontab_read(), tag=cron_tag(profile_path)))
 
 
-def status():
+def status(profile_path=None):
     try:
-        return _win_status() if WINDOWS else _cron_status()
+        return _win_status(task_name(profile_path)) if WINDOWS else _cron_status(cron_tag(profile_path))
     except FileNotFoundError:  # no schtasks/crontab on this system
         return None
 
 
 def interactive(io, profile_path):
     io.say("\nDaily automatic run")
-    current = status()
+    current = status(profile_path)
     io.say(f"  Now: {current or 'off'}")
     if sys.platform == "darwin":
         io.say("  Note: a Mac only runs it if it is awake at that time.")
     want = io.yes("  Run DArcane Careers automatically every day?", default=True)
     if not want:
         if current:
-            remove()
+            remove(profile_path)
             io.say("  Daily run switched off.")
         return
     while True:

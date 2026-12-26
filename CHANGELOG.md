@@ -2,6 +2,24 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-26
+
+- **Job profiles:** look for more than one kind of work, such as admin and data analyst jobs. After the first job
+  profile is saved, **Add a job profile** on Home asks for a name and goes through the four steps for it. Each job
+  profile has its own settings, schedule and job list (`jobs - <name>.xlsx`, in `profiles/<name>/`); they share the
+  Company List. Pick one in the **Job profile** list on Home.
+- **Scheduling** (was Job Details): choose the days of the week and the time of the automatic check. On a schedule
+  that skips days, each check also reads the companies set for the days skipped before it (`darcane run-scheduled`).
+- **Job Match:** lists are in alphabetical order, each with **Select all** and **Deselect all**. The big employers'
+  search words section is gone: Workday and Oracle sites are searched with your job titles, and the titles list warns
+  that each title over 5 adds to the check time. The pay note says what a low salary does (10 off the score; the job
+  stays). The weighting labels are clearer, including *Job levels you want (Responsibility level)*.
+- **Location:** notes say that countries not selected still appear with a lower score, and that countries left out are
+  excluded. Include this region and Clear this region sit next to the region's name.
+- **Home:** each screen's heading matches its name; a **Close** link on Home, Company List, Help and About; a reminder
+  to check the Company List; the job table shows up to 50 jobs marked New, scrolls (wheel, bar or drag) and can be
+  made taller or shorter.
+
 ## [0.5.1] - 2026-12-26
 
 - **The X on a return visit to the setup steps goes back to Home** (asking to save first if something changed),

@@ -20,7 +20,7 @@ import summary
 import xlsxio
 from store import Store, job_id, now
 
-__version__ = "0.5.1"
+__version__ = "0.5.2"
 BASE = Path(__file__).resolve().parent
 LOG_FH = None
 
@@ -564,6 +564,21 @@ def cmd_setup(args, start="setup"):
     return setup_wizard.main(args.profile)
 
 
+def cmd_run_scheduled(args):
+    """What the automatic schedule runs: today's companies, plus those of the days the schedule skips before today
+    (Mon/Wed/Fri: Wednesday also checks Tuesday's companies). One `run --day` per day, in order."""
+    import subprocess
+
+    import scheduler
+    days = sorted(xlsxio.parse_days(args.days)[0]) if args.days else list(range(7))
+    code = 0
+    for d in scheduler.covered_days(days, datetime.now().weekday()):
+        cmd = paths.self_command("--profile", str(args.profile), "run", "--day", scheduler.DAY_NAMES[d])
+        log(f"Scheduled check: {scheduler.DAY_NAMES[d]}'s companies")
+        code = subprocess.call(cmd) or code
+    return code
+
+
 def cmd_app(args):
     """The DArcane Careers window: Setup on a first launch, otherwise the daily home."""
     return cmd_setup(args, start="auto")
@@ -648,6 +663,8 @@ def main():
     ap.add_argument("--version", action="version", version=f"DArcane Careers {__version__}")
     ap.add_argument("--pause", action="store_true", help="wait for Enter before closing (used by shortcuts)")
     sub = ap.add_subparsers(dest="cmd")
+    rs = sub.add_parser("run-scheduled", help="what the automatic schedule runs: today's companies and any skipped days'")
+    rs.add_argument("--days", help="the schedule's days, e.g. Mon,Wed,Fri (blank = every day)")
     sub.add_parser("app", help="open the DArcane Careers window: Setup the first time, then the daily home (the default)")
     su = sub.add_parser("setup", help="create or change what DArcane Careers looks for")
     su.add_argument("--text", action="store_true", help="answer the questions in this window instead of opening the Setup window")
@@ -698,7 +715,7 @@ def main():
         argv = sys.argv[1:] if sys.argv[-1:] in (["tracker"], ["setup"], ["app"]) else [*sys.argv[1:], "app"]
     args = ap.parse_args(argv)
     cmds = {"init": cmd_init, "run": cmd_run, "rescore": cmd_rescore, "check": cmd_check, "diagnose": cmd_diagnose,
-            "discover": cmd_discover, "dump": cmd_dump, "setup": cmd_setup, "app": cmd_app, "sites": cmd_sites,
+            "discover": cmd_discover, "dump": cmd_dump, "setup": cmd_setup, "app": cmd_app, "run-scheduled": cmd_run_scheduled, "sites": cmd_sites,
             "schedule": cmd_schedule, "browser-install": cmd_browser, "tracker": cmd_tracker,
             "summary": cmd_summary, "balance-days": cmd_balance_days, "apply-family": cmd_apply_family}
     pause = (args.pause or (args.cmd is None and paths.frozen())) and not paths.setup_app()  # a shortcut or a double-click

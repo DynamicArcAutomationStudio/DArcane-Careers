@@ -51,6 +51,7 @@ setup, daily use, every file and setting, and what to do about security warnings
 ## Quick start
 
 1. **DArcane Careers** asks four questions the first time: your role (83 roles in 20 families), what counts as a job match, your location, and when to check.
+   Looking for two kinds of work? Add a second **job profile** from Home: each has its own job list.
 2. **DArcane Careers Run now** checks every site. The first run takes a while; later runs are faster.
 3. Open **jobs.xlsx** in your DarcaneCareers folder. Best matches are at the top. Fill in Status, Applied Date and Notes as you go.
 

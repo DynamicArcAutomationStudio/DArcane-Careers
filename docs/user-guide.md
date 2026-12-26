@@ -191,54 +191,62 @@ Choose a **family** on the left, then a **role** on the right: for example *Data
 then *Data analyst*. There are 83 roles in 20 families, at least two in each, and *Custom / Start from scratch* at the bottom for empty lists.
 The box underneath describes the role and shows a few of its job titles.
 
-A role fills in your job titles, level words, skills, the words that hide a job, and the search words for large career
-sites. Choosing a different role later replaces all of those together; your countries and pay stay. On a return visit,
-**Keep my current settings** is chosen and your saved role is highlighted.
+A role fills in your job titles, level words, skills and the words that hide a job. Choosing a different role later
+replaces all of those together; your countries and pay stay. On a return visit, **Keep my current settings** is chosen
+and your saved role is highlighted.
+
+A job profile has one role. To look for two kinds of work, such as admin jobs *and* data analyst jobs, finish and save
+the first, then add a second [job profile](#job-profiles) from Home.
 
 ![Choosing a role](images/setup-role.png)
 
 ## 2. Job Match
 
-Your role's lists appear as **chips**. A chip that is on is used and shows **×**. Click it to turn it off: it turns
-grey, shows **+**, and isn't used, but it stays in the list. Click it again to turn it back on, so nothing is lost by
-accident. To add more, type or paste into the box under a list, one per line or separated by commas, and click **Add**.
+Your role's lists appear as **chips**, in alphabetical order. A chip that is on is used and shows **×**. Click it to
+turn it off: it turns grey, shows **+**, and isn't used, but it stays in the list. Click it again to turn it back on,
+so nothing is lost by accident. **Select all** and **Deselect all** turn a whole list on or off. To add more, type or
+paste into the box under a list, one per line or separated by commas, and click **Add**.
 
 | List | What it does |
 |---|---|
-| Job titles to look for | A job whose title contains one of these is a full title match. A short set is shown; **Show all** shows the rest |
+| Job titles to look for | A job whose title contains one of these is a full title match. A short set is shown; **Show all** shows the rest. Big employers' job sites (Workday and Oracle) are searched with each title, so each title over 5 adds to the check time |
 | Key skills | A job whose description mentions these ranks higher. Key skills count twice as much as nice-to-have skills |
 | Nice-to-have skills | These also raise a job's rank, a little less than key skills |
 | Hide a job that says | A job whose title has one of these words is left out of the job list |
-| Search words for big employers' job sites | Big employers often list thousands of jobs on Workday or Oracle job sites. Instead of reading every job there, DArcane Careers searches those sites with these words. **Fill in from my job titles** suggests more |
-| Minimum yearly pay in USD | 0 means ignore pay. A number only affects postings that show a US salary |
+| Minimum yearly pay in USD | 0 means ignore pay. A posting that shows a US salary below this ranks lower: 10 is taken off its score of 100. It is not removed from the job list |
 
-**Adjust level and skill weighting** opens the finer settings: title words, the level lists, phrases in a description
-that lower a job's score, titles to rank lower, and the points for each. See
+**Adjust level and skill weighting** opens the finer settings: title words (a job gets part of the title score when its
+title has both a title word and one of the *Job levels you want*), the level lists, starting with *Job levels you want
+(Responsibility level)*, phrases in a description that lower a job's score, titles to rank lower, and the points for each. See
 [How a score is worked out](#how-a-score-is-worked-out).
 
 ![Job Match](images/setup-match.png)
 
 ## 3. Location
 
-Include the countries you can work in, region by region. Jobs there get a full location match.
-**Include every country** and **Clear all** help when you can work almost anywhere.
+Include the countries you can work in, region by region. Jobs there get a full location match. Countries not selected
+will still be included in the results with a lower ranking score. **Include every country** and **Clear all** help when
+you can work almost anywhere; **Include this region** and **Clear this region** do the same for one region.
 
 - **Include remote jobs that require one of these countries:** the posting says remote and names a country you included.
 - **Include jobs with no country limit:** the posting says worldwide, anywhere, or doesn't name a country.
 
 Include at least one country, or keep the second box on. **Show more location options** opens the rest: countries to
-leave out, places you cannot live or work, countries to rank higher (for example Portugal +8), other place words such
+leave out (countries selected there are explicitly excluded from the results), places you cannot live or work, countries to rank higher (for example Portugal +8), other place words such
 as a city, and the words that mean no country limit. Hong Kong SAR and Macao SAR are listed separately from China:
 leave them out too if you don't want jobs there.
 
-![Where you can work](images/setup-where.png)
+![Location](images/setup-where.png)
 
-## 4. Job Details
+## 4. Scheduling
 
 - **Check companies now** saves and starts the first check. It reads the companies that suit your role's family first,
   then that day's share of the rest.
 - **Finish without checking** saves and opens Home.
-- **Repeat the check every morning at** sets a daily check at the time you choose (24-hour time). It starts at 04:00, so the check is done before you sit down.
+- **Check automatically** sets an automatic check on the days you choose, at the time you choose (24-hour time). All
+  seven days are chosen to start with, at 04:00, so the check is done before you sit down. For a check two or three
+  times a week, choose just those days, such as Mon, Wed and Fri. On a schedule that skips days, each check also reads
+  the companies set for the days skipped before it (Wednesday also reads Tuesday's), so every company is still covered.
 
 The first time, your company list is made from the included list of company career pages. The job list is saved in
 your DarcaneCareers folder; **Choose another folder** puts it in OneDrive, Google Drive or iCloud so you can read it on
@@ -247,7 +255,7 @@ your phone. If a one-time download is needed to read some career pages, a **Down
 A check reads company career pages and can take a few hours. You can keep using the computer, or close the window: the
 check keeps going. **Close the job list in Excel before it finishes**, or that day's rows can't be saved.
 
-![Starting the first check](images/setup-start.png)
+![Scheduling](images/setup-start.png)
 
 If you already have jobs and change your settings, it offers to **re-rank the jobs you already have** first. Close Excel
 before you say yes.
@@ -266,8 +274,11 @@ This is what DArcane Careers opens on after the first setup.
 
 - **Last check finished** shows the weekday, date and time, or *No check has run yet*.
 - **Jobs marked New** counts the rows in your job list whose Status is still New; **Strong matches** counts the
-  Strong ones among them. A short table shows the best of them: Match, Title, Company and Status. Double-click a job
-  to open the posting.
+  Strong ones among them. The table shows up to 50 of them, best first: Match, Title, Company and Status. Scroll it with
+  the mouse wheel or the scroll bar, or press and drag the list. Drag the line under it to make it taller or shorter.
+  Double-click a job to open the posting. Open the job list for all your jobs.
+- *Be sure to check your Company List and update it if necessary:* the note above the buttons is a reminder that the
+  companies you check decide which jobs you see.
 - While a check is running, it says so, and the counts wait until the check has finished.
 - If the last check was two or more days ago, or didn't finish, a banner says so.
 
@@ -277,8 +288,23 @@ This is what DArcane Careers opens on after the first setup.
 | **Check again** | Checks that day's share of your companies now |
 | **Change what I look for** | Opens the four setup steps on your saved role |
 
-On the left, **Company List** opens the tools for your list of companies, **Help** explains checks in short, and
-**About** shows the version, the license and credits.
+On the left, **Company List** opens the tools for your list of companies, **Help** explains checks in short,
+**About** shows the version, the license and credits, and **Close** closes DArcane Careers.
+
+## Job profiles
+
+A job profile is one search: a role, its job match, location and schedule, and its own job list. Most people need one.
+To look for two kinds of work at once, such as admin jobs and data analyst jobs:
+
+1. Finish and save your first job profile.
+2. On Home, click **Add a job profile** and type a name, for example *Data analyst*.
+3. Go through the four steps for it. It starts fresh, with no role chosen from your first profile.
+4. Pick a job profile in the **Job profile** list on Home to see its jobs, check it, or change it.
+
+Each job profile has its own job list, named after it (`jobs - Data analyst.xlsx`), so you can open two in Excel side by
+side. All job profiles share one Company List. Each one checks the companies on its own, so two job profiles take about
+twice as long: give them different times in Scheduling. The first job profile stays in your DarcaneCareers folder; the
+others are in its `profiles` folder, one folder each.
 
 ![Home](images/daily-home.png)
 
