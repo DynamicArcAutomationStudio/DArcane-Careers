@@ -1344,12 +1344,44 @@ class SetupApp:
         db = self.data_dir / str(self.value("files.db_file", "jobhunt.db") or "jobhunt.db")
         then = (lambda code=0: (self.start_check("first" if self._never_checked() else "today"), self.show_home())) if check \
             else (lambda code=0: self.show_home())
-        if not first and self.saved_changes and db.exists() and messagebox.askyesno(
-                "Re-rank your jobs?", "Re-rank the jobs you already have with the new settings? Close the job list "
-                "in Excel first. It takes a minute or two.", parent=self.root):
-            CommandWindow(self, "Re-ranking your jobs", ["--profile", str(self.profile_path), "rescore"], done=then)
+        # A check re-scores everything itself when the settings changed, so the question is only for Finish without checking
+        if not check and not first and self.saved_changes and db.exists() and self.ask_rescore():
+            CommandWindow(self, "Updating the scores", ["--profile", str(self.profile_path), "rescore"], done=then)
             return
         then()
+
+    def ask_rescore(self):
+        """Update the scores of the jobs already found now, or at the next check? True = now."""
+        import scheduler
+        scheduled = bool(self.repeat_var.get()) if hasattr(self, "repeat_var") else bool(scheduler.status(self.profile_path))
+        later = "No: Update the scores during my next scheduled run" if scheduled else "No: Update the scores during my next check"
+        win = tk.Toplevel(self.root)
+        win.title("Update the scores?")
+        win.transient(self.root)
+        win.resizable(False, False)
+        answer = {"now": False}
+        frame = ttk.Frame(win, padding=self.px(18))
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Update the scores of the jobs you already have?", style="Bold.TLabel").pack(anchor="w")
+        for line in ["Your settings changed. The changes will be reflected in the Score column of your results.",
+                     "Close the job list in Excel first if you update them now. It takes a minute or two."]:
+            ttk.Label(frame, text=line, wraplength=self.px(460), justify="left").pack(anchor="w", pady=(8, 0))
+
+        def pick(now):
+            answer["now"] = now
+            win.destroy()
+        ttk.Button(frame, text="Yes, update the scores in my existing results", style="Primary.TButton",
+                   command=lambda: pick(True)).pack(fill="x", pady=(16, 6))
+        ttk.Button(frame, text=later, style="Plain.TButton", command=lambda: pick(False)).pack(fill="x")
+        win.protocol("WM_DELETE_WINDOW", lambda: pick(False))
+        win.update_idletasks()  # centre it over the main window
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - win.winfo_reqwidth()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - win.winfo_reqheight()) // 3
+        win.geometry(f"+{max(0, x)}+{max(0, y)}")
+        self.rescore_dialog = win
+        win.grab_set()
+        self.root.wait_window(win)
+        return answer["now"]
 
     def _make_sites(self):
         """The company list from the starter list, the first time."""

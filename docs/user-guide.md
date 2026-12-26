@@ -257,8 +257,14 @@ check keeps going. **Close the job list in Excel before it finishes**, or that d
 
 ![Scheduling](images/setup-start.png)
 
-If you already have jobs and change your settings, it offers to **re-rank the jobs you already have** first. Close Excel
-before you say yes.
+If you already have jobs, change your settings and click **Finish without checking**, it asks when to update their
+scores. The changes will be reflected in the **Score** column of your results.
+
+- **Yes, update the scores in my existing results** updates them now. Close the job list in Excel first.
+- **No: Update the scores during my next scheduled run** (or *next check*, if there is no schedule) leaves it to the
+  next check, which notices the changed settings and updates every score.
+
+**Check companies now** doesn't ask: that check updates the scores itself.
 
 ## Setup without a window
 

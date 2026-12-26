@@ -491,6 +491,44 @@ class Window(unittest.TestCase):
         self.assertEqual(prof["min_salary_usd"], 90000)
         self.assertTrue(list((self.tmp / "backups").glob("profile*")), "the old settings were backed up")
 
+    def test_update_the_scores_question(self):
+        self.returning()
+        (self.tmp / "jobhunt.db").write_bytes(b"")
+        a = self.app(start="setup")
+        a.go(1)
+        a._titles_chips.add_text("Report Writer")
+        a.go(3)
+        seen = {}
+        with mock.patch.object(g.SetupApp, "ask_rescore", autospec=True, side_effect=lambda app: seen.setdefault("asked", True)), \
+             mock.patch.object(g, "CommandWindow") as cw:
+            self.button("Finish without checking").invoke()
+        self.assertTrue(seen.get("asked"))
+        self.assertEqual(cw.call_args[0][2][-1], "rescore", "Yes updates the scores now")
+
+    def test_update_the_scores_dialog_wording(self):
+        self.returning()
+        a = self.app()
+        def look():
+            win = a.rescore_dialog
+            texts = [w.cget("text") for w in self.widgets((g.ttk.Button, g.ttk.Label), win)]
+            self.assertIn("Yes, update the scores in my existing results", texts)
+            self.assertIn("No: Update the scores during my next check", texts)
+            self.assertTrue(any("reflected in the Score column" in t for t in texts))
+            next(b for b in self.widgets(g.ttk.Button, win) if b.cget("text").startswith("No:")).invoke()
+        self.root.after(200, look)
+        self.assertFalse(a.ask_rescore(), "No leaves the scores for the next check")
+
+    def test_check_companies_now_does_not_ask(self):
+        self.returning()
+        (self.tmp / "jobhunt.db").write_bytes(b"")
+        a = self.app(start="setup")
+        a.go(1)
+        a._titles_chips.add_text("Report Writer")
+        a.go(3)
+        with mock.patch.object(g.SetupApp, "ask_rescore", side_effect=AssertionError("asked")):
+            self.button("Check companies now").invoke()
+        self.assertEqual(self.checks[-1][0], "first")
+
     def test_saying_no_to_a_new_role_keeps_everything(self):
         self.returning()
         a = self.app(start="setup")

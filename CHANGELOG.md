@@ -20,6 +20,10 @@ All notable changes are listed here. Versions follow [semantic versioning](https
   to check the Company List; the job table shows up to 50 jobs marked New, scrolls (wheel, bar or drag) and can be
   made taller or shorter.
 
+- **Updating scores after a change:** Finish without checking asks *Yes, update the scores in my existing results* or
+  *No: Update the scores during my next scheduled run*, and says the changes show in the Score column. Check companies
+  now no longer asks, since that check updates the scores itself.
+
 ## [0.5.1] - 2026-12-26
 
 - **The X on a return visit to the setup steps goes back to Home** (asking to save first if something changed),
