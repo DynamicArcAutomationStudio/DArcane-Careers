@@ -407,7 +407,7 @@ class Window(unittest.TestCase):
         prof = yaml.safe_load(new.read_text(encoding="utf-8"))
         self.assertEqual(prof["setup_profile_name"], "Admin jobs")
         self.assertEqual(prof["files"]["output_file"], "jobs - Admin jobs.xlsx")
-        self.assertEqual(Path(prof["files"]["sites_file"]), self.tmp.resolve() / "sites.xlsx", "one shared Company List")
+        self.assertEqual(Path(prof["files"]["sites_file"]).resolve(), (self.tmp / "sites.xlsx").resolve(), "one shared Company List")
         self.assertEqual(self.saved()["countries_favored"], ["Portugal"], "the first profile is untouched")
         self.assertEqual(a.screen, "home")
         self.assertEqual(a.profile_var.get(), "Admin jobs")

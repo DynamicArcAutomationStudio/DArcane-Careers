@@ -5,6 +5,7 @@ Each extra job profile gets its own folder, DarcaneCareers/profiles/<name>/, hol
 jobhunt.db, "jobs - <name>.xlsx", last_run.json and logs. Every job profile reads the same company list
 (DarcaneCareers/sites.xlsx). The checker runs on one profile at a time, exactly as before.
 """
+import os
 import re
 from pathlib import Path
 
@@ -20,7 +21,7 @@ def data_root(profile_path=None):
     """The main DarcaneCareers folder (where the first profile and the company list live)."""
     if profile_path is None:
         return paths.data_dir()
-    p = Path(profile_path).resolve()
+    p = Path(os.path.abspath(profile_path))  # not resolve(): keep the folder as given (Windows short names stay short)
     return p.parent.parent.parent if p.parent.parent.name == FOLDER else p.parent
 
 
