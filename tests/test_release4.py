@@ -60,22 +60,21 @@ class DegreeTests(unittest.TestCase):
 
 class PresetTests(unittest.TestCase):
     def _scorer(self, name):
-        import yaml
+        import presetlib
         from scoring import Scorer
-        here = os.path.join(_HERE, "..", "app", "profiles", "presets", name + ".yaml")
-        if not os.path.exists(here):
-            self.skipTest("preset not installed here")
-        return Scorer(yaml.safe_load(open(here, encoding="utf-8"))["values"])
+        here = os.path.join(_HERE, "..", "app", "profiles", "presets", name + ".json")   # release 5: the JSON roles
+        self.assertTrue(os.path.exists(here), f"{name}.json is missing")
+        return Scorer(presetlib.values_for(here))
 
     def test_executive_admin(self):
-        s = self._scorer("executive-admin")
+        s = self._scorer("administrative-support--executive-admin")
         for t in ("Executive Assistant to the CEO", "Office Manager", "Senior Administrative Assistant"):
             self.assertGreaterEqual(s.title_score(t), 0.5, t)
         for t in ("Data Analyst", "Medical Assistant", "Software Engineer", "Data Entry Clerk"):
             self.assertEqual(s.title_score(t), 0, t)
 
     def test_data_analytics(self):
-        s = self._scorer("data-analytics")
+        s = self._scorer("data-analytics-bi--data-analyst")
         for t in ("Senior Data Analyst", "Business Intelligence Analyst II", "Reporting Analyst"):
             self.assertGreaterEqual(s.title_score(t), 0.5, t)
         for t in ("Executive Assistant", "Data Engineer", "Financial Analyst", "Data Center Technician"):

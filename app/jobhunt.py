@@ -327,7 +327,7 @@ def _run(args, out=None):
         for i, fut in enumerate(as_completed(futs), 1):
             res = fut.result()
             stats["polled"] += 1
-            if not handle(res, f"{i}/{len(todo)}"):
+            if not handle(res, f"{i:>{len(str(len(todo)))}}/{len(todo)}"):
                 if re.search(r"429|timed out|Timeout|ConnectionError", res["error"]) and "Page.goto" not in res["error"]:
                     retry.append(res["site"])
                 else:
@@ -347,7 +347,7 @@ def _run(args, out=None):
         for n, s in enumerate(retry, 1):
             time.sleep(3)
             res = poll_site(s, store.site_rows().get(s["url"]), known, ctx, slow, scorer, False)
-            ok = handle(res, f"retry {n}/{len(retry)}")
+            ok = handle(res, f"retry {n:>{len(str(len(retry)))}}/{len(retry)}")
             if not ok and re.search(r"429|timed out|Timeout|ConnectionError", res["error"]) and "Page.goto" not in res["error"]:
                 still.append(s)
             elif not ok:
@@ -422,7 +422,7 @@ def cmd_check(args):
                 d = {"result": "ERROR", "ats": "", "listed": 0, "what": f"{type(e).__name__}: {str(e)[:160]}", "fix": "Report it in a GitHub issue.",
                      "suggest_type": "", "suggest_url": "", "unsupported": "", "notes": []}
             results.append((s, d))
-            print(f"  [{i}/{len(sites)}] {d['result']:12} {s['company'][:32]:32} {d['ats'] or '-':14} {d['listed']:>4}  {d['what'][:70]}")
+            print(f"  [{i:>{len(str(len(sites)))}}/{len(sites)}] {d['result']:12} {s['company'][:32]:32} {d['ats'] or '-':14} {d['listed']:>4}  {d['what'][:70]}")
     again = [i for i, (_, d) in enumerate(results) if d["result"] in ("RATE LIMITED", "UNREACHABLE")]
     if again:
         print(f"\nRetrying {len(again)} rate-limited/timed-out site(s) one at a time, slowly ...")
@@ -435,7 +435,7 @@ def cmd_check(args):
             except Exception:
                 continue
             results[i] = (s, d)
-            print(f"  [{n}/{len(again)}] {d['result']:12} {s['company'][:32]:32} {d['ats'] or '-':14} {d['listed']:>4}")
+            print(f"  [{n:>{len(str(len(again)))}}/{len(again)}] {d['result']:12} {s['company'][:32]:32} {d['ats'] or '-':14} {d['listed']:>4}")
     path = xlsxio.write_check_report(P["root"] / "site_check.xlsx", results)
     counts = {}
     for _, d in results:
