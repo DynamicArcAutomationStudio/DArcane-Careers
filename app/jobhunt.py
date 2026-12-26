@@ -20,7 +20,7 @@ import summary
 import xlsxio
 from store import Store, job_id, now
 
-__version__ = "0.5.2"
+__version__ = "0.5.3"
 BASE = Path(__file__).resolve().parent
 LOG_FH = None
 

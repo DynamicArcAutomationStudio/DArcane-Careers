@@ -1196,16 +1196,16 @@ class SetupApp:
             w.grid(row=a, column=0, sticky="ew", pady=(0, gap))
             a += 1
         put(self.box(adv, "How a job is ranked", [
-            "A title with a level word you want gets full level points. Stretch: 70%. Fine: 60%. None of these: 40%.",
+            "A title with a level word you want gets full level points. Stretch: 70%. Acceptable: 60%. None of these: 40%.",
             f"Each key skill found in a job earns 2 points, each nice-to-have skill 1 point (both are set under Job Match). "
             f"{sat} points earn the full skills score.",
             "Each phrase in 'Lower a job whose description says' takes 10 points off the job's score."]))
         for key, label, hint in [
-                ("title_keywords", "Title words", "Get partial ranking score when a job title contains both a title "
+                ("title_keywords", "Job Title Words", "Get partial ranking score when a job title contains both a title "
                  "word listed below AND a selection from \"Job levels you want\"."),
                 ("seniority_preferred", "Job levels you want (Responsibility level)", ""),
-                ("seniority_acceptable", FIELD["seniority_acceptable"].label, ""),
-                ("seniority_stretch", FIELD["seniority_stretch"].label, ""),
+                ("seniority_acceptable", "Job Levels that are Acceptable", ""),
+                ("seniority_stretch", "Stretch Job Levels", ""),
                 ("avoid_description_terms", "Lower a job whose description says (-10 each)",
                  "For example: relocation required. The job stays in the list with a lower score."),
                 ("lower_priority_title_terms", "Titles to rank lower",

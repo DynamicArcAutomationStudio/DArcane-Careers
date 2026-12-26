@@ -2,8 +2,9 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.3] - 2026-12-27
 
+- **Clearer weighting labels:** *Job Title Words*, *Job Levels that are Acceptable* and *Stretch Job Levels*.
 - **No false warning when choosing a role for a new job profile.** "This replaces your titles..." appeared because
   a new job profile's own name and job-list file name counted as changes. Now only what a role replaces (titles,
   levels, skills, hide words) counts, in any order, so visiting Job Match without changing anything doesn't count either.

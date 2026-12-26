@@ -215,9 +215,9 @@ paste into the box under a list, one per line or separated by commas, and click 
 | Hide a job that says | A job whose title has one of these words is left out of the job list |
 | Minimum yearly pay in USD | 0 means ignore pay. A posting that shows a US salary below this ranks lower: 10 is taken off its score of 100. It is not removed from the job list |
 
-**Adjust level and skill weighting** opens the finer settings: title words (a job gets part of the title score when its
-title has both a title word and one of the *Job levels you want*), the level lists, starting with *Job levels you want
-(Responsibility level)*, phrases in a description that lower a job's score, titles to rank lower, and the points for each. See
+**Adjust level and skill weighting** opens the finer settings: *Job Title Words* (a job gets part of the title score when
+its title has both one of these and one of the *Job levels you want*), the level lists (*Job levels you want
+(Responsibility level)*, *Job Levels that are Acceptable* and *Stretch Job Levels*), phrases in a description that lower a job's score, titles to rank lower, and the points for each. See
 [How a score is worked out](#how-a-score-is-worked-out).
 
 ![Job Match](images/setup-match.png)

@@ -47,7 +47,7 @@ SECTIONS = [
     ("titles", "Job titles", [
         Field("target_titles", "list", "Job titles you want",
               "Full titles, e.g. Data Analyst or IT Operations Manager. Close matches score highest.", "block"),
-        Field("title_keywords", "list", "Title words",
+        Field("title_keywords", "list", "Job Title Words",
               "A title containing one of these words gets partial credit, e.g. supply chain, infrastructure."),
         Field("lower_priority_title_terms", "list", "Titles you want to see but rank lower",
               "A matching title stays in your tracker, loses points and is flagged Lower priority, e.g. technician."),
@@ -56,8 +56,8 @@ SECTIONS = [
     ]),
     ("level", "Level and seniority", [
         Field("seniority_preferred", "list", "Levels you want", "Words such as analyst, senior, manager, lead, director."),
-        Field("seniority_acceptable", "list", "Levels that are fine", "Acceptable but not ideal."),
-        Field("seniority_stretch", "list", "Stretch levels", "Still shown, but scored a bit lower, e.g. vp."),
+        Field("seniority_acceptable", "list", "Job Levels that are Acceptable", "Acceptable but not ideal."),
+        Field("seniority_stretch", "list", "Stretch Job Levels", "Still shown, but scored a bit lower, e.g. vp."),
         Field("avoid_title_terms", "list", "Words that rule a title out",
               "Any title containing one of these is dropped, e.g. intern, sales, nurse."),
     ]),
