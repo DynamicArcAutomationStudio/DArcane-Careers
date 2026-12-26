@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Manufacturing management",
+  "family_id": "manufacturing-management",
+  "role": "Quality assurance and quality control management",
+  "role_id": "quality-management",
+  "description": "Quality systems, assurance and control.",
+  "examples": [
+    "Quality Manager",
+    "Quality Assurance Manager",
+    "Quality Control Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Quality Manager",
+      "Quality Assurance Manager",
+      "Quality Control Manager",
+      "Director of Quality",
+      "Quality Supervisor",
+      "Quality Systems Manager",
+      "Supplier Quality Manager",
+      "Quality Assurance Specialist",
+      "Quality Control Supervisor",
+      "Regulatory and Quality Manager"
+    ],
+    "title_keywords": [
+      "quality manager",
+      "quality assurance",
+      "quality control",
+      "director of quality",
+      "quality systems",
+      "supplier quality",
+      "quality supervisor"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "recruiter",
+      "accountant",
+      "marketing",
+      "nurse"
+    ],
+    "keywords_must": [
+      "quality assurance",
+      "iso 9001",
+      "quality systems",
+      "audits",
+      "corrective action"
+    ],
+    "keywords_nice": [
+      "capa",
+      "fda",
+      "gmp",
+      "six sigma",
+      "spc",
+      "root cause",
+      "supplier audits",
+      "iatf",
+      "as9100"
+    ],
+    "workday_search_terms": [
+      "quality manager",
+      "quality assurance",
+      "quality control",
+      "director of quality",
+      "quality systems",
+      "supplier quality"
+    ]
+  }
+}

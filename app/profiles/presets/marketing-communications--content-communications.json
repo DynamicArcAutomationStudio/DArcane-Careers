@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Marketing and communications",
+  "family_id": "marketing-communications",
+  "role": "Content and communications",
+  "role_id": "content-communications",
+  "description": "Content, corporate communications and public relations.",
+  "examples": [
+    "Communications Manager",
+    "Content Marketing Manager",
+    "Public Relations Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "Communications Manager",
+      "Content Marketing Manager",
+      "Public Relations Specialist",
+      "Corporate Communications Manager",
+      "Content Strategist",
+      "Communications Specialist",
+      "Copywriter",
+      "Internal Communications Manager",
+      "Content Writer",
+      "Director of Communications"
+    ],
+    "title_keywords": [
+      "communications manager",
+      "content marketing",
+      "public relations",
+      "corporate communications",
+      "content strategist",
+      "communications specialist",
+      "copywriter",
+      "content writer"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "driver"
+    ],
+    "keywords_must": [
+      "writing",
+      "communications",
+      "content strategy",
+      "editing",
+      "messaging"
+    ],
+    "keywords_nice": [
+      "pr",
+      "media relations",
+      "cms",
+      "wordpress",
+      "seo",
+      "social media",
+      "press releases",
+      "brand voice",
+      "stakeholder"
+    ],
+    "workday_search_terms": [
+      "communications manager",
+      "content marketing",
+      "public relations",
+      "corporate communications",
+      "content strategist",
+      "communications specialist"
+    ]
+  }
+}

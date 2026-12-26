@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Project and program management",
+  "family_id": "project-program-management",
+  "role": "Project manager",
+  "role_id": "project-manager",
+  "description": "Planning and delivering projects on time and budget.",
+  "examples": [
+    "Project Manager",
+    "Senior Project Manager",
+    "Technical Project Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Project Manager",
+      "Senior Project Manager",
+      "Technical Project Manager",
+      "IT Project Manager",
+      "Project Lead",
+      "Project Coordinator",
+      "Construction Project Manager",
+      "Implementation Project Manager",
+      "Project Management Specialist",
+      "Delivery Project Manager"
+    ],
+    "title_keywords": [
+      "project manager",
+      "project lead",
+      "project coordinator",
+      "project management",
+      "implementation manager",
+      "delivery manager"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "developer"
+    ],
+    "keywords_must": [
+      "project management",
+      "pmp",
+      "budget",
+      "stakeholder",
+      "risk management"
+    ],
+    "keywords_nice": [
+      "ms project",
+      "smartsheet",
+      "jira",
+      "agile",
+      "scope",
+      "schedule",
+      "waterfall",
+      "status reporting",
+      "vendor management"
+    ],
+    "workday_search_terms": [
+      "project manager",
+      "project lead",
+      "project coordinator",
+      "project management",
+      "implementation manager",
+      "delivery manager"
+    ]
+  }
+}

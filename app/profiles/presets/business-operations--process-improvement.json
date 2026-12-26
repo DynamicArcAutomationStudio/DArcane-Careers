@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "family": "Business operations",
+  "family_id": "business-operations",
+  "role": "Process improvement",
+  "role_id": "process-improvement",
+  "description": "Lean, Six Sigma and continuous improvement.",
+  "examples": [
+    "Process Improvement Manager",
+    "Continuous Improvement Manager",
+    "Lean Six Sigma Black Belt"
+  ],
+  "values": {
+    "target_titles": [
+      "Process Improvement Manager",
+      "Continuous Improvement Manager",
+      "Lean Six Sigma Black Belt",
+      "Process Improvement Specialist",
+      "Continuous Improvement Specialist",
+      "Operational Excellence Manager",
+      "Lean Manager",
+      "Process Engineer",
+      "Business Process Manager",
+      "Six Sigma Green Belt"
+    ],
+    "title_keywords": [
+      "process improvement",
+      "continuous improvement",
+      "lean",
+      "six sigma",
+      "operational excellence",
+      "business process"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "nurse",
+      "driver",
+      "software engineer",
+      "recruiter"
+    ],
+    "keywords_must": [
+      "lean",
+      "six sigma",
+      "process improvement",
+      "root cause analysis",
+      "kaizen"
+    ],
+    "keywords_nice": [
+      "dmaic",
+      "value stream mapping",
+      "minitab",
+      "5s",
+      "change management",
+      "visio",
+      "metrics",
+      "black belt"
+    ],
+    "workday_search_terms": [
+      "process improvement",
+      "continuous improvement",
+      "lean",
+      "six sigma",
+      "operational excellence",
+      "business process"
+    ]
+  }
+}

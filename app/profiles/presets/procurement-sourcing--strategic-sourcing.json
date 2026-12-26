@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Procurement and sourcing",
+  "family_id": "procurement-sourcing",
+  "role": "Strategic sourcing and category management",
+  "role_id": "strategic-sourcing",
+  "description": "Sourcing strategy and category management.",
+  "examples": [
+    "Strategic Sourcing Manager",
+    "Category Manager",
+    "Sourcing Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Strategic Sourcing Manager",
+      "Category Manager",
+      "Sourcing Manager",
+      "Senior Category Manager",
+      "Strategic Sourcing Specialist",
+      "Sourcing Analyst",
+      "Procurement Manager",
+      "Category Lead",
+      "Global Sourcing Manager",
+      "Commodity Manager"
+    ],
+    "title_keywords": [
+      "strategic sourcing",
+      "category manager",
+      "sourcing manager",
+      "procurement manager",
+      "category lead",
+      "commodity manager",
+      "sourcing analyst"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "accountant"
+    ],
+    "keywords_must": [
+      "strategic sourcing",
+      "category management",
+      "negotiation",
+      "cost savings",
+      "supplier management"
+    ],
+    "keywords_nice": [
+      "rfp",
+      "ariba",
+      "coupa",
+      "spend analysis",
+      "should cost",
+      "tco",
+      "contracts",
+      "supplier relationship",
+      "excel"
+    ],
+    "workday_search_terms": [
+      "strategic sourcing",
+      "category manager",
+      "sourcing manager",
+      "procurement manager",
+      "category lead",
+      "commodity manager"
+    ]
+  }
+}

@@ -18,7 +18,7 @@ import paths
 import xlsxio
 
 CSV_HEADERS = ["Company", "URL", "Type", "Category", "Notes"]
-XLSX_HEADERS = ["Enabled", "Company", "URL", "Type", "Notes", "Group", "Day"]
+XLSX_HEADERS = ["Enabled", "Company", "URL", "Type", "Notes", "Group", "Day", "Families"]
 OFF = {"n", "no", "false", "0", "x", "off", "skip"}
 
 
@@ -96,7 +96,8 @@ def rows(path):
             out.append({"sheet": ws.title, "row": n, "enabled": cell.get("enabled", "").lower() not in OFF,
                         "company": cell.get("company", ""), "url": cell.get("url", ""),
                         "type": cell.get("type") or "Auto", "notes": cell.get("notes", ""),
-                        "group": cell.get("group", ""), "day": cell.get("day", "")})
+                        "group": cell.get("group", ""), "day": cell.get("day", ""),
+                        "families": cell.get("families", "")})
     wb.close()
     return out
 
@@ -200,10 +201,10 @@ def _new_site_sheet(wb, title, index=None):
     for c in range(1, len(XLSX_HEADERS) + 1):
         ws.cell(row=1, column=c).font = xlsxio.HEAD_FONT
         ws.cell(row=1, column=c).fill = xlsxio.HEAD_FILL
-    for i, w in enumerate([9, 34, 70, 16, 44, 22, 14], 1):
+    for i, w in enumerate([9, 34, 70, 16, 44, 22, 14, 34], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "A2"
-    ws.auto_filter.ref = "A1:G1"
+    ws.auto_filter.ref = "A1:H1"
     types = ["Auto"] + sorted(t for t in known_types() if t != "auto")
     dv = DataValidation(type="list", formula1='"' + ",".join(types) + '"', allow_blank=True)
     ws.add_data_validation(dv)
@@ -235,7 +236,7 @@ def build_xlsx(csv_path, xlsx_path):
         for r in items:
             group = r.get("Group") or (cat if cat != "Sites" else "")
             ws.append(["Y", r.get("Company", ""), normalize_url(r["URL"]), r.get("Type") or "Auto", r.get("Notes", ""),
-                       group, r.get("Day", "")])
+                       group, r.get("Day", ""), r.get("Families", "")])
     if not by_cat:
         _new_site_sheet(wb, "Sites", index=0)
     wb.active = 0

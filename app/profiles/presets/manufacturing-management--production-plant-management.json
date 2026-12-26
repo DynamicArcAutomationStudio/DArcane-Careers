@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Manufacturing management",
+  "family_id": "manufacturing-management",
+  "role": "Production and plant management",
+  "role_id": "production-plant-management",
+  "description": "Running production and manufacturing plants.",
+  "examples": [
+    "Plant Manager",
+    "Production Manager",
+    "Manufacturing Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Plant Manager",
+      "Production Manager",
+      "Manufacturing Manager",
+      "Operations Manager Manufacturing",
+      "Production Supervisor",
+      "Director of Manufacturing",
+      "Site Manager",
+      "Manufacturing Supervisor",
+      "Shift Manager",
+      "General Manager Manufacturing"
+    ],
+    "title_keywords": [
+      "plant manager",
+      "production manager",
+      "manufacturing manager",
+      "production supervisor",
+      "director of manufacturing",
+      "site manager",
+      "manufacturing supervisor"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "recruiter",
+      "accountant",
+      "marketing",
+      "nurse"
+    ],
+    "keywords_must": [
+      "manufacturing",
+      "production",
+      "team leadership",
+      "safety",
+      "kpi"
+    ],
+    "keywords_nice": [
+      "lean",
+      "six sigma",
+      "p&l",
+      "osha",
+      "continuous improvement",
+      "erp",
+      "oee",
+      "scheduling",
+      "budget"
+    ],
+    "workday_search_terms": [
+      "plant manager",
+      "production manager",
+      "manufacturing manager",
+      "production supervisor",
+      "director of manufacturing",
+      "site manager"
+    ]
+  }
+}

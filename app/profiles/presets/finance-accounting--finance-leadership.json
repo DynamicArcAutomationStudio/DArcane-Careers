@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Finance and accounting",
+  "family_id": "finance-accounting",
+  "role": "Finance leadership",
+  "role_id": "finance-leadership",
+  "description": "Leading finance functions.",
+  "examples": [
+    "Finance Director",
+    "Director of Finance",
+    "Vice President of Finance"
+  ],
+  "values": {
+    "target_titles": [
+      "Finance Director",
+      "Director of Finance",
+      "Vice President of Finance",
+      "Chief Financial Officer",
+      "Head of Finance",
+      "Senior Finance Manager",
+      "Corporate Controller",
+      "Treasury Manager",
+      "Finance Operations Manager",
+      "Divisional Finance Director"
+    ],
+    "title_keywords": [
+      "finance director",
+      "director of finance",
+      "head of finance",
+      "chief financial",
+      "finance manager",
+      "treasury",
+      "corporate controller"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "developer",
+      "technician"
+    ],
+    "keywords_must": [
+      "financial planning",
+      "budgeting",
+      "leadership",
+      "reporting",
+      "forecasting"
+    ],
+    "keywords_nice": [
+      "cpa",
+      "mba",
+      "treasury",
+      "capital planning",
+      "m&a",
+      "erp",
+      "board reporting",
+      "audit"
+    ],
+    "workday_search_terms": [
+      "finance director",
+      "director of finance",
+      "head of finance",
+      "chief financial",
+      "finance manager",
+      "treasury"
+    ]
+  }
+}

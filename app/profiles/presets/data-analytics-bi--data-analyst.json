@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "family": "Data analytics and business intelligence",
+  "family_id": "data-analytics-bi",
+  "role": "Data analyst",
+  "role_id": "data-analyst",
+  "description": "Data analyst, business intelligence, reporting, insights and analytics roles.",
+  "examples": [
+    "Data Analyst",
+    "Senior Data Analyst",
+    "Lead Data Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Data Analyst",
+      "Senior Data Analyst",
+      "Lead Data Analyst",
+      "Business Data Analyst",
+      "Business Intelligence Analyst",
+      "Senior Business Intelligence Analyst",
+      "BI Analyst",
+      "BI Developer",
+      "Reporting Analyst",
+      "Senior Reporting Analyst",
+      "Analytics Analyst",
+      "Data Analytics Specialist",
+      "Insights Analyst",
+      "Product Analyst",
+      "Marketing Analyst",
+      "Operations Analyst",
+      "Business Analyst",
+      "Quantitative Analyst",
+      "Analytics Manager",
+      "Data Analytics Manager",
+      "Business Intelligence Manager"
+    ],
+    "title_keywords": [
+      "data",
+      "analytics",
+      "business intelligence",
+      "bi",
+      "reporting",
+      "insights",
+      "analyst",
+      "dashboard",
+      "metrics"
+    ],
+    "seniority_preferred": [
+      "analyst",
+      "senior analyst",
+      "sr. analyst",
+      "specialist",
+      "associate analyst"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "lead analyst",
+      "developer",
+      "consultant"
+    ],
+    "seniority_stretch": [
+      "manager",
+      "supervisor",
+      "lead"
+    ],
+    "avoid_title_terms": [
+      "intern",
+      "internship",
+      "trainee",
+      "apprentice",
+      "student",
+      "director",
+      "vice president",
+      "vp",
+      "head of",
+      "chief",
+      "sales",
+      "recruiter",
+      "nurse",
+      "driver",
+      "warehouse",
+      "forklift",
+      "data entry",
+      "data center",
+      "datacenter",
+      "financial analyst",
+      "credit analyst",
+      "equity analyst",
+      "research analyst",
+      "security analyst",
+      "software engineer",
+      "data engineer",
+      "machine learning engineer",
+      "data scientist",
+      "administrative"
+    ],
+    "keywords_must": [
+      "sql",
+      "excel",
+      "power bi",
+      "tableau",
+      "data analysis",
+      "reporting",
+      "dashboards"
+    ],
+    "keywords_nice": [
+      "python",
+      "r",
+      "looker",
+      "snowflake",
+      "redshift",
+      "bigquery",
+      "etl",
+      "data modeling",
+      "statistics",
+      "a/b testing",
+      "forecasting",
+      "data visualization",
+      "kpi",
+      "stakeholders",
+      "google analytics",
+      "dax",
+      "power query",
+      "vba"
+    ],
+    "avoid_description_terms": [
+      "commission only",
+      "unpaid",
+      "pay to apply",
+      "registration fee",
+      "training fee"
+    ],
+    "workday_search_terms": [
+      "data analyst",
+      "business intelligence",
+      "reporting analyst",
+      "analytics",
+      "insights analyst",
+      "business analyst",
+      "bi analyst"
+    ]
+  }
+}

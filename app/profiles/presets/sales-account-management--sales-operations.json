@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Sales and account management",
+  "family_id": "sales-account-management",
+  "role": "Sales operations and enablement",
+  "role_id": "sales-operations",
+  "description": "Sales analytics, operations and enablement.",
+  "examples": [
+    "Sales Operations Analyst",
+    "Sales Operations Manager",
+    "Sales Enablement Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Sales Operations Analyst",
+      "Sales Operations Manager",
+      "Sales Enablement Manager",
+      "Revenue Operations Manager",
+      "Sales Analyst",
+      "CRM Administrator",
+      "Sales Operations Specialist",
+      "Revenue Operations Analyst",
+      "Sales Support Specialist",
+      "Director of Sales Operations"
+    ],
+    "title_keywords": [
+      "sales operations",
+      "sales enablement",
+      "revenue operations",
+      "sales analyst",
+      "crm administrator",
+      "sales support",
+      "revops"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "accountant",
+      "driver",
+      "technician"
+    ],
+    "keywords_must": [
+      "sales operations",
+      "crm",
+      "reporting",
+      "forecasting",
+      "excel"
+    ],
+    "keywords_nice": [
+      "salesforce",
+      "hubspot",
+      "tableau",
+      "sql",
+      "cpq",
+      "territory planning",
+      "quota",
+      "dashboards",
+      "process improvement"
+    ],
+    "workday_search_terms": [
+      "sales operations",
+      "sales enablement",
+      "revenue operations",
+      "sales analyst",
+      "crm administrator",
+      "sales support"
+    ]
+  }
+}

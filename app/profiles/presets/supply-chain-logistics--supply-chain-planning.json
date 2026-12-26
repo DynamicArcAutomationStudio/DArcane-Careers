@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Supply chain and logistics",
+  "family_id": "supply-chain-logistics",
+  "role": "Supply chain and demand planning",
+  "role_id": "supply-chain-planning",
+  "description": "Demand, supply and inventory planning.",
+  "examples": [
+    "Supply Chain Planner",
+    "Demand Planner",
+    "Supply Planner"
+  ],
+  "values": {
+    "target_titles": [
+      "Supply Chain Planner",
+      "Demand Planner",
+      "Supply Planner",
+      "Inventory Planner",
+      "Supply Chain Analyst",
+      "Senior Demand Planner",
+      "Production Planner",
+      "Materials Planner",
+      "Master Scheduler",
+      "S&OP Manager"
+    ],
+    "title_keywords": [
+      "supply chain planner",
+      "demand planner",
+      "supply planner",
+      "inventory planner",
+      "supply chain analyst",
+      "production planner",
+      "materials planner",
+      "s&op"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "demand planning",
+      "inventory management",
+      "forecasting",
+      "supply chain",
+      "excel"
+    ],
+    "keywords_nice": [
+      "sap",
+      "oracle",
+      "kinaxis",
+      "o9",
+      "s&op",
+      "mrp",
+      "erp",
+      "power bi",
+      "safety stock"
+    ],
+    "workday_search_terms": [
+      "supply chain planner",
+      "demand planner",
+      "supply planner",
+      "inventory planner",
+      "supply chain analyst",
+      "production planner"
+    ]
+  }
+}

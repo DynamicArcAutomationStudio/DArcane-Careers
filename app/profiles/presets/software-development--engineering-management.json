@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Software development",
+  "family_id": "software-development",
+  "role": "Software engineering management",
+  "role_id": "engineering-management",
+  "description": "Leading software engineering teams.",
+  "examples": [
+    "Engineering Manager",
+    "Software Engineering Manager",
+    "Director of Engineering"
+  ],
+  "values": {
+    "target_titles": [
+      "Engineering Manager",
+      "Software Engineering Manager",
+      "Director of Engineering",
+      "Development Manager",
+      "Senior Engineering Manager",
+      "Head of Engineering",
+      "VP of Engineering",
+      "Technical Lead",
+      "Software Development Manager",
+      "Team Lead Software Engineering"
+    ],
+    "title_keywords": [
+      "engineering manager",
+      "director of engineering",
+      "development manager",
+      "head of engineering",
+      "technical lead",
+      "software development manager"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "technician"
+    ],
+    "keywords_must": [
+      "software development",
+      "team leadership",
+      "agile",
+      "architecture",
+      "hiring"
+    ],
+    "keywords_nice": [
+      "roadmap",
+      "mentoring",
+      "ci/cd",
+      "cloud",
+      "stakeholder",
+      "budget",
+      "code review",
+      "scrum"
+    ],
+    "workday_search_terms": [
+      "engineering manager",
+      "director of engineering",
+      "development manager",
+      "head of engineering",
+      "technical lead",
+      "software development manager"
+    ]
+  }
+}

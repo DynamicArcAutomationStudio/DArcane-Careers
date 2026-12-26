@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "family": "Administrative support",
+  "family_id": "administrative-support",
+  "role": "Reception and front desk",
+  "role_id": "reception-front-desk",
+  "description": "Receptionists, front desk and front office coordinators who greet visitors and handle calls and bookings.",
+  "examples": [
+    "Receptionist",
+    "Front Desk Coordinator",
+    "Front Office Coordinator"
+  ],
+  "allow_terms": [],
+  "values": {
+    "target_titles": [
+      "Receptionist",
+      "Front Desk Receptionist",
+      "Front Desk Coordinator",
+      "Front Desk Agent",
+      "Front Office Coordinator",
+      "Front Office Administrator",
+      "Office Receptionist",
+      "Corporate Receptionist",
+      "Guest Services Coordinator",
+      "Concierge"
+    ],
+    "title_keywords": [
+      "receptionist",
+      "front desk",
+      "front office",
+      "reception",
+      "guest services",
+      "concierge"
+    ],
+    "seniority_preferred": [
+      "receptionist",
+      "coordinator",
+      "agent",
+      "administrator"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "assistant",
+      "representative"
+    ],
+    "seniority_stretch": [
+      "supervisor",
+      "lead",
+      "manager"
+    ],
+    "avoid_title_terms": [
+      "director",
+      "vice president",
+      "vp",
+      "head of",
+      "chief",
+      "sales",
+      "recruiter",
+      "nurse",
+      "software",
+      "engineer",
+      "developer",
+      "warehouse",
+      "forklift",
+      "driver",
+      "night auditor",
+      "housekeeping",
+      "bartender",
+      "server",
+      "cook"
+    ],
+    "keywords_must": [
+      "reception",
+      "front desk",
+      "phones",
+      "visitors",
+      "scheduling",
+      "customer service",
+      "microsoft office"
+    ],
+    "keywords_nice": [
+      "multi-line phone",
+      "switchboard",
+      "appointments",
+      "calendar",
+      "mail",
+      "deliveries",
+      "data entry",
+      "badge",
+      "visitor management",
+      "bookings",
+      "outlook",
+      "conference rooms"
+    ],
+    "avoid_description_terms": [
+      "commission only",
+      "unpaid",
+      "pay to apply",
+      "registration fee",
+      "training fee",
+      "cold calling"
+    ],
+    "workday_search_terms": [
+      "receptionist",
+      "front desk",
+      "front office",
+      "guest services",
+      "concierge"
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Cybersecurity and information security",
+  "family_id": "cybersecurity",
+  "role": "Security operations and analysis",
+  "role_id": "security-operations",
+  "description": "Monitoring, detection and incident response.",
+  "examples": [
+    "Security Analyst",
+    "SOC Analyst",
+    "Cybersecurity Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Security Analyst",
+      "SOC Analyst",
+      "Cybersecurity Analyst",
+      "Information Security Analyst",
+      "Incident Response Analyst",
+      "Threat Analyst",
+      "Threat Hunter",
+      "Security Operations Analyst",
+      "Vulnerability Analyst",
+      "Cyber Defense Analyst"
+    ],
+    "title_keywords": [
+      "security analyst",
+      "soc analyst",
+      "cybersecurity analyst",
+      "incident response",
+      "threat",
+      "vulnerability",
+      "security operations"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant"
+    ],
+    "keywords_must": [
+      "siem",
+      "incident response",
+      "threat detection",
+      "splunk",
+      "vulnerability management"
+    ],
+    "keywords_nice": [
+      "crowdstrike",
+      "edr",
+      "mitre att&ck",
+      "sentinel",
+      "qradar",
+      "forensics",
+      "nist",
+      "malware analysis",
+      "phishing"
+    ],
+    "workday_search_terms": [
+      "security analyst",
+      "soc analyst",
+      "cybersecurity analyst",
+      "incident response",
+      "threat",
+      "vulnerability"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Marketing and communications",
+  "family_id": "marketing-communications",
+  "role": "Digital marketing",
+  "role_id": "digital-marketing",
+  "description": "Online advertising, SEO, email and social marketing.",
+  "examples": [
+    "Digital Marketing Manager",
+    "Digital Marketing Specialist",
+    "SEO Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "Digital Marketing Manager",
+      "Digital Marketing Specialist",
+      "SEO Specialist",
+      "Paid Media Manager",
+      "Email Marketing Manager",
+      "Social Media Manager",
+      "Performance Marketing Manager",
+      "Marketing Specialist",
+      "Growth Marketing Manager",
+      "Demand Generation Manager"
+    ],
+    "title_keywords": [
+      "digital marketing",
+      "seo",
+      "paid media",
+      "email marketing",
+      "social media",
+      "performance marketing",
+      "demand generation",
+      "growth marketing"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "driver"
+    ],
+    "keywords_must": [
+      "digital marketing",
+      "seo",
+      "google analytics",
+      "campaigns",
+      "social media"
+    ],
+    "keywords_nice": [
+      "google ads",
+      "hubspot",
+      "marketo",
+      "salesforce",
+      "a/b testing",
+      "content marketing",
+      "ppc",
+      "meta ads",
+      "crm"
+    ],
+    "workday_search_terms": [
+      "digital marketing",
+      "seo",
+      "paid media",
+      "email marketing",
+      "social media",
+      "performance marketing"
+    ]
+  }
+}

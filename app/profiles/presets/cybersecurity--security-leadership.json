@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "family": "Cybersecurity and information security",
+  "family_id": "cybersecurity",
+  "role": "Security leadership",
+  "role_id": "security-leadership",
+  "description": "Leading security teams and programs.",
+  "examples": [
+    "Information Security Manager",
+    "Security Operations Manager",
+    "Cybersecurity Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Information Security Manager",
+      "Security Operations Manager",
+      "Cybersecurity Manager",
+      "Director of Information Security",
+      "Chief Information Security Officer",
+      "CISO",
+      "Head of Security",
+      "Security Program Manager",
+      "Security Engineering Manager",
+      "Director of Cybersecurity"
+    ],
+    "title_keywords": [
+      "security manager",
+      "cybersecurity manager",
+      "information security",
+      "head of security",
+      "ciso",
+      "security director",
+      "security program"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant"
+    ],
+    "keywords_must": [
+      "security program",
+      "risk management",
+      "incident response",
+      "nist",
+      "budget"
+    ],
+    "keywords_nice": [
+      "iso 27001",
+      "soc 2",
+      "vendor management",
+      "board reporting",
+      "security strategy",
+      "compliance",
+      "team leadership",
+      "zero trust"
+    ],
+    "workday_search_terms": [
+      "security manager",
+      "cybersecurity manager",
+      "information security",
+      "head of security",
+      "ciso",
+      "security director"
+    ]
+  }
+}

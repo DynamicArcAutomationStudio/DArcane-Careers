@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Sales and account management",
+  "family_id": "sales-account-management",
+  "role": "Account management and customer success",
+  "role_id": "account-management",
+  "description": "Growing and retaining customer relationships.",
+  "examples": [
+    "Account Manager",
+    "Senior Account Manager",
+    "Customer Success Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Account Manager",
+      "Senior Account Manager",
+      "Customer Success Manager",
+      "Key Account Manager",
+      "Client Success Manager",
+      "Strategic Account Manager",
+      "Client Services Manager",
+      "Relationship Manager",
+      "Customer Success Specialist",
+      "Director of Customer Success"
+    ],
+    "title_keywords": [
+      "account manager",
+      "customer success",
+      "key account",
+      "client success",
+      "strategic account",
+      "client services",
+      "relationship manager"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "accountant",
+      "driver",
+      "technician"
+    ],
+    "keywords_must": [
+      "account management",
+      "customer success",
+      "retention",
+      "renewals",
+      "client relationships"
+    ],
+    "keywords_nice": [
+      "salesforce",
+      "gainsight",
+      "upsell",
+      "qbr",
+      "onboarding",
+      "churn",
+      "crm",
+      "stakeholder",
+      "cross-sell"
+    ],
+    "workday_search_terms": [
+      "account manager",
+      "customer success",
+      "key account",
+      "client success",
+      "strategic account",
+      "client services"
+    ]
+  }
+}

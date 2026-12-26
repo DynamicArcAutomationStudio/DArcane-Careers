@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "family": "Legal professionals",
+  "family_id": "legal-professionals",
+  "role": "Paralegal and legal support",
+  "role_id": "paralegal-legal-support",
+  "description": "Paralegals, legal assistants and legal coordinators.",
+  "examples": [
+    "Paralegal",
+    "Senior Paralegal",
+    "Legal Assistant"
+  ],
+  "values": {
+    "target_titles": [
+      "Paralegal",
+      "Senior Paralegal",
+      "Legal Assistant",
+      "Litigation Paralegal",
+      "Corporate Paralegal",
+      "Legal Secretary",
+      "Legal Coordinator",
+      "Contracts Paralegal",
+      "Immigration Paralegal",
+      "Legal Administrative Assistant"
+    ],
+    "title_keywords": [
+      "paralegal",
+      "legal assistant",
+      "legal secretary",
+      "legal coordinator",
+      "litigation support",
+      "legal support"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "driver",
+      "accountant"
+    ],
+    "keywords_must": [
+      "legal research",
+      "document preparation",
+      "case management",
+      "filing",
+      "litigation"
+    ],
+    "keywords_nice": [
+      "westlaw",
+      "lexisnexis",
+      "e-discovery",
+      "contracts",
+      "court filings",
+      "clio",
+      "corporate governance",
+      "depositions"
+    ],
+    "workday_search_terms": [
+      "paralegal",
+      "legal assistant",
+      "legal secretary",
+      "legal coordinator",
+      "litigation support",
+      "legal support"
+    ]
+  }
+}

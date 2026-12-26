@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Engineering",
+  "family_id": "engineering",
+  "role": "Civil and structural engineering",
+  "role_id": "civil-structural-engineering",
+  "description": "Civil, structural and construction engineering.",
+  "examples": [
+    "Civil Engineer",
+    "Structural Engineer",
+    "Senior Civil Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Civil Engineer",
+      "Structural Engineer",
+      "Senior Civil Engineer",
+      "Project Engineer",
+      "Design Engineer Civil",
+      "Transportation Engineer",
+      "Geotechnical Engineer",
+      "Water Resources Engineer",
+      "Construction Engineer",
+      "Civil Project Manager"
+    ],
+    "title_keywords": [
+      "civil engineer",
+      "structural engineer",
+      "geotechnical",
+      "transportation engineer",
+      "water resources",
+      "construction engineer"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "help desk"
+    ],
+    "keywords_must": [
+      "autocad",
+      "civil 3d",
+      "engineering design",
+      "project management",
+      "site plans"
+    ],
+    "keywords_nice": [
+      "pe license",
+      "revit",
+      "staad",
+      "hydrology",
+      "stormwater",
+      "permitting",
+      "surveying",
+      "cost estimating",
+      "fe exam"
+    ],
+    "workday_search_terms": [
+      "civil engineer",
+      "structural engineer",
+      "geotechnical",
+      "transportation engineer",
+      "water resources",
+      "construction engineer"
+    ]
+  }
+}

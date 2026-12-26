@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Finance and accounting",
+  "family_id": "finance-accounting",
+  "role": "Tax",
+  "role_id": "tax",
+  "description": "Corporate, individual and indirect tax.",
+  "examples": [
+    "Tax Accountant",
+    "Tax Analyst",
+    "Senior Tax Accountant"
+  ],
+  "values": {
+    "target_titles": [
+      "Tax Accountant",
+      "Tax Analyst",
+      "Senior Tax Accountant",
+      "Tax Manager",
+      "Tax Associate",
+      "Tax Specialist",
+      "Senior Tax Analyst",
+      "Director of Tax",
+      "Indirect Tax Analyst",
+      "Tax Preparer"
+    ],
+    "title_keywords": [
+      "tax accountant",
+      "tax analyst",
+      "tax manager",
+      "tax associate",
+      "tax specialist",
+      "tax preparer",
+      "indirect tax"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "developer",
+      "technician"
+    ],
+    "keywords_must": [
+      "tax compliance",
+      "tax returns",
+      "tax provision",
+      "cpa",
+      "excel"
+    ],
+    "keywords_nice": [
+      "sales tax",
+      "gaap",
+      "onesource",
+      "corptax",
+      "irs",
+      "state tax",
+      "research",
+      "tax planning"
+    ],
+    "workday_search_terms": [
+      "tax accountant",
+      "tax analyst",
+      "tax manager",
+      "tax associate",
+      "tax specialist",
+      "tax preparer"
+    ]
+  }
+}

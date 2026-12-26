@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Cybersecurity and information security",
+  "family_id": "cybersecurity",
+  "role": "Security engineering and architecture",
+  "role_id": "security-engineering",
+  "description": "Designing and building security controls.",
+  "examples": [
+    "Security Engineer",
+    "Cybersecurity Engineer",
+    "Information Security Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Security Engineer",
+      "Cybersecurity Engineer",
+      "Information Security Engineer",
+      "Security Architect",
+      "Cloud Security Engineer",
+      "Application Security Engineer",
+      "Network Security Engineer",
+      "Identity and Access Management Engineer",
+      "Senior Security Engineer",
+      "Penetration Tester"
+    ],
+    "title_keywords": [
+      "security engineer",
+      "security architect",
+      "cybersecurity engineer",
+      "application security",
+      "cloud security",
+      "penetration",
+      "identity and access"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "marketing",
+      "recruiter",
+      "nurse",
+      "accountant"
+    ],
+    "keywords_must": [
+      "security architecture",
+      "firewall",
+      "iam",
+      "encryption",
+      "cloud security"
+    ],
+    "keywords_nice": [
+      "aws",
+      "azure",
+      "okta",
+      "zero trust",
+      "pki",
+      "devsecops",
+      "owasp",
+      "burp suite",
+      "active directory"
+    ],
+    "workday_search_terms": [
+      "security engineer",
+      "security architect",
+      "cybersecurity engineer",
+      "application security",
+      "cloud security",
+      "penetration"
+    ]
+  }
+}

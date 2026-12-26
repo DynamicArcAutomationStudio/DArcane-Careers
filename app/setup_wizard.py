@@ -211,8 +211,21 @@ def unticked_plain(prof):
 
 
 def apply_preset(prof, preset_file, reset=False):
-    """Copy a preset's starting answers into a profile. Settings the preset does not mention are kept,
-    unless reset is True: then titles, levels, skills and search words go back to the template first."""
+    """Copy a career type's starting answers into a profile.
+
+    A role file (.json, see profiles/presets/README.md) REPLACES the role settings: titles, title words, levels,
+    skills, hide-a-job words and search words. Countries and pay are never touched.
+    An older .yaml file keeps the settings it doesn't mention, unless reset is True."""
+    if Path(preset_file).suffix.lower() == ".json":
+        import presetlib
+        folder = Path(preset_file).parent
+        vals = (presetlib.blank_values(folder) if Path(preset_file).name == presetlib.CUSTOM_FILE
+                else presetlib.values_for(preset_file, folder))
+        for k, v in vals.items():
+            field = next((f for _, _, fs in SECTIONS for f in fs if f.key == (k,)), None)
+            put(prof, (k,), as_seq(list(v), field.style if field else "flow") if isinstance(v, list) else v)
+            set_unticked(prof, k, None)  # a new role starts with nothing unticked
+        return prof
     if reset:
         template = load(paths.resource("profiles", "profile.template.yaml"))
         for name, _, fields in SECTIONS:
@@ -232,15 +245,20 @@ def apply_preset(prof, preset_file, reset=False):
 
 
 def presets():
-    out = []
-    for p in sorted(paths.resource("profiles", "presets").glob("*.yaml")):
-        name = (load(p) or {}).get("name", p.stem)
-        out.append((name, p))
-    out.sort(key=lambda t: t[1].stem == "blank")  # "start from scratch" last
+    """(name, file) for every career role, as "Family: Role", sorted by family and role.
+    "Custom / Start from scratch" is pinned last."""
+    import presetlib
+    cat = presetlib.load_catalog(paths.resource("profiles", "presets"))
+    out = [(f"{fam['name']}: {role['name']}", Path(role["file"])) for fam in cat["families"] for role in fam["roles"]]
+    if cat["custom"]:
+        out.append((cat["custom"]["name"], Path(cat["custom"]["file"])))
     return out
 
 
 def preset_description(preset_file):
+    if Path(preset_file).suffix.lower() == ".json":
+        import presetlib
+        return str(presetlib.read_preset(preset_file).get("description", "") or "")
     return str((load(preset_file) or {}).get("description", "") or "")
 
 

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Education administration",
+  "family_id": "education-administration",
+  "role": "Academic and department administration",
+  "role_id": "academic-department-administration",
+  "description": "Department, program and college administration.",
+  "examples": [
+    "Department Administrator",
+    "Academic Program Manager",
+    "Program Coordinator"
+  ],
+  "values": {
+    "target_titles": [
+      "Department Administrator",
+      "Academic Program Manager",
+      "Program Coordinator",
+      "Dean's Office Manager",
+      "Assistant Dean",
+      "Academic Operations Manager",
+      "Associate Dean",
+      "Department Manager",
+      "Program Manager Higher Education",
+      "Director of Academic Affairs"
+    ],
+    "title_keywords": [
+      "department administrator",
+      "academic program",
+      "program coordinator",
+      "assistant dean",
+      "associate dean",
+      "academic operations",
+      "academic affairs"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "driver",
+      "accountant",
+      "recruiter",
+      "sales"
+    ],
+    "keywords_must": [
+      "higher education",
+      "program administration",
+      "budget",
+      "scheduling",
+      "faculty support"
+    ],
+    "keywords_nice": [
+      "accreditation",
+      "grants",
+      "ferpa",
+      "student records",
+      "curriculum",
+      "banner",
+      "workday",
+      "policy",
+      "reporting"
+    ],
+    "workday_search_terms": [
+      "department administrator",
+      "academic program",
+      "program coordinator",
+      "assistant dean",
+      "associate dean",
+      "academic operations"
+    ]
+  },
+  "allow_terms": [
+    "student"
+  ]
+}

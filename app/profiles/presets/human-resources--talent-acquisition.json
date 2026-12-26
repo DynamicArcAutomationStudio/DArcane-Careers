@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "family": "Human resources",
+  "family_id": "human-resources",
+  "role": "Talent acquisition and recruiting",
+  "role_id": "talent-acquisition",
+  "description": "Recruiting, sourcing and hiring.",
+  "examples": [
+    "Recruiter",
+    "Technical Recruiter",
+    "Talent Acquisition Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "Recruiter",
+      "Technical Recruiter",
+      "Talent Acquisition Specialist",
+      "Senior Recruiter",
+      "Talent Acquisition Manager",
+      "Sourcer",
+      "Recruiting Coordinator",
+      "Corporate Recruiter",
+      "Head of Talent Acquisition",
+      "Talent Partner"
+    ],
+    "title_keywords": [
+      "recruiter",
+      "talent acquisition",
+      "sourcer",
+      "recruiting",
+      "talent partner"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "driver",
+      "accountant",
+      "sales",
+      "staffing agency"
+    ],
+    "keywords_must": [
+      "recruiting",
+      "sourcing",
+      "applicant tracking",
+      "interviewing",
+      "candidate experience"
+    ],
+    "keywords_nice": [
+      "greenhouse",
+      "workday",
+      "linkedin recruiter",
+      "lever",
+      "boolean search",
+      "offer negotiation",
+      "employer branding",
+      "icims"
+    ],
+    "workday_search_terms": [
+      "recruiter",
+      "talent acquisition",
+      "sourcer",
+      "recruiting",
+      "talent partner"
+    ]
+  }
+}

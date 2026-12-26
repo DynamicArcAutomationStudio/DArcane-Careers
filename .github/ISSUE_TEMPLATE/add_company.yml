@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         The shared list is `app/starter/sites.csv`. A maintainer adds suggestions after a quick check.
-        Tip: you can add a site to your own list straight away in DArcane Careers Setup > Sites list > Add a site.
+        Tip: you can add a site to your own list straight away in DArcane Careers > Company list > Add a company.
   - type: input
     id: company
     attributes:

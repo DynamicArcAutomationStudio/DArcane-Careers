@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Healthcare administration",
+  "family_id": "healthcare-administration",
+  "role": "Healthcare operations and practice management",
+  "role_id": "healthcare-operations",
+  "description": "Running clinics, departments and health practices.",
+  "examples": [
+    "Practice Manager",
+    "Clinic Manager",
+    "Healthcare Administrator"
+  ],
+  "values": {
+    "target_titles": [
+      "Practice Manager",
+      "Clinic Manager",
+      "Healthcare Administrator",
+      "Medical Office Manager",
+      "Director of Operations Healthcare",
+      "Health Services Manager",
+      "Department Administrator",
+      "Patient Services Manager",
+      "Clinical Operations Manager",
+      "Hospital Administrator"
+    ],
+    "title_keywords": [
+      "practice manager",
+      "clinic manager",
+      "healthcare administrator",
+      "medical office manager",
+      "health services manager",
+      "clinical operations",
+      "hospital administrator"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "healthcare administration",
+      "operations",
+      "budget",
+      "staff management",
+      "compliance"
+    ],
+    "keywords_nice": [
+      "hipaa",
+      "epic",
+      "cerner",
+      "joint commission",
+      "patient experience",
+      "scheduling",
+      "revenue",
+      "regulatory",
+      "quality improvement"
+    ],
+    "workday_search_terms": [
+      "practice manager",
+      "clinic manager",
+      "healthcare administrator",
+      "medical office manager",
+      "health services manager",
+      "clinical operations"
+    ]
+  }
+}

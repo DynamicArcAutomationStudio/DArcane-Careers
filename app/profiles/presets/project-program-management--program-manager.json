@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Project and program management",
+  "family_id": "project-program-management",
+  "role": "Program and portfolio manager",
+  "role_id": "program-manager",
+  "description": "Coordinating multiple projects and strategic programs.",
+  "examples": [
+    "Program Manager",
+    "Senior Program Manager",
+    "Technical Program Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Program Manager",
+      "Senior Program Manager",
+      "Technical Program Manager",
+      "Portfolio Manager",
+      "Director of Program Management",
+      "Program Director",
+      "IT Program Manager",
+      "Head of Program Management",
+      "Portfolio Lead",
+      "Transformation Program Manager"
+    ],
+    "title_keywords": [
+      "program manager",
+      "program director",
+      "portfolio manager",
+      "program management",
+      "technical program",
+      "transformation"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "developer"
+    ],
+    "keywords_must": [
+      "program management",
+      "stakeholder",
+      "budget",
+      "roadmap",
+      "governance"
+    ],
+    "keywords_nice": [
+      "pmp",
+      "risk management",
+      "change management",
+      "agile",
+      "okr",
+      "executive reporting",
+      "resource planning",
+      "dependencies"
+    ],
+    "workday_search_terms": [
+      "program manager",
+      "program director",
+      "portfolio manager",
+      "program management",
+      "technical program",
+      "transformation"
+    ]
+  }
+}

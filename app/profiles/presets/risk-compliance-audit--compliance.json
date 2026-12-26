@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Risk, compliance, and audit",
+  "family_id": "risk-compliance-audit",
+  "role": "Compliance",
+  "role_id": "compliance",
+  "description": "Regulatory and corporate compliance programs.",
+  "examples": [
+    "Compliance Analyst",
+    "Compliance Officer",
+    "Senior Compliance Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Compliance Analyst",
+      "Compliance Officer",
+      "Senior Compliance Analyst",
+      "Compliance Manager",
+      "Regulatory Compliance Specialist",
+      "Compliance Specialist",
+      "Corporate Compliance Manager",
+      "Compliance Associate",
+      "Director of Compliance",
+      "Compliance Program Manager"
+    ],
+    "title_keywords": [
+      "compliance analyst",
+      "compliance officer",
+      "compliance manager",
+      "regulatory compliance",
+      "compliance specialist",
+      "compliance"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "driver"
+    ],
+    "keywords_must": [
+      "compliance",
+      "regulatory",
+      "policies and procedures",
+      "monitoring",
+      "risk assessment"
+    ],
+    "keywords_nice": [
+      "sox",
+      "gdpr",
+      "hipaa",
+      "training",
+      "audit",
+      "code of conduct",
+      "investigations",
+      "reporting",
+      "controls"
+    ],
+    "workday_search_terms": [
+      "compliance analyst",
+      "compliance officer",
+      "compliance manager",
+      "regulatory compliance",
+      "compliance specialist",
+      "compliance"
+    ]
+  }
+}

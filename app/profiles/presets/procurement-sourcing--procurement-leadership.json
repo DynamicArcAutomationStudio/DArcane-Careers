@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "family": "Procurement and sourcing",
+  "family_id": "procurement-sourcing",
+  "role": "Procurement leadership",
+  "role_id": "procurement-leadership",
+  "description": "Leading procurement and purchasing teams.",
+  "examples": [
+    "Director of Procurement",
+    "Head of Procurement",
+    "Purchasing Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Director of Procurement",
+      "Head of Procurement",
+      "Purchasing Manager",
+      "Vice President of Procurement",
+      "Chief Procurement Officer",
+      "Senior Procurement Manager",
+      "Director of Sourcing",
+      "Director of Purchasing",
+      "Procurement Operations Manager",
+      "Supply Management Director"
+    ],
+    "title_keywords": [
+      "director of procurement",
+      "head of procurement",
+      "purchasing manager",
+      "chief procurement",
+      "director of sourcing",
+      "director of purchasing",
+      "supply management"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "accountant"
+    ],
+    "keywords_must": [
+      "procurement",
+      "strategic sourcing",
+      "team leadership",
+      "negotiation",
+      "budget"
+    ],
+    "keywords_nice": [
+      "category management",
+      "supplier",
+      "cost savings",
+      "ariba",
+      "contracts",
+      "governance",
+      "p2p",
+      "spend"
+    ],
+    "workday_search_terms": [
+      "director of procurement",
+      "head of procurement",
+      "purchasing manager",
+      "chief procurement",
+      "director of sourcing",
+      "director of purchasing"
+    ]
+  }
+}

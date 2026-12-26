@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "family": "Business operations",
+  "family_id": "business-operations",
+  "role": "Strategy and business operations analysis",
+  "role_id": "strategy-operations",
+  "description": "Planning, strategy and operational analytics.",
+  "examples": [
+    "Operations Analyst",
+    "Strategy Analyst",
+    "Business Operations Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Operations Analyst",
+      "Strategy Analyst",
+      "Business Operations Analyst",
+      "Strategy and Operations Manager",
+      "Business Planning Manager",
+      "Management Analyst",
+      "Senior Operations Analyst",
+      "Chief of Staff",
+      "Business Strategy Manager",
+      "Operations Program Manager"
+    ],
+    "title_keywords": [
+      "operations analyst",
+      "strategy analyst",
+      "business operations",
+      "management analyst",
+      "business planning",
+      "chief of staff",
+      "strategy"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "nurse",
+      "driver",
+      "software engineer",
+      "recruiter"
+    ],
+    "keywords_must": [
+      "analysis",
+      "strategy",
+      "excel",
+      "reporting",
+      "stakeholder"
+    ],
+    "keywords_nice": [
+      "sql",
+      "tableau",
+      "power bi",
+      "okr",
+      "financial modeling",
+      "powerpoint",
+      "business case",
+      "kpi"
+    ],
+    "workday_search_terms": [
+      "operations analyst",
+      "strategy analyst",
+      "business operations",
+      "management analyst",
+      "business planning",
+      "chief of staff"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Finance and accounting",
+  "family_id": "finance-accounting",
+  "role": "Accounting and controllership",
+  "role_id": "accounting-controllership",
+  "description": "General accounting, close, reporting and controllership.",
+  "examples": [
+    "Accountant",
+    "Senior Accountant",
+    "Staff Accountant"
+  ],
+  "values": {
+    "target_titles": [
+      "Accountant",
+      "Senior Accountant",
+      "Staff Accountant",
+      "General Ledger Accountant",
+      "Accounting Manager",
+      "Controller",
+      "Assistant Controller",
+      "Financial Reporting Accountant",
+      "Cost Accountant",
+      "Director of Accounting"
+    ],
+    "title_keywords": [
+      "accountant",
+      "accounting",
+      "controller",
+      "general ledger",
+      "financial reporting",
+      "cost accounting"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "developer",
+      "technician"
+    ],
+    "keywords_must": [
+      "gaap",
+      "month-end close",
+      "general ledger",
+      "reconciliation",
+      "financial statements"
+    ],
+    "keywords_nice": [
+      "cpa",
+      "sap",
+      "oracle",
+      "netsuite",
+      "excel",
+      "ifrs",
+      "sox",
+      "journal entries",
+      "audit support",
+      "quickbooks"
+    ],
+    "workday_search_terms": [
+      "accountant",
+      "accounting",
+      "controller",
+      "general ledger",
+      "financial reporting",
+      "cost accounting"
+    ]
+  }
+}

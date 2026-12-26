@@ -42,6 +42,7 @@ class Scorer:
         self.it_audit_re = re.compile(r"(?<![a-z0-9])(it|i\.t\.|technology|information technology|cyber|cybersecurity|information security|infosec|systems|infrastructure|digital|data center|cloud)(?![a-z0-9])")
         self.lead_re = re.compile(r"(?<![a-z0-9])(manager|director|head|vp|avp|svp|evp|vice president|lead|principal|chief|supervisor|president|officer|executive)(?![a-z0-9])")
         self.it_audit_ic = bool(prof.get("it_audit_contributor", False))
+        self.allow_audit = bool(prof.get("allow_audit_titles", False))     # opt-in: audit roles are the target (internal audit, security auditing)
         self.lower_title = [term_re(t) for t in prof.get("lower_priority_title_terms", [])]
         self.lower_pts = float(prof.get("lower_priority_points", 15))
         self.avoid_desc = [term_re(t) for t in prof.get("avoid_description_terms", [])]
@@ -64,7 +65,7 @@ class Scorer:
         tl = (title or "").lower()
         if any(r.search(tl) for r in self.avoid_title):
             return 0.0
-        if self.audit_re.search(tl):          # audit: only IT/cyber audit at individual-contributor level
+        if self.audit_re.search(tl) and not self.allow_audit:          # audit: only IT/cyber audit at individual-contributor level
             ok = self.it_audit_ic and self.it_audit_re.search(tl) and not self.lead_re.search(tl)
             return 0.8 if ok else 0.0
         tt = set(toks(title))
@@ -116,7 +117,9 @@ class Scorer:
     def location_score(self, j):
         loc = re.sub(r"\[[a-z_]+\]", "", (j.get("location") or "").lower()).strip(" ,;")
         text = f"{loc} {(j.get('title') or '').lower()}"
-        is_remote = bool(j.get("remote")) or bool(re.search(r"remote|work from home|anywhere|telecommut|distributed", text))
+        # "distributed" counts only in the location ("Distributed - US"), not in a title such as "Distributed Systems Engineer"
+        is_remote = (bool(j.get("remote")) or bool(re.search(r"remote|work from home|anywhere|telecommut", text))
+                     or bool(re.search(r"\bdistributed\b", loc)))
         flags = []
         cs = geo_countries(j.get("location") or "")
         if cs and not (cs & self.fav_c) and cs <= self.exc_c:      # every country named is on the exclusion list
@@ -171,7 +174,7 @@ class Scorer:
         wsum = sum(self.w.get(k, 0) for k in parts) or 1
         raw = sum(parts[k] * self.w.get(k, 0) for k in parts) / wsum * 100
 
-        if parts["title"] == 0.0 and (any(r.search(title.lower()) for r in self.avoid_title) or self.audit_re.search(title.lower())):
+        if parts["title"] == 0.0 and (any(r.search(title.lower()) for r in self.avoid_title) or (self.audit_re.search(title.lower()) and not self.allow_audit)):
             raw = min(raw, 10)
             flags.append("Excluded title")
         if self.lower_title and parts["title"] > 0 and any(r.search(title.lower()) for r in self.lower_title):

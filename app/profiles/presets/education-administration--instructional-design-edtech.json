@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "family": "Education administration",
+  "family_id": "education-administration",
+  "role": "Instructional design and education technology",
+  "role_id": "instructional-design-edtech",
+  "description": "Curriculum, instructional design and learning technology.",
+  "examples": [
+    "Instructional Designer",
+    "Curriculum Developer",
+    "Education Technology Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "Instructional Designer",
+      "Curriculum Developer",
+      "Education Technology Specialist",
+      "Learning Technologist",
+      "Instructional Coordinator",
+      "Curriculum Specialist",
+      "Academic Technology Manager",
+      "Online Learning Manager",
+      "eLearning Developer",
+      "Director of Instructional Design"
+    ],
+    "title_keywords": [
+      "instructional designer",
+      "curriculum",
+      "education technology",
+      "learning technologist",
+      "instructional coordinator",
+      "online learning",
+      "elearning"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "driver",
+      "accountant",
+      "recruiter",
+      "sales"
+    ],
+    "keywords_must": [
+      "instructional design",
+      "curriculum development",
+      "lms",
+      "assessment",
+      "online learning"
+    ],
+    "keywords_nice": [
+      "canvas",
+      "blackboard",
+      "moodle",
+      "articulate",
+      "adult learning",
+      "accessibility",
+      "backward design",
+      "faculty training"
+    ],
+    "workday_search_terms": [
+      "instructional designer",
+      "curriculum",
+      "education technology",
+      "learning technologist",
+      "instructional coordinator",
+      "online learning"
+    ]
+  }
+}

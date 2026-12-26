@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Healthcare administration",
+  "family_id": "healthcare-administration",
+  "role": "Healthcare quality and compliance",
+  "role_id": "healthcare-quality-compliance",
+  "description": "Quality, patient safety, accreditation and compliance.",
+  "examples": [
+    "Quality Improvement Specialist",
+    "Healthcare Compliance Officer",
+    "Patient Safety Specialist"
+  ],
+  "values": {
+    "target_titles": [
+      "Quality Improvement Specialist",
+      "Healthcare Compliance Officer",
+      "Patient Safety Specialist",
+      "Quality Manager Healthcare",
+      "Accreditation Specialist",
+      "Clinical Quality Analyst",
+      "Risk Manager Healthcare",
+      "Infection Prevention Coordinator",
+      "Compliance Auditor Healthcare",
+      "Director of Quality"
+    ],
+    "title_keywords": [
+      "quality improvement",
+      "healthcare compliance",
+      "patient safety",
+      "accreditation",
+      "clinical quality",
+      "infection prevention",
+      "risk manager"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "quality improvement",
+      "hipaa",
+      "regulatory",
+      "patient safety",
+      "audit"
+    ],
+    "keywords_nice": [
+      "joint commission",
+      "cms",
+      "lean",
+      "data analysis",
+      "root cause analysis",
+      "policy",
+      "survey readiness",
+      "hedis",
+      "epic"
+    ],
+    "workday_search_terms": [
+      "quality improvement",
+      "healthcare compliance",
+      "patient safety",
+      "accreditation",
+      "clinical quality",
+      "infection prevention"
+    ],
+    "allow_audit_titles": true
+  }
+}

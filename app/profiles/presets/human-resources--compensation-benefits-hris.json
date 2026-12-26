@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Human resources",
+  "family_id": "human-resources",
+  "role": "Compensation, benefits and HR systems",
+  "role_id": "compensation-benefits-hris",
+  "description": "Pay, benefits and HRIS.",
+  "examples": [
+    "Compensation Analyst",
+    "Benefits Specialist",
+    "HRIS Analyst"
+  ],
+  "values": {
+    "target_titles": [
+      "Compensation Analyst",
+      "Benefits Specialist",
+      "HRIS Analyst",
+      "Benefits Manager",
+      "Compensation Manager",
+      "Total Rewards Analyst",
+      "HR Systems Analyst",
+      "HR Operations Specialist",
+      "Payroll and Benefits Specialist",
+      "HR Analyst"
+    ],
+    "title_keywords": [
+      "compensation",
+      "benefits",
+      "hris",
+      "total rewards",
+      "hr systems",
+      "hr operations",
+      "hr analyst"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "driver",
+      "accountant",
+      "sales"
+    ],
+    "keywords_must": [
+      "compensation",
+      "benefits administration",
+      "hris",
+      "excel",
+      "data analysis"
+    ],
+    "keywords_nice": [
+      "workday",
+      "adp",
+      "ukg",
+      "oracle hcm",
+      "payroll",
+      "salary benchmarking",
+      "open enrollment",
+      "erisa",
+      "sql"
+    ],
+    "workday_search_terms": [
+      "compensation",
+      "benefits",
+      "hris",
+      "total rewards",
+      "hr systems",
+      "hr operations"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "family": "Custom / Start from scratch",
+  "family_id": "custom",
+  "role": "Start from scratch",
+  "role_id": "custom",
+  "description": "Empty lists. Paste or type your own job titles and skills. Common non-target words are already hidden.",
+  "examples": [],
+  "values": {
+    "avoid_title_terms": [
+      "intern",
+      "internship",
+      "trainee",
+      "apprentice",
+      "student",
+      "unpaid",
+      "volunteer"
+    ]
+  }
+}

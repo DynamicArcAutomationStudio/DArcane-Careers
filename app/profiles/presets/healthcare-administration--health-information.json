@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Healthcare administration",
+  "family_id": "healthcare-administration",
+  "role": "Health information and informatics",
+  "role_id": "health-information",
+  "description": "Health records, data and clinical informatics.",
+  "examples": [
+    "Health Information Specialist",
+    "Clinical Informatics Analyst",
+    "Health Information Manager"
+  ],
+  "values": {
+    "target_titles": [
+      "Health Information Specialist",
+      "Clinical Informatics Analyst",
+      "Health Information Manager",
+      "Medical Records Specialist",
+      "Clinical Applications Analyst",
+      "Epic Analyst",
+      "Health Data Analyst",
+      "Clinical Systems Analyst",
+      "Informatics Specialist",
+      "Release of Information Specialist"
+    ],
+    "title_keywords": [
+      "health information",
+      "clinical informatics",
+      "medical records",
+      "clinical applications",
+      "epic analyst",
+      "health data",
+      "clinical systems",
+      "informatics"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "ehr",
+      "health information",
+      "hipaa",
+      "epic",
+      "data analysis"
+    ],
+    "keywords_nice": [
+      "cerner",
+      "meditech",
+      "hl7",
+      "fhir",
+      "icd-10",
+      "rhia",
+      "sql",
+      "clinical workflows",
+      "reporting"
+    ],
+    "workday_search_terms": [
+      "health information",
+      "clinical informatics",
+      "medical records",
+      "clinical applications",
+      "epic analyst",
+      "health data"
+    ]
+  }
+}

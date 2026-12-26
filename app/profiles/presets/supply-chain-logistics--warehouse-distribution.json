@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "family": "Supply chain and logistics",
+  "family_id": "supply-chain-logistics",
+  "role": "Warehouse and distribution management",
+  "role_id": "warehouse-distribution",
+  "description": "Warehouse, fulfillment and distribution operations.",
+  "examples": [
+    "Warehouse Manager",
+    "Distribution Center Manager",
+    "Warehouse Supervisor"
+  ],
+  "values": {
+    "target_titles": [
+      "Warehouse Manager",
+      "Distribution Center Manager",
+      "Warehouse Supervisor",
+      "Fulfillment Manager",
+      "Operations Manager Distribution",
+      "Inventory Control Manager",
+      "Logistics Supervisor",
+      "Shipping and Receiving Manager",
+      "Director of Distribution",
+      "Materials Manager"
+    ],
+    "title_keywords": [
+      "warehouse manager",
+      "distribution center",
+      "fulfillment manager",
+      "warehouse supervisor",
+      "inventory control",
+      "materials manager",
+      "distribution manager"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "senior manager",
+      "sr. manager",
+      "lead",
+      "team lead",
+      "supervisor",
+      "head of",
+      "director"
+    ],
+    "seniority_acceptable": [
+      "senior",
+      "principal"
+    ],
+    "seniority_stretch": [
+      "vp",
+      "vice president",
+      "svp",
+      "evp",
+      "chief",
+      "president",
+      "managing director",
+      "executive director"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "accountant",
+      "marketing"
+    ],
+    "keywords_must": [
+      "warehouse operations",
+      "inventory management",
+      "team leadership",
+      "wms",
+      "safety"
+    ],
+    "keywords_nice": [
+      "osha",
+      "kpi",
+      "lean",
+      "forklift",
+      "cycle counting",
+      "shipping and receiving",
+      "labor planning",
+      "sap",
+      "slotting"
+    ],
+    "workday_search_terms": [
+      "warehouse manager",
+      "distribution center",
+      "fulfillment manager",
+      "warehouse supervisor",
+      "inventory control",
+      "materials manager"
+    ]
+  }
+}

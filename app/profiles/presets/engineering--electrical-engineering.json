@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "family": "Engineering",
+  "family_id": "engineering",
+  "role": "Electrical and electronics engineering",
+  "role_id": "electrical-engineering",
+  "description": "Electrical, controls and electronics engineering.",
+  "examples": [
+    "Electrical Engineer",
+    "Senior Electrical Engineer",
+    "Controls Engineer"
+  ],
+  "values": {
+    "target_titles": [
+      "Electrical Engineer",
+      "Senior Electrical Engineer",
+      "Controls Engineer",
+      "Electronics Engineer",
+      "Power Systems Engineer",
+      "Hardware Engineer",
+      "Embedded Systems Engineer",
+      "Electrical Design Engineer",
+      "Automation Engineer",
+      "Test Engineer"
+    ],
+    "title_keywords": [
+      "electrical engineer",
+      "controls engineer",
+      "electronics engineer",
+      "power systems",
+      "hardware engineer",
+      "automation engineer",
+      "embedded"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "sales",
+      "recruiter",
+      "nurse",
+      "accountant",
+      "help desk"
+    ],
+    "keywords_must": [
+      "circuit design",
+      "plc",
+      "autocad electrical",
+      "schematics",
+      "testing"
+    ],
+    "keywords_nice": [
+      "matlab",
+      "altium",
+      "pcb",
+      "scada",
+      "power distribution",
+      "nec",
+      "labview",
+      "oscilloscope",
+      "firmware"
+    ],
+    "workday_search_terms": [
+      "electrical engineer",
+      "controls engineer",
+      "electronics engineer",
+      "power systems",
+      "hardware engineer",
+      "automation engineer"
+    ]
+  }
+}

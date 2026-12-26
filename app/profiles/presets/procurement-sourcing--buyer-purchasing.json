@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "family": "Procurement and sourcing",
+  "family_id": "procurement-sourcing",
+  "role": "Buyer and purchasing",
+  "role_id": "buyer-purchasing",
+  "description": "Purchasing goods and services.",
+  "examples": [
+    "Buyer",
+    "Senior Buyer",
+    "Purchasing Agent"
+  ],
+  "values": {
+    "target_titles": [
+      "Buyer",
+      "Senior Buyer",
+      "Purchasing Agent",
+      "Purchasing Specialist",
+      "Procurement Specialist",
+      "Procurement Coordinator",
+      "Purchasing Coordinator",
+      "Indirect Buyer",
+      "Direct Materials Buyer",
+      "Procurement Analyst"
+    ],
+    "title_keywords": [
+      "buyer",
+      "purchasing agent",
+      "purchasing specialist",
+      "procurement specialist",
+      "procurement coordinator",
+      "procurement analyst",
+      "purchasing coordinator"
+    ],
+    "seniority_preferred": [
+      "senior",
+      "sr.",
+      "lead",
+      "principal",
+      "staff"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "specialist",
+      "analyst",
+      "coordinator",
+      "manager"
+    ],
+    "seniority_stretch": [
+      "director",
+      "head of",
+      "vp",
+      "vice president",
+      "chief"
+    ],
+    "avoid_title_terms": [
+      "software engineer",
+      "nurse",
+      "recruiter",
+      "marketing",
+      "accountant"
+    ],
+    "keywords_must": [
+      "purchasing",
+      "purchase orders",
+      "vendor management",
+      "negotiation",
+      "procurement"
+    ],
+    "keywords_nice": [
+      "sap",
+      "oracle",
+      "ariba",
+      "coupa",
+      "excel",
+      "erp",
+      "supplier",
+      "cost savings",
+      "rfq"
+    ],
+    "workday_search_terms": [
+      "buyer",
+      "purchasing agent",
+      "purchasing specialist",
+      "procurement specialist",
+      "procurement coordinator",
+      "procurement analyst"
+    ]
+  }
+}

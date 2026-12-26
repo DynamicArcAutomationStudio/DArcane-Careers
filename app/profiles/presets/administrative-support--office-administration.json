@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "family": "Administrative support",
+  "family_id": "administrative-support",
+  "role": "Office and facilities administration",
+  "role_id": "office-administration",
+  "description": "Office managers, office administrators and facilities coordinators who keep an office running.",
+  "examples": [
+    "Office Manager",
+    "Office Administrator",
+    "Facilities Coordinator"
+  ],
+  "allow_terms": [],
+  "values": {
+    "target_titles": [
+      "Office Manager",
+      "Office Administrator",
+      "Office Coordinator",
+      "Office Services Coordinator",
+      "Office Operations Manager",
+      "Facilities Coordinator",
+      "Facilities Administrator",
+      "Workplace Coordinator",
+      "Workplace Experience Coordinator",
+      "Administrative Services Coordinator"
+    ],
+    "title_keywords": [
+      "office",
+      "facilities",
+      "workplace",
+      "administrative services",
+      "office services"
+    ],
+    "seniority_preferred": [
+      "manager",
+      "coordinator",
+      "administrator",
+      "specialist"
+    ],
+    "seniority_acceptable": [
+      "associate",
+      "assistant",
+      "officer"
+    ],
+    "seniority_stretch": [
+      "senior manager",
+      "supervisor",
+      "lead"
+    ],
+    "avoid_title_terms": [
+      "director",
+      "vice president",
+      "vp",
+      "head of",
+      "chief",
+      "sales",
+      "recruiter",
+      "nurse",
+      "software",
+      "engineer",
+      "developer",
+      "warehouse",
+      "forklift",
+      "driver",
+      "store manager",
+      "assistant store",
+      "restaurant",
+      "facilities technician",
+      "maintenance technician",
+      "janitor",
+      "custodian"
+    ],
+    "keywords_must": [
+      "office management",
+      "facilities",
+      "vendor management",
+      "microsoft office",
+      "budget",
+      "supplies",
+      "office operations"
+    ],
+    "keywords_nice": [
+      "lease",
+      "space planning",
+      "health and safety",
+      "mail",
+      "reception",
+      "travel",
+      "expense reports",
+      "onboarding",
+      "events",
+      "procurement",
+      "excel",
+      "google workspace",
+      "badge",
+      "security access"
+    ],
+    "avoid_description_terms": [
+      "commission only",
+      "unpaid",
+      "pay to apply",
+      "registration fee",
+      "training fee"
+    ],
+    "workday_search_terms": [
+      "office manager",
+      "office administrator",
+      "office coordinator",
+      "facilities coordinator",
+      "workplace coordinator"
+    ]
+  }
+}

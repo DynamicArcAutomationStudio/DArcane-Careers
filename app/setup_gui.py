@@ -1,15 +1,15 @@
-"""DArcane Careers Setup in a window (Windows, Mac and Linux, using Tk, which comes with Python).
+"""The DArcane Careers window (Windows, Mac and Linux, using Tk, which comes with Python).
 
-The same settings as the text Setup in setup_wizard.py, one step per screen:
-  - "Step N of M" at the top of every screen, Back and Next at the bottom,
-    and the list of steps on the left to jump straight to one
-  - one box per job title, skill or word, each with a tick box: ticked is used, unticked is kept but not used
-  - regions on the left and their countries on the right, with "tick every country"
-Nothing is written until you click Save. The previous profile is backed up first.
+Two surfaces:
+  - Setup, four steps: Role, Job Match, Location, Job Details. A first launch goes here.
+  - Home: when the last check finished, how many jobs are marked New, the best of them, and buttons to open
+    the job list, check again, change what you look for, or edit the company list. Every later launch goes here.
+Settings are written only by the two buttons on the last step. The previous settings file is backed up first.
 Start the text version instead with:  darcane setup --text
 """
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -24,40 +24,33 @@ from tkinter import filedialog, messagebox, ttk
 import paths
 import setup_wizard as sw
 
-RED = "#A4161A"       # step headings
-BLUE = "#1A4FA0"      # instructions
-GREY = "#5F6368"      # notes
-BOX_BG = "#EEF3FB"    # explanation boxes
+TEXT = "#1F1F1F"      # headings and body text
+RED = "#A4161A"       # only for a blocking problem
+BLUE = "#1A4FA0"      # only for something you can click
+GREY = "#5F6368"      # the one sentence under each heading, and hints
 PURPLE = "#430148"    # the logo's purple
-SEL_BG = "#F6E3E3"    # the current step in the step list
+SIDE_BG = "#FAFAFA"
+SEL_BG = "#F3E6F6"    # the current step, and a chip that is on
+CHIP_LINE = "#B48BC4"
+CARD_BG = "#FFFFFF"
+NOTE_BG = "#F4EEF7"   # the information box on the last step and the "a check is running" banner
+WARN_BG = "#FDF1D6"   # the "last check was N days ago" banner
 
-EXTRA_FIELDS = [sw.Field("unrestricted_hints", "list", "Words that mean work from anywhere", "")]
+ROLE_KEY = "setup_role"  # Setup only: the role file last picked, so a return visit shows it. The checker ignores it.
+OPEN_WORDS = ("worldwide", "anywhere")  # in locations_ok: a job with no country limit gets a full location match
+EXTRA_FIELDS = [sw.Field("unrestricted_hints", "list", "Words that mean no country limit", "")]
 DIFF_FIELDS = [f for _, _, fs in sw.SECTIONS for f in fs] + EXTRA_FIELDS
-GUIDE_URL = "https://github.com/DynamicArcAutomationStudio/DArcane-Careers/blob/main/docs/user-guide.md"
 FIELD = {".".join(f.key): f for f in DIFF_FIELDS}
-
-GUI_HELP = {
-    "lower_priority_title_terms": "Matching titles stay in your tracker but lose points and are flagged Lower priority.",
-    "keywords_must": "For example: excel, sql.",
-    "keywords_nice": "For example: tableau, sap.",
-    "avoid_description_terms": "For example: relocation required.",
-    "restricted_regions": "",
-    "locations_ok": "",
-    "workday_search_terms": "Workday and Oracle career sites hold thousands of jobs, so DArcane Careers searches them "
-                            "with these words.",
-}
-
-LIST_HELP = [
-    "Each box holds one item. Ticked items are used. Unticked items are kept for later but not used.",
-    "To add: click Add, type in the new box, then press Enter to get another box.",
-    "To delete for good: clear the box, or untick items and click Delete unticked.",
-    "When this page looks right, click Next.",
-]
+GUIDE_URL = "https://github.com/DynamicArcAutomationStudio/DArcane-Careers/blob/main/docs/user-guide.md"
+REPO_URL = "https://github.com/DynamicArcAutomationStudio/DArcane-Careers"
+EXCEL_SENTENCE = ("The check reads company career pages and can take a few hours. You can keep using the computer. "
+                  "Close the job list in Excel before it finishes, or that day's rows cannot be saved.")
+NO_COUNTRIES = "No countries included yet. Include at least one, or include jobs with no country limit."
 
 
 # --------------------------------------------------------------------------- helpers without any window
 def can_open():
-    """True if this computer can show the Setup window."""
+    """True if this computer can show the window."""
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return False
     try:
@@ -108,10 +101,59 @@ def clean_list(values):
     return out
 
 
-def autowrap(label, margin=4):
-    """Make a label wrap its text at whatever width it is given (it must be stretched by grid or pack)."""
-    label.bind("<Configure>", lambda e: label.configure(wraplength=max(80, e.width - margin)))
-    return label
+def catalog():
+    """The roles, grouped by family: presetlib.load_catalog() on the installed presets folder."""
+    import presetlib
+    return presetlib.load_catalog(paths.resource("profiles", "presets"))
+
+
+def role_file(cat, stem):
+    """The role file with this name (without .json), or None."""
+    for fam in cat["families"]:
+        for role in fam["roles"]:
+            if Path(role["file"]).stem == stem:
+                return Path(role["file"])
+    if cat["custom"] and Path(cat["custom"]["file"]).stem == stem:
+        return Path(cat["custom"]["file"])
+    return None
+
+
+def saved_role(prof, cat):
+    """The role a profile was made from: the one Setup recorded, otherwise the closest role by job titles
+    (at least half the titles in common), otherwise None."""
+    stem = str(prof.get(ROLE_KEY) or "") if hasattr(prof, "get") else ""
+    if stem and role_file(cat, stem):
+        return role_file(cat, stem)
+    import presetlib
+    mine = {str(t).lower() for t in (prof.get("target_titles") or [])}
+    if not mine:
+        return None
+    best, best_share = None, 0.0
+    for fam in cat["families"]:
+        for role in fam["roles"]:
+            theirs = {str(t).lower() for t in presetlib.read_preset(role["file"])["values"].get("target_titles") or []}
+            share = len(mine & theirs) / max(1, len(mine | theirs))
+            if share > best_share:
+                best, best_share = Path(role["file"]), share
+    return best if best_share >= 0.5 else None
+
+
+def family_of(cat, file):
+    """(family id, family name) of a role file, or (None, None) for Custom or an unknown file."""
+    for fam in cat["families"]:
+        if any(Path(r["file"]) == Path(file) for r in fam["roles"]):
+            return fam["id"], fam["name"]
+    return None, None
+
+
+def finished_text(iso):
+    """'Saturday, December 26, 2026, 7:42 AM' from an ISO time, or the text as it is if it can't be read."""
+    try:
+        t = datetime.fromisoformat(str(iso))
+    except ValueError:
+        return str(iso)
+    hour = t.strftime("%I").lstrip("0") or "12"
+    return f"{t:%A}, {t:%B} {t.day}, {t.year}, {hour}:{t:%M} {t:%p}"
 
 
 def _log_without_console(data_dir):
@@ -120,9 +162,15 @@ def _log_without_console(data_dir):
         return None
     log = Path(data_dir) / "logs" / "setup.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    fh = open(log, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - stays open while Setup runs
+    fh = open(log, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - stays open while the window runs
     sys.stdout = sys.stderr = fh
     return log
+
+
+def autowrap(label, margin=4):
+    """Make a label wrap its text at whatever width it is given (it must be stretched by grid or pack)."""
+    label.bind("<Configure>", lambda e: label.configure(wraplength=max(80, e.width - margin)))
+    return label
 
 
 # --------------------------------------------------------------------------- building blocks
@@ -153,245 +201,219 @@ class ScrollFrame(ttk.Frame):
     def show(self, widget):
         """Scroll so that widget (inside .inner) is visible."""
         self.update_idletasks()
-        top, height = widget.winfo_y(), max(1, self.inner.winfo_height())
+        top, height = widget.winfo_rooty() - self.inner.winfo_rooty(), max(1, self.inner.winfo_height())
         view = self.canvas.winfo_height()
         first, last = self.canvas.yview()
         if top < first * height or top + widget.winfo_height() > last * height:
-            self.canvas.yview_moveto(max(0.0, (top - view / 2) / height))
+            self.canvas.yview_moveto(max(0.0, (top - view / 3) / height))
 
 
-class TickHeader:
-    """A list's title with Select all and Deselect all: on the title's line when there is room
-    (like Tick this region on the countries steps), otherwise on their own line just above the list."""
+def link(parent, text, command, **kw):
+    """Blue underlined text that does something when clicked (blue is kept for clickable things)."""
+    lab = ttk.Label(parent, text=text, style="Link.TLabel", cursor="hand2", **kw)
+    lab.bind("<Button-1>", lambda e: command())
+    lab.bind("<Return>", lambda e: command())
+    return lab
 
-    def _header(self, label, help_lines):
+
+class Fold(ttk.Frame):
+    """A link that shows or hides the section under it, closed to start with."""
+
+    def __init__(self, parent, title, on_open=None):
+        super().__init__(parent)
+        self.title, self.opened, self.on_open = title, False, on_open
         self.columnconfigure(0, weight=1)
-        self.title = ttk.Label(self, text=label, style="Bold.TLabel")
-        self.title.grid(row=0, column=0, sticky="w")
-        r = 1
-        for line in help_lines:
-            autowrap(ttk.Label(self, text=line, style="Note.TLabel", justify="left")).grid(
-                row=r, column=0, columnspan=2, sticky="ew")
-            r += 1
-        self.select = ttk.Frame(self)
-        ttk.Button(self.select, text="Select all", style="Small.TButton", command=lambda: self.tick_all(True)).pack(side="left")
-        ttk.Button(self.select, text="Deselect all", style="Small.TButton",
-                   command=lambda: self.tick_all(False)).pack(side="left", padx=(4, 0))
-        self.select_row, self.select_inline = r, None
-        self._place_select(False)
-        self.bind("<Configure>", self._fit_select, add="+")
-        return r + 1
+        self.toggle = link(self, "", self.flip)
+        self.toggle.grid(row=0, column=0, sticky="w")
+        self.body = ttk.Frame(self)
+        self.body.columnconfigure(0, weight=1)
+        self._label()
 
-    def _place_select(self, inline):
-        if inline == self.select_inline:
+    def _label(self):
+        self.toggle.configure(text=("Hide: " if self.opened else "") + self.title)
+
+    def flip(self):
+        self.opened = not self.opened
+        if self.opened:
+            self.body.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+            if self.on_open:
+                self.on_open(self)
+        else:
+            self.body.grid_remove()
+        self._label()
+
+
+class Flow(tk.Frame):
+    """Lays its children out left to right and wraps them onto new lines, like words in a sentence."""
+
+    def __init__(self, parent, gap=6):
+        super().__init__(parent, background=parent.winfo_toplevel().app.page_bg, borderwidth=0)
+        self.gap, self.items, self._width = gap, [], 0
+        self.bind("<Configure>", lambda e: self.layout(e.width))
+
+    def set_items(self, widgets):
+        for w in self.items:
+            if w not in widgets and w.winfo_exists():
+                w.place_forget()
+        self.items = list(widgets)
+        self.layout(self.winfo_width(), force=True)
+
+    def layout(self, width, force=False):
+        if width <= 1:
+            width = self.master.winfo_width() or 600
+        if width == self._width and not force:
             return
-        self.select_inline = inline
-        if inline:
-            self.select.grid(row=0, column=1, columnspan=1, sticky="e", pady=0)
+        self._width = width
+        x = y = line = 0
+        for w in self.items:
+            cw, ch = w.winfo_reqwidth(), w.winfo_reqheight()
+            if x and x + cw > width:
+                x, y = 0, y + line + self.gap
+                line = 0
+            w.place(x=x, y=y)
+            x += cw + self.gap
+            line = max(line, ch)
+        height = (y + line) if self.items else 1
+        if int(self.cget("height")) != height:
+            self.configure(height=height)
+
+
+class ChipList(ttk.Frame):
+    """A list shown as chips. A chip that is on is used; click it to turn it off (it is kept, but not used).
+    An optional box adds more: paste a list separated by commas, semicolons or lines."""
+
+    def __init__(self, app, parent, label, hint, on, off=(), limit=None, can_add=True):
+        super().__init__(parent)
+        self.app, self.limit, self.expanded = app, limit, False
+        self.columnconfigure(0, weight=1)
+        ttk.Label(self, text=label, style="Bold.TLabel").grid(row=0, column=0, sticky="w")
+        if hint:
+            autowrap(ttk.Label(self, text=hint, style="Note.TLabel", justify="left")).grid(row=1, column=0, sticky="ew")
+        self.flow = Flow(self)
+        self.flow.grid(row=2, column=0, sticky="ew", pady=(6, 2))
+        self.more = link(self, "", self._toggle_all)
+        self.more.grid(row=3, column=0, sticky="w")
+        self.items = []  # [text, on, chip widget]
+        for t in clean_list(on):
+            self.items.append([t, True, None])
+        have = {t.lower() for t, _, _ in self.items}
+        for t in clean_list(off):
+            if t.lower() not in have:
+                self.items.append([t, False, None])
+        self.extra = ttk.Frame(self)  # room for a button such as "Fill in from my job titles"
+        self.extra.grid(row=5, column=0, sticky="w")
+        if can_add:
+            row = ttk.Frame(self)
+            row.grid(row=4, column=0, sticky="ew", pady=(4, 0))
+            row.columnconfigure(0, weight=1)
+            self.new = tk.StringVar()
+            entry = ttk.Entry(row, textvariable=self.new)
+            entry.grid(row=0, column=0, sticky="ew")
+            entry.bind("<Return>", lambda e: self.add_text(self.new.get()))
+            entry.bind("<KP_Enter>", lambda e: self.add_text(self.new.get()))
+            ttk.Button(row, text="Add", command=lambda: self.add_text(self.new.get())).grid(row=0, column=1, padx=(6, 0))
+        self.render()
+
+    def chip(self, item):
+        text, on, _ = item
+        font = self.app.font
+        w = tk.Label(self.flow, text=f"{text}   \u00d7" if on else f"{text}   +", font=font, cursor="hand2", padx=10, pady=3,
+                     background=SEL_BG if on else CARD_BG, foreground=TEXT if on else GREY,
+                     highlightthickness=1, highlightbackground=CHIP_LINE if on else "#CFCFCF", borderwidth=0)
+        w.bind("<Button-1>", lambda e, it=item: self.flip(it))
+        return w
+
+    def render(self):
+        for it in self.items:
+            if it[2] is not None:
+                it[2].destroy()
+                it[2] = None
+        shown = self.items if (self.expanded or not self.limit) else self.items[:self.limit]
+        for it in shown:
+            it[2] = self.chip(it)
+        self.flow.set_items([it[2] for it in shown])
+        hidden = len(self.items) - len(shown)
+        if self.limit and len(self.items) > self.limit:
+            self.more.configure(text=f"Show all {len(self.items)}" if hidden else "Show fewer")
+            self.more.grid()
         else:
-            self.select.grid(row=self.select_row, column=0, columnspan=2, sticky="w", pady=(4, 0))
+            self.more.grid_remove()
+        if getattr(self, "none_label", None) is not None:
+            self.none_label.destroy()
+            self.none_label = None
+        if not self.items:
+            self.none_label = tk.Label(self.flow, text="None yet.", font=self.app.font, foreground=GREY,
+                                       background=self.app.page_bg)
+            self.flow.set_items([self.none_label])
 
-    def _fit_select(self, _event=None):
-        width = self.winfo_width()
-        if width > 1:
-            self._place_select(width >= self.title.winfo_reqwidth() + self.select.winfo_reqwidth() + 12)
+    def _toggle_all(self):
+        self.expanded = not self.expanded
+        self.render()
 
+    def flip(self, item):
+        item[1] = not item[1]
+        self.render()
 
-class ItemList(TickHeader, ttk.Frame):
-    """One entry box per item, each with a tick box: ticked items are used, unticked ones are kept but not used.
-    Select all and Deselect all above the list; Add and Delete unticked below it."""
-
-    def __init__(self, parent, label, help_lines, items, height=150, add_text="Add", examples="", unticked=()):
-        ttk.Frame.__init__(self, parent)
-        self.label = label
-        r = self._header(label, help_lines)
-        self.box = ScrollFrame(self, height=height)
-        self.box.grid(row=r, column=0, columnspan=2, sticky="nsew", pady=(4, 4))
-        self.rowconfigure(r, weight=1)
-        bar = ttk.Frame(self)
-        bar.grid(row=r + 1, column=0, columnspan=2, sticky="w")
-        self.add_btn = ttk.Button(bar, text=add_text, command=lambda: self.add_row(focus=True))
-        self.add_btn.grid(row=0, column=0)
-        self.remove_btn = ttk.Button(bar, text="Delete unticked", command=self.delete_unticked, state="disabled")
-        self.remove_btn.grid(row=0, column=1, padx=(6, 0))
-        self.count = ttk.Label(bar, style="Note.TLabel")
-        self.count.grid(row=0, column=2, padx=(10, 0))
-        self.count_below = False
-        self.bind("<Configure>", self._fit_count, add="+")
-        self.empty = autowrap(ttk.Label(self.box.inner, text="Nothing here yet. Click " + add_text + " to add one."
-                                        + (f" For example: {examples}" if examples else ""), style="Note.TLabel"))
-        self.rows = []
-        for it in items:
-            self.add_row(str(it))
-        for it in unticked:
-            self.add_row(str(it), ticked=False)
-        self._regrid()
-
-    def add_row(self, text="", focus=False, at=None, ticked=True):
-        fr = ttk.Frame(self.box.inner)
-        row = {"frame": fr, "tick": tk.BooleanVar(value=ticked), "text": tk.StringVar(value=text)}
-        row["text"].trace_add("write", lambda *_: self._update())
-        ttk.Checkbutton(fr, variable=row["tick"], command=self._update).pack(side="left")
-        row["entry"] = ttk.Entry(fr, textvariable=row["text"])
-        row["entry"].pack(side="left", fill="x", expand=True, padx=(2, 6), pady=1)
-        row["entry"].bind("<Return>", lambda e, rw=row: self._enter(rw))
-        row["entry"].bind("<KP_Enter>", lambda e, rw=row: self._enter(rw))
-        self.rows.insert(len(self.rows) if at is None else at, row)
-        self._regrid()
-        if focus:
-            row["entry"].focus_set()
-            self.box.show(fr)
-        return row
-
-    def _enter(self, row):
-        i = self.rows.index(row)
-        if i + 1 < len(self.rows):
-            nxt = self.rows[i + 1]["entry"]
-            nxt.focus_set()
-            nxt.icursor("end")
-            self.box.show(nxt)
-        elif row["text"].get().strip():
-            self.add_row(focus=True)
-        return "break"
-
-    def delete_unticked(self):
-        keep = []
-        for row in self.rows:
-            if row["tick"].get():
-                keep.append(row)
-            else:
-                row["frame"].destroy()
-        self.rows = keep
-        self._regrid()
-
-    def tick_all(self, value=True):
-        for row in self.rows:
-            row["tick"].set(value)
-        self._update()
-
-    def _regrid(self):
-        for i, row in enumerate(self.rows):
-            row["frame"].grid(row=i, column=0, sticky="ew")
-        self.box.inner.columnconfigure(0, weight=1)
-        if self.rows:
-            self.empty.grid_remove()
-        else:
-            self.empty.grid(row=0, column=0, sticky="ew", padx=4, pady=4)
-        self._update()
-
-    def _update(self):
-        self.remove_btn.configure(state="normal" if any(not r["tick"].get() for r in self.rows) else "disabled")
-        filled = [r for r in self.rows if r["text"].get().strip()]
-        on = len([r for r in filled if r["tick"].get()])
-        self.count.configure(text=f"{on} of {len(filled)} ticked")
-        self._fit_count()
+    def add_text(self, text):
+        import presetlib
+        merged, added, _skipped = presetlib.add_items([t for t, _, _ in self.items], text)
+        for t in merged[len(self.items):]:
+            self.items.append([t, True, None])
+        if added and self.limit and len(self.items) > self.limit:
+            self.expanded = True
+        if hasattr(self, "new"):
+            self.new.set("")
+        self.render()
+        return added
 
     def add_button(self, text, command):
-        """An extra button after the count, e.g. "Fill in from my job titles"."""
-        bar = self.add_btn.master
-        ttk.Button(bar, text=text, command=command).grid(row=0, column=len(bar.grid_slaves(row=0)) + 1, padx=(6, 0))
-        self._fit_count()
-
-    def _fit_count(self, _event=None):
-        """In a narrow column the count goes under the buttons, so it is never cut off."""
-        buttons = [w for w in self.add_btn.master.winfo_children() if w is not self.count]
-        need = sum(b.winfo_reqwidth() + 6 for b in buttons) + self.count.winfo_reqwidth() + 10
-        below = 1 < self.winfo_width() < need
-        if below != self.count_below:
-            self.count_below = below
-            if below:
-                self.count.grid_configure(row=1, column=0, columnspan=2, padx=0, sticky="w")
-            else:
-                self.count.grid_configure(row=0, column=2, columnspan=1, padx=(10, 0), sticky="")
+        ttk.Button(self.extra, text=text, command=command).pack(side="left", pady=(6, 0))
 
     def values(self):
-        """The ticked items: the ones that are used."""
-        return clean_list(r["text"].get() for r in self.rows if r["tick"].get())
+        """The chips that are on: the ones used."""
+        return clean_list(t for t, on, _ in self.items if on)
 
-    def unticked_values(self):
-        """Unticked items, kept for next time. An item that is also ticked counts as ticked."""
-        on = {v.lower() for v in self.values()}
-        return [v for v in clean_list(r["text"].get() for r in self.rows if not r["tick"].get()) if v.lower() not in on]
+    def off_values(self):
+        return clean_list(t for t, on, _ in self.items if not on)
 
     def all_values(self):
-        return clean_list(r["text"].get() for r in self.rows)
+        return clean_list(t for t, _, _ in self.items)
 
 
-class PointsList(TickHeader, ttk.Frame):
-    """Rows of country + points, for country_bonus. Ticked rows are used, unticked ones are kept but not used."""
+class PointsList(ttk.Frame):
+    """Rows of country + points, for country_bonus. Each row has a Remove button."""
 
-    def __init__(self, parent, label, help_lines, mapping, countries, height=150, unticked=None):
-        ttk.Frame.__init__(self, parent)
+    def __init__(self, parent, mapping, countries):
+        super().__init__(parent)
         self.countries = countries
-        r = self._header(label, help_lines)
-        self.box = ScrollFrame(self, height=height)
-        self.box.grid(row=r, column=0, columnspan=2, sticky="nsew", pady=(4, 4))
-        self.rowconfigure(r, weight=1)
-        bar = ttk.Frame(self)
-        bar.grid(row=r + 1, column=0, columnspan=2, sticky="w")
-        ttk.Button(bar, text="Add a country", command=lambda: self.add_row(focus=True)).pack(side="left")
-        self.remove_btn = ttk.Button(bar, text="Delete unticked", command=self.delete_unticked, state="disabled")
-        self.remove_btn.pack(side="left", padx=(6, 0))
-        self.empty = autowrap(ttk.Label(self.box.inner, text="No extra points set. Click Add a country to add some.",
-                                        style="Note.TLabel"))
+        self.columnconfigure(0, weight=1)
+        self.box = ttk.Frame(self)
+        self.box.grid(row=0, column=0, sticky="ew")
+        ttk.Button(self, text="Add a country", command=lambda: self.add_row(focus=True)).grid(row=1, column=0, sticky="w", pady=(4, 0))
         self.rows = []
         for c, pts in (mapping or {}).items():
             self.add_row(c, pts)
-        for c, pts in (unticked or {}).items():
-            if c not in (mapping or {}):
-                self.add_row(c, pts, ticked=False)
-        self._regrid()
 
-    def add_row(self, country="", points=5, focus=False, ticked=True):
-        fr = ttk.Frame(self.box.inner)
-        row = {"frame": fr, "tick": tk.BooleanVar(value=ticked), "country": tk.StringVar(value=country),
-               "points": tk.StringVar(value=str(points))}
-        ttk.Checkbutton(fr, variable=row["tick"], command=self._update).pack(side="left")
-        combo = ttk.Combobox(fr, textvariable=row["country"], values=self.countries, state="readonly", width=20)
-        combo.pack(side="left", padx=(2, 6), pady=1)
-        ttk.Label(fr, text="+").pack(side="left")
-        ttk.Spinbox(fr, from_=0, to=50, textvariable=row["points"], width=5).pack(side="left", padx=(2, 4))
-        ttk.Label(fr, text="points", style="Note.TLabel").pack(side="left")
+    def add_row(self, country="", points=5, focus=False):
+        fr = ttk.Frame(self.box)
+        row = {"frame": fr, "country": tk.StringVar(value=country), "points": tk.StringVar(value=str(points))}
+        combo = ttk.Combobox(fr, textvariable=row["country"], values=self.countries, state="readonly", width=22)
+        combo.pack(side="left", pady=1)
+        ttk.Label(fr, text="+").pack(side="left", padx=(6, 2))
+        ttk.Spinbox(fr, from_=0, to=50, textvariable=row["points"], width=5).pack(side="left", padx=(0, 10))
+        ttk.Button(fr, text="Remove", style="Small.TButton", command=lambda: self.remove(row)).pack(side="left")
+        fr.pack(anchor="w")
         self.rows.append(row)
-        self._regrid()
         if focus:
             combo.focus_set()
-            self.box.show(fr)
 
-    def delete_unticked(self):
-        keep = []
-        for row in self.rows:
-            if row["tick"].get():
-                keep.append(row)
-            else:
-                row["frame"].destroy()
-        self.rows = keep
-        self._regrid()
+    def remove(self, row):
+        row["frame"].destroy()
+        self.rows.remove(row)
 
-    def tick_all(self, value=True):
-        for row in self.rows:
-            row["tick"].set(value)
-        self._update()
-
-    def _regrid(self):
-        for i, row in enumerate(self.rows):
-            row["frame"].grid(row=i, column=0, sticky="w")
-        if self.rows:
-            self.empty.grid_remove()
-        else:
-            self.empty.grid(row=0, column=0, sticky="ew", padx=4, pady=4)
-        self.box.inner.columnconfigure(0, weight=1)
-        self._update()
-
-    def _update(self):
-        self.remove_btn.configure(state="normal" if any(not r["tick"].get() for r in self.rows) else "disabled")
-
-    def values(self, ticked=True):
-        """Country -> points for the ticked rows (the ones used), or with ticked=False for the unticked ones."""
+    def values(self):
         out = {}
         for row in self.rows:
-            if row["tick"].get() != ticked:
-                continue
             c = row["country"].get().strip()
             try:
                 pts = int(float(row["points"].get() or 0))
@@ -401,32 +423,28 @@ class PointsList(TickHeader, ttk.Frame):
                 out[c] = pts
         return out
 
-    def unticked_values(self):
-        on = self.values()
-        return {c: p for c, p in self.values(ticked=False).items() if c not in on}
-
 
 class CountryPicker(ttk.Frame):
     """Regions on the left, the chosen region's countries on the right, a summary underneath."""
 
-    def __init__(self, parent, groups, selected, locked=None, height=240):
+    def __init__(self, parent, groups, selected, locked=None, height=240, empty_text="No countries included yet."):
         super().__init__(parent)
-        self.groups = groups
-        self.locked = locked or {}  # country -> why it cannot be ticked here
+        self.groups, self.empty_text = groups, empty_text
+        self.locked = locked or {}  # country -> why it cannot be chosen here
         self.vars = {c: tk.BooleanVar(value=c in selected and c not in self.locked) for cs in groups.values() for c in cs}
         app = parent.winfo_toplevel().app
 
         top = ttk.Frame(self)
         top.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
-        ttk.Button(top, text="Tick every country", command=lambda: self._set_all(True)).pack(side="left")
-        ttk.Button(top, text="Untick every country", command=lambda: self._set_all(False)).pack(side="left", padx=6)
+        ttk.Button(top, text="Include every country", command=lambda: self._set_all(True)).pack(side="left")
+        ttk.Button(top, text="Clear all", command=lambda: self._set_all(False)).pack(side="left", padx=6)
 
         left = ttk.Frame(self)
         left.grid(row=1, column=0, sticky="nsw", padx=(0, 12))
         ttk.Label(left, text="Regions", style="Bold.TLabel").pack(anchor="w")
         self.regions = list(groups)
-        self.listbox = tk.Listbox(left, exportselection=False, activestyle="none", height=len(self.regions),
-                                  width=26, font=app.font, selectbackground=BLUE, selectforeground="white")
+        self.listbox = tk.Listbox(left, exportselection=False, activestyle="none", height=min(len(self.regions), 10),
+                                  width=26, font=app.font, selectbackground=SEL_BG, selectforeground=TEXT)
         self.listbox.pack(anchor="nw", fill="y", expand=True)
         self.listbox.bind("<<ListboxSelect>>", lambda e: self._show(self._region()))
 
@@ -438,8 +456,8 @@ class CountryPicker(ttk.Frame):
         head.pack(fill="x")
         self.region_label = ttk.Label(head, style="Bold.TLabel")
         self.region_label.pack(side="left")
-        ttk.Button(head, text="Untick this region", command=lambda: self._set_region(False)).pack(side="right")
-        ttk.Button(head, text="Tick this region", command=lambda: self._set_region(True)).pack(side="right", padx=6)
+        ttk.Button(head, text="Clear this region", command=lambda: self._set_region(False)).pack(side="right")
+        ttk.Button(head, text="Include this region", command=lambda: self._set_region(True)).pack(side="right", padx=6)
         self.box = ScrollFrame(right, height=height)
         self.box.pack(fill="both", expand=True, pady=(4, 0))
         self.summary = autowrap(ttk.Label(self, style="Note.TLabel", justify="left"))
@@ -488,10 +506,12 @@ class CountryPicker(ttk.Frame):
             self.listbox.selection_set(sel[0])
         chosen = self.values()
         if not chosen:
-            self.summary.configure(text="No countries ticked.")
+            self.summary.configure(text=self.empty_text)
         else:
             shown = ", ".join(chosen[:12]) + (f" and {len(chosen) - 12} more" if len(chosen) > 12 else "")
-            self.summary.configure(text=f"{len(chosen)} countr{'y' if len(chosen) == 1 else 'ies'} ticked: {shown}")
+            self.summary.configure(text=f"{len(chosen)} countr{'y' if len(chosen) == 1 else 'ies'} included: {shown}")
+        if hasattr(self, "on_change"):
+            self.on_change()
 
     def values(self):
         return sorted((c for c, v in self.vars.items() if v.get() and c not in self.locked), key=_sort_key)
@@ -507,7 +527,7 @@ class CommandWindow(tk.Toplevel):
         self.geometry(f"{app.px(680)}x{app.px(380)}")
         self.done, self.lines, self.code = done, queue.Queue(), None
         ttk.Label(self, text=title, style="Head.TLabel").pack(anchor="w", padx=12, pady=(10, 4))
-        self.status = ttk.Label(self, text="Working... this window updates as it goes.", style="Help.TLabel")
+        self.status = ttk.Label(self, text="Working... this window updates as it goes.", style="Note.TLabel")
         self.status.pack(anchor="w", padx=12)
         self.text = tk.Text(self, height=12, wrap="word", font=app.font)
         self.text.pack(fill="both", expand=True, padx=12, pady=8)
@@ -550,24 +570,29 @@ class CommandWindow(tk.Toplevel):
             self.done(self.code)
 
 
-# --------------------------------------------------------------------------- the Setup window
+# --------------------------------------------------------------------------- the window
 class SetupApp:
-    def __init__(self, profile_path, root=None):
+    """The DArcane Careers window. start: 'auto' (Setup on a first launch, otherwise Home), 'setup' or 'home'."""
+
+    def __init__(self, profile_path, root=None, start="setup"):
         self.profile_path = Path(profile_path)
         self.data_dir = self.profile_path.parent
         self.first_run = not self.profile_path.exists()
+        self.cat = catalog()
         self.presets = sw.presets()
         if self.first_run:
-            self.applied_preset = self.presets[0][1]
+            self.applied_preset = self._first_role()
             self.prof = sw.new_profile(self.applied_preset)
+            sw.put(self.prof, (ROLE_KEY,), self.applied_preset.stem)
             self.before = sw.new_profile()
         else:
-            self.applied_preset = None
             self.prof = sw.load(self.profile_path)
             self.before = sw.load(self.profile_path)
+            self.applied_preset = saved_role(self.prof, self.cat)
         self.groups = country_groups()
         self.all_countries = sorted({c for cs in self.groups.values() for c in cs}, key=_sort_key)
-        self.close_after_command = False
+        self.check_proc = None
+        self.after_id = None
 
         if sys.platform.startswith("win"):
             try:  # sharp text on high-resolution screens
@@ -578,7 +603,7 @@ class SetupApp:
         self.root = root or tk.Tk()
         self.root.app = self
         self.scale = max(1.0, float(self.root.tk.call("tk", "scaling")) / 1.3333)
-        self.root.title(f"DArcane Careers Setup {self._version()}")
+        self.root.title("DArcane Careers")
         self._set_icon()
         self.root.report_callback_exception = self._error
         self._styles()
@@ -593,22 +618,24 @@ class SetupApp:
         self.root.bind_all("<Button-5>", self._wheel)
 
         self.steps = [
-            ("Career type", self.step_start),
-            ("Job titles", self.step_titles),
-            ("Level", self.step_level),
-            ("Skills", self.step_skills),
-            ("Remote and work from anywhere", self.step_remote),
-            ("Countries you would work in", self.step_countries_ok),
-            ("Countries to leave out", self.step_countries_out),
-            ("Extra points and other places", self.step_points),
-            ("Pay, search words and tracker", self.step_pay),
-            ("Sites list", self.step_sites),
-            ("Daily run and finish", self.step_daily),
+            ("Role", "What work are you looking for?", self.step_role),
+            ("Job Match", "What should count as a match?", self.step_match),
+            ("Location", "Where can you work?", self.step_where),
+            ("Job Details", "Start the first check", self.step_start),
         ]
         self.current = None
         self.collectors = []
-        self._layout()
-        self.go(0)
+        self.screen = None
+        if start == "home" or (start == "auto" and not self.first_run):
+            self.show_home()
+        else:
+            self.show_setup(0)
+
+    def _first_role(self):
+        """On a first launch the first role in the list is chosen (the first family, its first role)."""
+        if self.cat["families"]:
+            return Path(self.cat["families"][0]["roles"][0]["file"])
+        return Path(self.cat["custom"]["file"])
 
     # ---- look and feel ---------------------------------------------------
     def px(self, n):
@@ -622,15 +649,6 @@ class SetupApp:
             return tk.PhotoImage(file=str(file))
         except tk.TclError:
             return None
-
-    def _help(self):
-        """The user guide: the copy installed with the program if there is one, otherwise the guide on GitHub."""
-        local = Path(sys.executable).parent / "docs" / "DArcane-Careers-User-Guide.pdf"
-        if getattr(sys, "frozen", False) and local.exists():
-            self._open(local)
-        else:
-            import webbrowser
-            webbrowser.open(GUIDE_URL)
 
     def _set_icon(self):
         """The badge in the title bar and taskbar, for this window and every window it opens."""
@@ -660,7 +678,6 @@ class SetupApp:
                 break
         if st.theme_use() == "clam":
             # clam draws a ticked box as an X, which reads as "delete". Borrow the tick mark from the alt theme.
-            # (Windows and macOS draw their own tick mark.)
             try:
                 st.element_create("Tick.indicator", "from", "alt", "Checkbutton.indicator")
 
@@ -677,127 +694,80 @@ class SetupApp:
         self.font = base
         fam, size = base.cget("family"), base.cget("size")
         self.bold = tkfont.Font(family=fam, size=size, weight="bold")
-        self.head = tkfont.Font(family=fam, size=size + 6, weight="bold")
-        st.configure("Head.TLabel", foreground=RED, font=self.head)
-        st.configure("Help.TLabel", foreground=BLUE)
+        self.head = tkfont.Font(family=fam, size=size + 7, weight="bold")
+        self.big = tkfont.Font(family=fam, size=size + 12, weight="bold")
+        self.underline = tkfont.Font(family=fam, size=size, underline=1)
+        self.page_bg = st.lookup("TFrame", "background") or "#F0F0F0"
+        st.configure("Head.TLabel", foreground=TEXT, font=self.head)
         st.configure("Note.TLabel", foreground=GREY)
-        st.configure("Bold.TLabel", font=self.bold)
-        st.configure("Section.TLabel", font=self.bold, foreground=RED)
-        st.configure("Big.TButton", font=self.bold)
+        st.configure("Bold.TLabel", font=self.bold, foreground=TEXT)
+        st.configure("Link.TLabel", foreground=BLUE, font=self.underline)
+        st.configure("Problem.TLabel", foreground=RED, font=self.bold)
+        st.configure("Primary.TButton", font=self.bold, padding=(14, 6))
+        st.configure("Plain.TButton", padding=(14, 6))
         st.configure("Small.TButton", padding=(6, 0))
 
-    def _layout(self):
+    # ---- the frame every screen shares -------------------------------------
+    def _clear(self):
+        if self.after_id:
+            try:
+                self.root.after_cancel(self.after_id)
+            except tk.TclError:
+                pass
+            self.after_id = None
+        for w in self.root.winfo_children():
+            if not isinstance(w, tk.Toplevel):
+                w.destroy()
         self.root.columnconfigure(1, weight=1)
         self.root.rowconfigure(0, weight=1)
-        side = tk.Frame(self.root, background="#FAFAFA", borderwidth=0)
+
+    def _side(self):
+        side = tk.Frame(self.root, background=SIDE_BG, borderwidth=0, width=self.px(240))
         side.grid(row=0, column=0, rowspan=2, sticky="ns")
         self.logo = self._image("wordmark")
         if self.logo:  # the company logo, always the biggest mark in the window
-            tk.Label(side, image=self.logo, background="#FAFAFA", borderwidth=0, padx=0).pack(anchor="w", padx=(16, 14), pady=(16, 6))
-            tk.Label(side, text="Careers Setup", font=self.bold, background="#FAFAFA", fg=PURPLE).pack(anchor="w", padx=14, pady=(0, 10))
+            tk.Label(side, image=self.logo, background=SIDE_BG, borderwidth=0, padx=0).pack(anchor="w", padx=(16, 14), pady=(16, 6))
+            tk.Label(side, text="Careers", font=self.bold, background=SIDE_BG, fg=PURPLE).pack(anchor="w", padx=14, pady=(0, 12))
         else:
-            tk.Label(side, text="DArcane Careers", font=self.bold, background="#FAFAFA", fg=RED).pack(anchor="w", padx=14, pady=(14, 0))
-            tk.Label(side, text="Setup", font=self.font, background="#FAFAFA", fg=GREY).pack(anchor="w", padx=14, pady=(0, 10))
-        self.nav = []
-        for i, (title, _) in enumerate(self.steps):
-            lab = tk.Label(side, text=f"{i + 1:>2}.  {title}", anchor="w", font=self.font, background="#FAFAFA",
-                           padx=10, pady=4, cursor="hand2", width=27)
-            lab.pack(fill="x", padx=4)
-            lab.bind("<Button-1>", lambda e, n=i: self.go(n))
-            self.nav.append(lab)
-        tk.Label(side, text="Your files are in:", font=self.font, background="#FAFAFA", fg=GREY).pack(
-            anchor="w", padx=14, pady=(18, 0))
-        tk.Label(side, text=f"{self.data_dir.parent}{os.sep}\n{self.data_dir.name}", font=self.font, background="#FAFAFA", fg=GREY,
-                 wraplength=self.px(220), justify="left").pack(anchor="w", padx=14)
-        ttk.Button(side, text="Open that folder", command=lambda: self._open(self.data_dir)).pack(anchor="w", padx=14, pady=6)
-        self.help_icon = self._image("help")  # the wizard means help
-        ttk.Button(side, text="Help", image=self.help_icon or "", compound="left", command=self._help).pack(
-            anchor="w", padx=14, pady=(18, 0))
-        tk.Label(side, text="User guide and support", font=self.font, background="#FAFAFA", fg=GREY).pack(anchor="w", padx=14)
+            tk.Label(side, text="DArcane Careers", font=self.bold, background=SIDE_BG, fg=PURPLE).pack(anchor="w", padx=14, pady=(14, 12))
+        return side
 
-        main = ttk.Frame(self.root, padding=(self.px(20), self.px(14), self.px(20), 0))
+    def _side_link(self, side, text, command, on=False):
+        lab = tk.Label(side, text=text, anchor="w", font=self.bold if on else self.font, background=SEL_BG if on else SIDE_BG,
+                       fg=TEXT, padx=10, pady=6, cursor="hand2", width=26)
+        lab.pack(fill="x", padx=6, pady=1)
+        lab.bind("<Button-1>", lambda e: command())
+        return lab
+
+    def _main(self):
+        main = ttk.Frame(self.root, padding=(self.px(24), self.px(18), self.px(24), 0))
         main.grid(row=0, column=1, sticky="nsew")
         main.columnconfigure(0, weight=1)
         main.rowconfigure(2, weight=1)
-        self.header = ttk.Label(main, style="Head.TLabel")
-        self.header.grid(row=0, column=0, sticky="w")
-        self.help_frame = ttk.Frame(main)
-        self.help_frame.grid(row=1, column=0, sticky="ew", pady=(6, 10))
-        self.body = ttk.Frame(main)
-        self.body.grid(row=2, column=0, sticky="nsew")
+        return main
 
-        bottom = ttk.Frame(self.root, padding=(self.px(20), self.px(8)))
-        bottom.grid(row=1, column=1, sticky="ew")
-        ttk.Separator(bottom).pack(fill="x", pady=(0, 8))
-        self.state_label = ttk.Label(bottom, style="Note.TLabel")
-        self.state_label.pack(side="left")
-        self.next_btn = ttk.Button(bottom, text="Next  >", command=self.next, style="Big.TButton")
-        self.next_btn.pack(side="right")
-        self.back_btn = ttk.Button(bottom, text="<  Back", command=self.back)
-        self.back_btn.pack(side="right", padx=6)
-        self.save_btn = ttk.Button(bottom, text="Save", command=self.save)
-        self.save_btn.pack(side="right", padx=(0, 18))
+    def _heading(self, main, title, sentence):
+        ttk.Label(main, text=title, style="Head.TLabel").grid(row=0, column=0, sticky="w")
+        autowrap(ttk.Label(main, text=sentence, style="Note.TLabel", justify="left")).grid(
+            row=1, column=0, sticky="ew", pady=(4, 12))
 
-    # ---- moving between steps --------------------------------------------
-    def go(self, n):
-        if n == self.current:
-            return
-        if self.current is not None and not self.collect():
-            return
-        self.current = n
-        for w in list(self.body.winfo_children()) + list(self.help_frame.winfo_children()):
-            w.destroy()
-        for r in range(6):
-            self.body.rowconfigure(r, weight=0, uniform="", minsize=0)
-            self.body.columnconfigure(r, weight=0, uniform="", minsize=0)
-        self.collectors = []
-        title, build = self.steps[n]
-        self.header.configure(text=f"Step {n + 1} of {len(self.steps)}: {title}")
-        for i, lab in enumerate(self.nav):
-            on = i == n
-            lab.configure(background=SEL_BG if on else "#FAFAFA", fg=RED if on else "black", font=self.bold if on else self.font)
-        build()
-        self.back_btn.configure(state="normal" if n > 0 else "disabled")
-        self.next_btn.configure(text="Save and close" if n == len(self.steps) - 1 else "Next  >")
-        self._show_state()
-
-    def next(self):
-        if self.current == len(self.steps) - 1:
-            if self.save(finishing=True):
-                self._finish()
-        else:
-            self.go(self.current + 1)
-
-    def back(self):
-        if self.current > 0:
-            self.go(self.current - 1)
-
-    def collect(self):
-        """Copy what is on screen into the profile (in memory). False = stay on this step."""
-        for fn in self.collectors:
-            if fn() is False:
-                return False
-        return True
-
-    def _show_state(self):
-        self.state_label.configure(text="Not saved yet." if self.first_run else "Click Save to keep your changes.")
-
-    # ---- small helpers for the steps ---------------------------------------
-    def help(self, lines):
-        for line in lines:
-            autowrap(ttk.Label(self.help_frame, text=line, style="Help.TLabel", justify="left")).pack(anchor="w", fill="x")
+    def _bottom(self):
+        bar = ttk.Frame(self.root, padding=(self.px(24), self.px(10)))
+        bar.grid(row=1, column=1, sticky="ew")
+        return bar
 
     def note(self, parent, text, **kw):
         return autowrap(ttk.Label(parent, text=text, style="Note.TLabel", justify="left", **kw))
 
-    def explain(self, parent, title, lines):
-        box = tk.Frame(parent, background=BOX_BG, highlightthickness=1, highlightbackground="#C9D6EE")
-        tk.Label(box, text=title, font=self.bold, background=BOX_BG).pack(anchor="w", padx=10, pady=(8, 2))
+    def box(self, parent, title, lines, bg=NOTE_BG, fg=TEXT):
+        b = tk.Frame(parent, background=bg, highlightthickness=0)
+        if title:
+            tk.Label(b, text=title, font=self.bold, background=bg, fg=fg, anchor="w").pack(anchor="w", padx=12, pady=(10, 2))
         for line in lines:
-            autowrap(tk.Label(box, text=line, font=self.font, background=BOX_BG, justify="left", anchor="w"),
-                     margin=8).pack(anchor="w", fill="x", padx=10)
-        tk.Frame(box, height=6, background=BOX_BG).pack()
-        return box
+            autowrap(tk.Label(b, text=line, font=self.font, background=bg, fg=fg, justify="left", anchor="w"),
+                     margin=8).pack(anchor="w", fill="x", padx=12)
+        tk.Frame(b, height=8, background=bg).pack()
+        return b
 
     def value(self, key, default=None):
         return sw.get(self.prof, tuple(key.split(".")), default)
@@ -809,177 +779,367 @@ class SetupApp:
         f = FIELD.get(key)
         sw.put(self.prof, tuple(key.split(".")), sw.as_seq(list(values), f.style if f else "flow"))
 
-    def list_box(self, parent, key, label=None, extra_help=(), height=150, examples=""):
-        f = FIELD[key]
-        first = GUI_HELP.get(key, f.help)
-        lst = ItemList(parent, label or f.label, [first, *extra_help] if first else list(extra_help),
-                       self.items(key), height=self.px(height), examples=examples,
-                       unticked=[str(x) for x in sw.unticked(self.prof, key)])
+    def chips(self, parent, key, label, hint, limit=None, can_add=True, exclude=()):
+        """A ChipList for one profile list; what is off is kept in the profile's unticked section."""
+        drop = {x.lower() for x in exclude}
+        lst = ChipList(self, parent, label, hint, [x for x in self.items(key) if x.lower() not in drop],
+                       [str(x) for x in sw.unticked(self.prof, key) if str(x).lower() not in drop], limit=limit, can_add=can_add)
 
         def keep():
             self.set_list(key, lst.values())
-            sw.set_unticked(self.prof, key, sw.as_seq(lst.unticked_values(), "flow") if lst.unticked_values() else None)
+            sw.set_unticked(self.prof, key, sw.as_seq(lst.off_values(), "flow") if lst.off_values() else None)
         self.collectors.append(keep)
         return lst
 
-    # ---- the steps ------------------------------------------------------------
-    def step_start(self):
-        self.start_choice = tk.StringVar()
-        if self.first_run:
-            self.help(["What kind of jobs are you looking for? Pick the one closest to you below.",
-                       "It fills in starting answers: job titles, levels, skills and search words.",
-                       "You can change every answer in the next steps. Then click Next."])
-            self.start_choice.set(str(self.applied_preset))
-        else:
-            self.help(["Your saved settings are loaded. Nothing changes until you click Save.",
-                       "Click Next to go through every step, or click a step on the left to jump to it.",
-                       "To start again from a career type, pick one below. It replaces your titles, levels and skills."])
-            self.start_choice.set("keep")
-        frame = ttk.Frame(self.body)
-        frame.grid(row=0, column=0, sticky="new")
-        self.body.columnconfigure(0, weight=1)
-        ttk.Label(frame, text="Career type", style="Section.TLabel").pack(anchor="w", pady=(0, 6))
-        if not self.first_run:
-            ttk.Radiobutton(frame, text="Keep my current settings", value="keep", variable=self.start_choice).pack(anchor="w")
-            ttk.Label(frame, text="Start again from:", style="Note.TLabel").pack(anchor="w", pady=(8, 0))
-        for name, path in self.presets:
-            ttk.Radiobutton(frame, text=name, value=str(path), variable=self.start_choice).pack(anchor="w", pady=(6, 0))
-            desc = sw.preset_description(path)
-            if desc:
-                self.note(frame, desc).pack(anchor="w", fill="x", padx=(24, 0))
-        self.note(frame, sw.DISCLAIMER.replace("\n", " ")).pack(anchor="w", fill="x", pady=(24, 0))
-        self.collectors.append(self._leave_start)
+    # ---- Setup: moving between steps ---------------------------------------------
+    def show_setup(self, n=0):
+        if self.screen != "setup":
+            self._clear()
+            self.screen, self.current = "setup", None
+            side = self._side()
+            self.nav = [self._side_link(side, f"{i + 1}. {title}", lambda i=i: self.go(i)) for i, (title, _, _) in enumerate(self.steps)]
+            if not self.first_run:
+                tk.Frame(side, height=self.px(18), background=SIDE_BG).pack()
+                self._side_link(side, "Back to Home", self.leave_setup)
+            self.page = self._main()
+            self.bottom = self._bottom()
+        self.go(n)
 
-    def _leave_start(self):
-        choice = self.start_choice.get()
+    def go(self, n):
+        if n == self.current:
+            return
+        if self.current is not None and not self.collect():
+            return
+        self.current = n
+        for w in list(self.page.winfo_children()) + list(self.bottom.winfo_children()):
+            w.destroy()
+        self.collectors = []
+        _, title, build = self.steps[n]
+        if n == 3 and not self.first_run:
+            title = "Save and check"
+        for i, lab in enumerate(self.nav):
+            on = i == n
+            lab.configure(background=SEL_BG if on else SIDE_BG, font=self.bold if on else self.font)
+        self.body = ttk.Frame(self.page)
+        self.body.grid(row=2, column=0, sticky="nsew")
+        self.body.columnconfigure(0, weight=1)
+        build(title)
+        if n < 3:
+            if n > 0:
+                ttk.Button(self.bottom, text="Back", style="Plain.TButton", command=self.back).pack(side="left")
+            self.continue_btn = ttk.Button(self.bottom, text="Continue", style="Primary.TButton", command=self.next)
+            self.continue_btn.pack(side="right")
+
+    def scroll_body(self):
+        """The step's content in a scrolling area, for the longer steps."""
+        self.body.rowconfigure(0, weight=1)
+        sf = ScrollFrame(self.body, height=self.px(300))
+        sf.grid(row=0, column=0, sticky="nsew")
+        sf.inner.columnconfigure(0, weight=1)
+        return sf
+
+    def next(self):
+        self.go(self.current + 1)
+
+    def back(self):
+        if self.current > 0:
+            self.go(self.current - 1)
+
+    def collect(self):
+        """Copy what is on screen into the settings (in memory). False = stay on this step."""
+        for fn in self.collectors:
+            if fn() is False:
+                return False
+        return True
+
+    def leave_setup(self):
+        """Back to Home from Setup, asking first if something changed."""
+        try:
+            self.collect()
+        except Exception:
+            traceback.print_exc()
+        if self.unsaved():
+            ans = messagebox.askyesnocancel("Keep your changes?", "You changed what DArcane Careers looks for. "
+                                            "Save the changes?", parent=self.root)
+            if ans is None:
+                return
+            if ans:
+                if not self.save():
+                    return
+            else:
+                self.prof = sw.load(self.profile_path)
+                self.applied_preset = saved_role(self.prof, self.cat)
+        self.show_home()
+
+    # ---- Step 1. Role ------------------------------------------------------------
+    def step_role(self, title):
+        self._heading(self.page, title, "Choose a family, then a role. Titles and search words fill in from that role. "
+                      "You can change them next.")
+        self.role_choice = tk.StringVar(value="keep" if not self.first_run else str(self.applied_preset or ""))
+        b = self.body
+        r = 0
+        if not self.first_run:
+            ttk.Radiobutton(b, text="Keep my current settings", value="keep", variable=self.role_choice,
+                            command=self._show_role).grid(row=r, column=0, sticky="w", pady=(0, 8))
+            r += 1
+        panes = ttk.Frame(b)
+        panes.grid(row=r, column=0, sticky="nsew")
+        b.rowconfigure(r, weight=1)
+        panes.columnconfigure(0, weight=1, uniform="panes")
+        panes.columnconfigure(1, weight=1, uniform="panes")
+        panes.rowconfigure(1, weight=1)
+        ttk.Label(panes, text="Family", style="Bold.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(panes, text="Role", style="Bold.TLabel").grid(row=0, column=1, sticky="w", padx=(16, 0))
+        lb = {"exportselection": False, "activestyle": "none", "font": self.font, "selectbackground": SEL_BG,
+              "selectforeground": TEXT, "highlightthickness": 1, "borderwidth": 0, "height": 12}
+        self.family_list = tk.Listbox(panes, **lb)
+        self.family_list.grid(row=1, column=0, sticky="nsew", pady=(4, 0))
+        self.role_list = tk.Listbox(panes, **lb)
+        self.role_list.grid(row=1, column=1, sticky="nsew", padx=(16, 0), pady=(4, 0))
+        self.families = [(f["name"], [(r["name"], Path(r["file"])) for r in f["roles"]]) for f in self.cat["families"]]
+        if self.cat["custom"]:
+            self.families.append((self.cat["custom"]["name"], [(self.cat["custom"]["name"], Path(self.cat["custom"]["file"]))]))
+        for name, _ in self.families:
+            self.family_list.insert("end", name)
+        self.family_list.bind("<<ListboxSelect>>", lambda e: self._pick_family())
+        self.role_list.bind("<<ListboxSelect>>", lambda e: self._pick_role())
+        self.role_info = ttk.Frame(b)
+        self.role_info.grid(row=r + 1, column=0, sticky="ew", pady=(12, 0))
+        self.role_info.columnconfigure(0, weight=1)
+        start = self.applied_preset
+        fi = next((i for i, (_, roles) in enumerate(self.families) if any(p == start for _, p in roles)), 0 if self.first_run else None)
+        if fi is not None:
+            self.family_list.selection_set(fi)
+            self.family_list.see(fi)
+            self._fill_roles(fi, select=start)
+        self._show_role()
+        self.collectors.append(self._leave_role)
+
+    def _fill_roles(self, fi, select=None):
+        self.role_list.delete(0, "end")
+        for name, _ in self.families[fi][1]:
+            self.role_list.insert("end", name)
+        ri = next((i for i, (_, p) in enumerate(self.families[fi][1]) if p == select), None)
+        if ri is not None:
+            self.role_list.selection_set(ri)
+            self.role_list.see(ri)
+
+    def _pick_family(self):
+        sel = self.family_list.curselection()
+        if not sel:
+            return
+        self._fill_roles(sel[0], select=Path(self.role_choice.get()) if self.role_choice.get() not in ("", "keep") else None)
+        if len(self.families[sel[0]][1]) == 1:  # Custom has one entry: choose it straight away
+            self.role_list.selection_set(0)
+            self._pick_role()
+
+    def _pick_role(self):
+        fs, rs = self.family_list.curselection(), self.role_list.curselection()
+        if not fs or not rs:
+            return
+        self.role_choice.set(str(self.families[fs[0]][1][rs[0]][1]))
+        self._show_role()
+
+    def _show_role(self):
+        for w in self.role_info.winfo_children():
+            w.destroy()
+        choice = self.role_choice.get()
+        path = self.applied_preset if choice == "keep" else (Path(choice) if choice else None)
+        if not path:
+            if choice == "keep":
+                self.box(self.role_info, "Your current settings", ["Your saved titles, skills and search words are kept."]).grid(
+                    row=0, column=0, sticky="ew")
+            return
+        import presetlib
+        d = presetlib.read_preset(path)
+        name = d.get("role") or d.get("family") or path.stem
+        lines = [str(d.get("description") or "")]
+        examples = d.get("examples") or []
+        n = len((d.get("values") or {}).get("target_titles") or [])
+        if examples:
+            lines.append("For example: " + ", ".join(examples[:3]) + (f". {n} titles in all." if n else "."))
+        if choice == "keep":
+            name = f"Your current settings ({name})"
+        self.box(self.role_info, name, [x for x in lines if x]).grid(row=0, column=0, sticky="ew")
+
+    def _leave_role(self):
+        choice = self.role_choice.get()
         if choice in ("", "keep"):
             return True
         path = Path(choice)
-        name = next((n for n, p in self.presets if p == path), path.stem)
-        if self.first_run:
-            if path == self.applied_preset:
-                return True
-            if sw.changes(sw.new_profile(self.applied_preset), self.prof, DIFF_FIELDS) and not messagebox.askyesno(
-                    "Change career type?", f"Start again with the answers for '{name}'? "
-                    "The changes you made in the other steps are replaced.", parent=self.root):
-                self.start_choice.set(str(self.applied_preset))
-                return False
-            self.prof = sw.new_profile(path)
-            self.applied_preset = path
+        if path == self.applied_preset and self.first_run:
             return True
-        if not messagebox.askyesno("Start again from a career type?",
-                                   f"Replace your job titles, levels, skills and search words with the starting answers "
-                                   f"for '{name}'?\n\nYour countries, remote settings, sites list and daily run stay "
-                                   "the same. Nothing is saved until you click Save.", parent=self.root):
+        changed = sw.changes(sw.new_profile(self.applied_preset), self.prof, DIFF_FIELDS) if self.first_run else True
+        if changed and not messagebox.askyesno("Change role?", "This replaces your titles, skills, and search words. "
+                                               "Countries and pay stay.", parent=self.root):
             return False
-        sw.apply_preset(self.prof, path, reset=True)
-        self.start_choice.set("keep")
+        sw.apply_preset(self.prof, path)
+        sw.put(self.prof, (ROLE_KEY,), path.stem)
+        self.applied_preset = path
+        if not self.first_run:
+            self.role_choice.set("keep")
         return True
 
-    def step_titles(self):
-        self.help(LIST_HELP)
-        self.body.columnconfigure(0, weight=3, uniform="titles")
-        self.body.columnconfigure(1, weight=2, uniform="titles")
-        self.body.rowconfigure(0, weight=1)
-        self.body.rowconfigure(1, weight=1)
-        self.list_box(self.body, "target_titles", "Job titles you want", height=330,
-                      examples="Data Analyst").grid(row=0, column=0, rowspan=2, sticky="nsew", padx=(0, 16))
-        self.list_box(self.body, "title_keywords", "Title words", height=110,
-                      examples="supply chain").grid(row=0, column=1, sticky="nsew", pady=(0, 10))
-        lower = ttk.Frame(self.body)
-        lower.grid(row=1, column=1, sticky="nsew")
-        lower.columnconfigure(0, weight=1)
-        lower.rowconfigure(0, weight=1)
-        self.list_box(lower, "lower_priority_title_terms", "Titles to rank lower", height=110,
-                      examples="technician").grid(row=0, column=0, sticky="nsew")
-        row = ttk.Frame(lower)
-        row.grid(row=1, column=0, sticky="w", pady=(4, 0))
-        ttk.Label(row, text="Points taken off:").pack(side="left")
-        self.lower_points = tk.StringVar(value=str(self.value("lower_priority_points", 15)))
-        ttk.Spinbox(row, from_=0, to=100, textvariable=self.lower_points, width=5).pack(side="left", padx=6)
-        self.collectors.append(lambda: self._put_int("lower_priority_points", self.lower_points, 0, 100,
-                                                     "Points taken off"))
+    # ---- Step 3. Location ------------------------------------------------
+    def step_where(self, title):
+        self._heading(self.page, title, "Jobs in the countries you include get a full location match.")
+        inner = self.scroll_body().inner
+        good, bad = known_countries(self.value("countries_favored"))
+        self.where_problem = ttk.Label(inner, style="Problem.TLabel")
+        self.fav_picker = CountryPicker(inner, self.groups, set(good), height=self.px(190), empty_text=NO_COUNTRIES)
+        self.fav_picker.grid(row=0, column=0, sticky="ew")
+        self.fav_picker.on_change = lambda: self.where_problem.grid_remove()
+        if bad:
+            self.note(inner, "Not recognised as countries, so they will be removed when you save: " + ", ".join(bad)).grid(
+                row=1, column=0, sticky="ew", pady=(4, 0))
+        opts = ttk.Frame(inner)
+        opts.grid(row=2, column=0, sticky="ew", pady=(14, 6))
+        self.remote_var = tk.BooleanVar(value=bool(self.value("accept_remote", True)))
+        self.open_var = tk.BooleanVar(value=any(w.lower() in OPEN_WORDS for w in self.items("locations_ok")))
+        for var, text, hint in [
+                (self.remote_var, "Include remote jobs that require one of these countries.",
+                 "The posting says remote and names a country you included."),
+                (self.open_var, "Include jobs with no country limit.",
+                 "The posting says worldwide, anywhere, or does not name a country.")]:
+            ttk.Checkbutton(opts, text=text, variable=var, command=lambda: self.where_problem.grid_remove()).pack(anchor="w", pady=(4, 0))
+            ttk.Label(opts, text=hint, style="Note.TLabel").pack(anchor="w", padx=(24, 0))
+        self.where_problem.grid(row=3, column=0, sticky="w")
+        self.where_problem.grid_remove()
 
-    def step_level(self):
-        self.help(LIST_HELP[1:3] + ["Level words are matched in the job title, e.g. senior, lead, manager."])
-        self.explain(self.body, "How levels score", [
-            "A title with a level you want gets full level points. Stretch: 70%. Fine: 60%. None of these: 40%.",
-            "A title with a word that rules it out is dropped, whatever else it matches."]).grid(
-            row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
-        for c in (0, 1):
-            self.body.columnconfigure(c, weight=1)
-        self.body.rowconfigure(1, weight=1)
-        self.body.rowconfigure(2, weight=1)
-        self.list_box(self.body, "seniority_preferred", height=90).grid(row=1, column=0, sticky="nsew", padx=(0, 16), pady=(0, 8))
-        self.list_box(self.body, "seniority_acceptable", height=90).grid(row=1, column=1, sticky="nsew", pady=(0, 8))
-        self.list_box(self.body, "seniority_stretch", height=90).grid(row=2, column=0, sticky="nsew", padx=(0, 16))
-        self.list_box(self.body, "avoid_title_terms", height=90).grid(row=2, column=1, sticky="nsew")
+        fold = Fold(inner, "Show more location options")
+        fold.grid(row=4, column=0, sticky="ew", pady=(8, 12))
+        more = fold.body
+        ttk.Label(more, text="Countries to leave out", style="Bold.TLabel").grid(row=0, column=0, sticky="w")
+        self.note(more, "Jobs located only in these countries are left out of the job list.").grid(row=1, column=0, sticky="ew")
+        exc, _ = known_countries(self.value("countries_excluded"))
+        self.exc_picker = CountryPicker(more, self.groups, set(exc), locked={c: "included" for c in good},
+                                        height=self.px(160), empty_text="No countries left out.")
+        self.exc_picker.grid(row=2, column=0, sticky="ew", pady=(4, 0))
+        self.note(more, "Hong Kong SAR and Macao SAR are listed on their own in East Asia, next to China. Leaving out "
+                  "China does not leave them out: choose them too if you don't want jobs there.").grid(
+            row=3, column=0, sticky="ew", pady=(4, 12))
+        self.chips(more, "restricted_regions", "Places you cannot live or work",
+                   "A remote job open only to people in one of these places is ranked lower, unless it is a country you included.").grid(
+            row=4, column=0, sticky="ew", pady=(0, 12))
+        bonus = {}
+        for k, v in (self.value("country_bonus") or {}).items():
+            c = sw.canonical_country(str(k))
+            if c:
+                bonus[c] = v
+        ttk.Label(more, text="Rank some countries higher", style="Bold.TLabel").grid(row=5, column=0, sticky="w")
+        self.note(more, "Jobs in these countries rank higher, for example Portugal +8.").grid(row=6, column=0, sticky="ew")
+        self.points = PointsList(more, bonus, self.all_countries)
+        self.points.grid(row=7, column=0, sticky="ew", pady=(4, 12))
+        self.chips(more, "locations_ok", "Other place words",
+                   "A job whose location has one of these words, such as a city, gets a full location match.",
+                   exclude=OPEN_WORDS).grid(row=8, column=0, sticky="ew", pady=(0, 12))
+        self.chips(more, "unrestricted_hints", "Words that mean no country limit",
+                   "A remote job whose location has one of these is never treated as limited to one place.").grid(
+            row=9, column=0, sticky="ew", pady=(0, 12))
+        self.collectors.insert(0, self._leave_where)
+        self.collectors.append(self._keep_open_words)  # after the place-word chips are kept
 
-    def step_skills(self):
-        self.help(LIST_HELP[1:3] + ["Skills are looked for in the job title and the job description."])
+    def _leave_where(self):
+        fav = self.fav_picker.values()
+        if not fav and not self.open_var.get():
+            self.where_problem.configure(text=NO_COUNTRIES)
+            self.where_problem.grid()
+            return False
+        self.set_list("countries_favored", fav)
+        self.set_list("countries_excluded", [c for c in self.exc_picker.values() if c not in fav])
+        sw.put(self.prof, ("accept_remote",), bool(self.remote_var.get()))
+        sw.put(self.prof, ("country_bonus",), sw.CommentedMap(self.points.values()))
+        return True
+
+    def _keep_open_words(self):
+        """After the chips are saved: put worldwide and anywhere back into the place words, or take them out."""
+        words = [w for w in self.items("locations_ok") if w.lower() not in OPEN_WORDS]
+        if self.open_var.get():
+            words += list(OPEN_WORDS)
+        self.set_list("locations_ok", words)
+
+    # ---- Step 2. Job Match ---------------------------------------------------
+    def step_match(self, title):
+        self._heading(self.page, title, "These came from the role you picked. Click \u00d7 to turn one off: it turns grey and "
+                      "isn't used. Click it again to turn it back on. Type or paste more in the box under a list.")
+        inner = self.scroll_body().inner
+        r = 0
+
+        def place(w, gap=14):
+            nonlocal r
+            w.grid(row=r, column=0, sticky="ew", pady=(0, gap))
+            r += 1
+        self._titles_chips = self.chips(inner, "target_titles", "Job titles to look for",
+                                        "A job whose title contains one of these is a full title match.", limit=10)
+        place(self._titles_chips)
+        place(self.chips(inner, "keywords_must", "Key skills",
+                         "A job whose description mentions these ranks higher. Key skills count twice as much as nice-to-have skills."))
+        place(self.chips(inner, "keywords_nice", "Nice-to-have skills",
+                         "These also raise a job's rank, a little less than key skills."))
+        place(self.chips(inner, "avoid_title_terms", "Hide a job that says",
+                         "A job whose title has one of these words is left out of the job list."))
+        words = self.chips(inner, "workday_search_terms", "Search words for big employers' job sites",
+                           "Big employers often list thousands of jobs on Workday or Oracle job sites. Instead of reading "
+                           "every job there, DArcane Careers searches those sites with these words.")
+
+        def fill():
+            words.add_text("\n".join(sw.suggest_workday_terms(self.prof_with_titles())))
+        words.add_button("Fill in from my job titles", fill)
+        place(words)
+        pay = ttk.Frame(inner)
+        ttk.Label(pay, text="Minimum yearly pay in USD", style="Bold.TLabel").pack(anchor="w")
+        self.salary = tk.StringVar(value=str(self.value("min_salary_usd", 0) or 0))
+        ttk.Entry(pay, textvariable=self.salary, width=14).pack(anchor="w", pady=(4, 2))
+        ttk.Label(pay, text="0 means ignore pay. A number only affects postings that show a US salary.",
+                  style="Note.TLabel").pack(anchor="w")
+        place(pay)
+        self.collectors.append(lambda: self._put_int("min_salary_usd", self.salary, 0, 10_000_000, "Minimum yearly pay"))
+
+        fold = Fold(inner, "Adjust level and skill weighting")
+        place(fold)
+        adv = fold.body
         sat = self.value("keyword_saturation", 8) or 8
-        self.explain(self.body, "How skills count", [
-            "Each key skill found in a job earns 2 points. Each nice-to-have skill earns 1 point.",
-            "A skill counts once, however many times it appears.",
-            f"{sat} points earn the full skills score: for example 4 key skills, or 2 key skills and 4 nice-to-haves.",
-            "Each phrase that costs points takes 10 points off the job's total score."]).grid(
-            row=0, column=0, columnspan=3, sticky="ew", pady=(0, 10))
-        for c in range(3):
-            self.body.columnconfigure(c, weight=1)
-        self.body.rowconfigure(1, weight=1)
-        self.list_box(self.body, "keywords_must", "Key skills (2 points each)", height=200,
-                      examples="excel").grid(row=1, column=0, sticky="nsew", padx=(0, 12))
-        self.list_box(self.body, "keywords_nice", "Nice-to-have skills (1 point each)", height=200,
-                      examples="tableau").grid(row=1, column=1, sticky="nsew", padx=(0, 12))
-        self.list_box(self.body, "avoid_description_terms", "Phrases that cost points (-10 each)", height=200,
-                      examples="commission only").grid(row=1, column=2, sticky="nsew")
+        a = 0
 
-    def step_remote(self):
-        self.help(["Read the two kinds of remote job below, then answer for each one.",
-                   LIST_HELP[1], LIST_HELP[2]])
-        self.explain(self.body, "Remote or work from anywhere?", [
-            "Remote: you work from home, but the employer says where you must live, "
-            "e.g. 'Remote - United States' or 'Remote, EMEA'.",
-            "Work from anywhere: a remote job with no place limit, e.g. 'Remote - worldwide' or 'Anywhere'."]).grid(
-            row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
-        for c in (0, 1):
-            self.body.columnconfigure(c, weight=1)
-        self.body.rowconfigure(1, weight=1)
-
-        left = ttk.Frame(self.body)
-        left.grid(row=1, column=0, sticky="nsew", padx=(0, 20))
-        left.rowconfigure(2, weight=1)
-        left.columnconfigure(0, weight=1)
-        ttk.Label(left, text="1. Remote jobs", style="Section.TLabel").grid(row=0, column=0, sticky="w")
-        self.accept_remote = tk.BooleanVar(value=bool(self.value("accept_remote", True)))
-        ttk.Checkbutton(left, text="Count remote jobs as a good location",
-                        variable=self.accept_remote).grid(row=1, column=0, sticky="w", pady=(4, 8))
-        self.list_box(left, "restricted_regions", "Places you can't live or work in", height=120, extra_help=[
-            "A remote job open only to people in one of these places is marked 'Region-restricted' and scores lower.",
-            "There is no penalty if it is a country you tick in step 6."], examples="united states").grid(
-            row=2, column=0, sticky="nsew")
-        self.collectors.append(lambda: sw.put(self.prof, ("accept_remote",), bool(self.accept_remote.get())))
-
-        right = ttk.Frame(self.body)
-        right.grid(row=1, column=1, sticky="nsew")
-        right.rowconfigure(3, weight=1)
-        right.columnconfigure(0, weight=1)
-        ttk.Label(right, text="2. Work from anywhere jobs", style="Section.TLabel").grid(row=0, column=0, sticky="w")
-        row = ttk.Frame(right)
-        row.grid(row=1, column=0, sticky="w", pady=(4, 0))
-        ttk.Label(row, text="Extra points for work-from-anywhere jobs:").pack(side="left")
+        def put(w, gap=12):
+            nonlocal a
+            w.grid(row=a, column=0, sticky="ew", pady=(0, gap))
+            a += 1
+        put(self.box(adv, "How a job is ranked", [
+            "A title with a level word you want gets full level points. Stretch: 70%. Fine: 60%. None of these: 40%.",
+            f"Each key skill found in a job earns 2 points, each nice-to-have skill 1 point (both are set under Job Match). "
+            f"{sat} points earn the full skills score.",
+            "Each phrase in 'Lower a job whose description says' takes 10 points off the job's score."]))
+        for key, label, hint in [
+                ("title_keywords", "Title words", "Partial title credit, but only together with a level word."),
+                ("seniority_preferred", FIELD["seniority_preferred"].label, ""),
+                ("seniority_acceptable", FIELD["seniority_acceptable"].label, ""),
+                ("seniority_stretch", FIELD["seniority_stretch"].label, ""),
+                ("avoid_description_terms", "Lower a job whose description says (-10 each)",
+                 "For example: relocation required. The job stays in the list with a lower score."),
+                ("lower_priority_title_terms", "Titles to rank lower",
+                 "Matching titles stay in the job list but lose points and are marked Lower priority.")]:
+            put(self.chips(adv, key, label, hint))
+        nums = ttk.Frame(adv)
+        put(nums)
+        self.lower_points = tk.StringVar(value=str(self.value("lower_priority_points", 15)))
         self.remote_bonus = tk.StringVar(value=str(self.value("remote_bonus", 0) or 0))
-        ttk.Spinbox(row, from_=0, to=50, textvariable=self.remote_bonus, width=5).pack(side="left", padx=6)
-        self.note(right, "0 = no extra points. Given to remote jobs that are not limited to a place you listed in 1.").grid(
-            row=2, column=0, sticky="ew", pady=(0, 8))
-        self.list_box(right, "unrestricted_hints", "Words that mean work from anywhere", height=120, extra_help=[
-            "A location with one of these words is never treated as limited to one place."],
-            examples="worldwide").grid(row=3, column=0, sticky="nsew")
+        for i, (text, var, high) in enumerate([("Points taken off titles to rank lower", self.lower_points, 100),
+                                               ("Extra points for remote jobs with no country limit", self.remote_bonus, 50)]):
+            ttk.Label(nums, text=text + ":").grid(row=i, column=0, sticky="w", pady=2)
+            ttk.Spinbox(nums, from_=0, to=high, textvariable=var, width=6).grid(row=i, column=1, sticky="w", padx=8)
+        self.collectors.append(lambda: self._put_int("lower_priority_points", self.lower_points, 0, 100, "Points taken off"))
         self.collectors.append(lambda: self._put_int("remote_bonus", self.remote_bonus, 0, 50, "Extra points"))
+
+    def prof_with_titles(self):
+        """The settings with the job titles as they are on screen now (for Fill in from my job titles)."""
+        d = {k: v for k, v in self.prof.items()}
+        d["target_titles"] = self._titles_chips.values()
+        return d
 
     def _put_int(self, key, var, low, high, what):
         try:
-            n = int(float(var.get() or 0))
+            n = int(float(str(var.get() or 0).replace(",", "")))
         except ValueError:
             messagebox.showwarning("Please check a number", f"{what}: type a whole number from {low} to {high}.",
                                    parent=self.root)
@@ -987,191 +1147,444 @@ class SetupApp:
         sw.put(self.prof, tuple(key.split(".")), max(low, min(high, n)))
         return True
 
-    def _picker_note(self, bad):
-        if bad:
-            self.note(self.body, "Not recognised as countries, so they will be removed when you save: " + ", ".join(bad)).grid(
-                row=1, column=0, sticky="ew", pady=(6, 0))
+    # ---- Step 4. Job Details -----------------------------------------------------------
+    def step_start(self, title):
+        import browser
+        import scheduler
+        self._heading(self.page, title, "DArcane Careers reads company career pages and writes the jobs that match "
+                      "to your job list.")
+        b = self.body
+        n = self._site_count()
+        self.box(b, f"{n} company career pages are included", ["You can add a company or pause one later."]).grid(
+            row=0, column=0, sticky="ew", pady=(0, 14))
 
-    def step_countries_ok(self):
-        self.help(["Click a region on the left to see its countries on the right.",
-                   "Tick each country you can work in. On-site and hybrid jobs there score full location points.",
-                   "Everywhere except a few? Click Tick every country, then untick the ones you don't want.",
-                   "Only want remote jobs? Leave every country unticked."])
-        good, bad = known_countries(self.value("countries_favored"))
-        picker = CountryPicker(self.body, self.groups, set(good), height=self.px(300))
-        picker.grid(row=0, column=0, sticky="nsew")
-        self.body.columnconfigure(0, weight=1)
-        self.body.rowconfigure(0, weight=1)
-        self._picker_note(bad)
-        self.collectors.append(lambda: self.set_list("countries_favored", picker.values()))
+        rep = ttk.Frame(b)
+        rep.grid(row=1, column=0, sticky="w", pady=(0, 10))
+        state = scheduler.status() if not self.first_run else None
+        found = re.search(r"(\d{1,2}):(\d{2})", state or "")
+        self.repeat_var = tk.BooleanVar(value=bool(state))
+        self.repeat_time = tk.StringVar(value=f"{int(found.group(1)):02d}:{found.group(2)}" if found else "04:00")
+        ttk.Checkbutton(rep, text="Repeat the check every morning at", variable=self.repeat_var).pack(side="left")
+        ttk.Entry(rep, textvariable=self.repeat_time, width=7).pack(side="left", padx=6)
+        ttk.Label(rep, text="(24-hour time)", style="Note.TLabel").pack(side="left")
 
-    def step_countries_out(self):
-        self.help(["Tick the countries you don't want jobs in. Jobs located only in these countries are left out of your tracker.",
-                   "Click a region on the left to see its countries on the right.",
-                   "Everywhere except a few? Click Tick every country, then untick the ones you want to keep.",
-                   "Countries you ticked in step 6 can't be ticked here."])
-        good, bad = known_countries(self.value("countries_excluded"))
-        fav, _ = known_countries(self.value("countries_favored"))
-        picker = CountryPicker(self.body, self.groups, set(good), locked={c: "you work here" for c in fav},
-                               height=self.px(300))
-        picker.grid(row=0, column=0, sticky="nsew")
-        self.body.columnconfigure(0, weight=1)
-        self.body.rowconfigure(0, weight=1)
-        self._picker_note(bad)
-        if not bad:
-            self.note(self.body, "Hong Kong SAR and Macao SAR are listed on their own in East Asia, next to China. "
-                      "Leaving out China does not leave them out: tick them too if you don't want jobs there.").grid(
-                row=1, column=0, sticky="ew", pady=(6, 0))
-        self.collectors.append(lambda: self.set_list("countries_excluded", picker.values()))
-
-    def step_points(self):
-        self.help(["Both lists are optional. Leave them empty if you don't need them.",
-                   "Ticked rows are used; unticked ones are kept for later. To delete for good: untick, then click Delete unticked.",
-                   "When this page looks right, click Next."])
-        for c in (0, 1):
-            self.body.columnconfigure(c, weight=1)
-        self.body.rowconfigure(0, weight=1)
-        cur = {}
-        for k, v in (self.value("country_bonus") or {}).items():
-            c = sw.canonical_country(str(k))
-            if c:
-                cur[c] = v
-        pts = PointsList(self.body, "Extra points by country", [
-            "Adds points to jobs in a country, e.g. Portugal +8.",
-            "A job gets these points or the work-from-anywhere points, whichever is larger."],
-            cur, self.all_countries, height=self.px(260),
-            unticked={c: v for k, v in sw.unticked(self.prof, "country_bonus").items() if (c := sw.canonical_country(str(k)))})
-        pts.grid(row=0, column=0, sticky="nsew", padx=(0, 20))
-
-        def keep_points():
-            sw.put(self.prof, ("country_bonus",), sw.CommentedMap(pts.values()))
-            sw.set_unticked(self.prof, "country_bonus", sw.CommentedMap(pts.unticked_values()) or None)
-        self.collectors.append(keep_points)
-        self.list_box(self.body, "locations_ok", "Other places that suit you", height=260, extra_help=[
-            "Words like remote, or a city, e.g. london."], examples="london").grid(row=0, column=1, sticky="nsew")
-
-    def step_pay(self):
-        self.help(["Change anything you need, then click Next.",
-                   "Search words: ticked words are used. Click Add for a new box; untick and click Delete unticked to delete."])
-        self.body.columnconfigure(0, weight=1)
-        self.body.columnconfigure(1, weight=1)
-        self.body.rowconfigure(1, weight=1)
-
-        pay = ttk.Frame(self.body)
-        pay.grid(row=0, column=0, sticky="new", pady=(0, 14), padx=(0, 20))
-        ttk.Label(pay, text="Minimum salary", style="Section.TLabel").pack(anchor="w")
-        row = ttk.Frame(pay)
-        row.pack(anchor="w", pady=4)
-        ttk.Label(row, text="USD per year:").pack(side="left")
-        self.salary = tk.StringVar(value=str(self.value("min_salary_usd", 0) or 0))
-        ttk.Spinbox(row, from_=0, to=1000000, increment=5000, textvariable=self.salary, width=10).pack(side="left", padx=6)
-        self.note(pay, "0 = ignore pay. Only used when a posting shows a USD amount. Lower pay takes 10 points off.").pack(
-            anchor="w", fill="x")
-        self.collectors.append(lambda: self._put_int("min_salary_usd", self.salary, 0, 10_000_000, "Minimum salary"))
-
-        out = ttk.Frame(self.body)
-        out.grid(row=0, column=1, sticky="new", pady=(0, 14))
-        ttk.Label(out, text="Where your tracker (jobs.xlsx) is saved", style="Section.TLabel").pack(anchor="w")
+        folder = ttk.Frame(b)
+        folder.grid(row=2, column=0, sticky="ew", pady=(0, 10))
+        folder.columnconfigure(0, weight=1)
         self.out_file = tk.StringVar(value=str(self.value("files.output_file", "jobs.xlsx") or "jobs.xlsx"))
-        shown = tk.StringVar()
+        self._folder_line(folder)
 
-        def refresh(*_):
-            p = Path(self.out_file.get())
-            shown.set(str(p if p.is_absolute() else self.data_dir / p))
-        refresh()
-        autowrap(ttk.Label(out, textvariable=shown, justify="left")).pack(anchor="w", fill="x", pady=4)
-        btns = ttk.Frame(out)
-        btns.pack(anchor="w")
-        ttk.Button(btns, text="Choose a folder...", command=lambda: self._choose_output(refresh)).pack(side="left")
-        ttk.Button(btns, text="Use my DArcane Careers folder",
-                   command=lambda: (self.out_file.set("jobs.xlsx"), refresh())).pack(side="left", padx=6)
-        self.note(out, "A OneDrive, Google Drive or iCloud folder lets you see it on your phone.").pack(
-            anchor="w", fill="x", pady=(4, 0))
-        if any(h in str(self.data_dir).lower() for h in sw.SYNC_HINTS):
-            ttk.Label(out, text="Warning: your DArcane Careers folder is inside a synced folder. Syncing can damage "
-                      "jobhunt.db. Move that folder somewhere that is not synced.", foreground=RED,
-                      wraplength=self.px(380)).pack(anchor="w", pady=(4, 0))
+        if browser.available() and not browser.downloaded():
+            eng = ttk.Frame(b)
+            eng.grid(row=3, column=0, sticky="w", pady=(0, 10))
+            ttk.Label(eng, text="A one-time download is required to read some career pages.").pack(side="left")
+            ttk.Button(eng, text="Download now", command=lambda: CommandWindow(
+                self, "Downloading", ["browser-install"])).pack(side="left", padx=8)
+
+        self.note(b, EXCEL_SENTENCE).grid(row=4, column=0, sticky="ew", pady=(10, 0))
+        running = self._check_running()
+        if running:
+            ttk.Label(b, text="A check is already running. You can save now and check again when it has finished.",
+                      style="Note.TLabel").grid(row=5, column=0, sticky="w", pady=(6, 0))
+        ttk.Button(self.bottom, text="Back", style="Plain.TButton", command=self.back).pack(side="left")
+        self.check_btn = ttk.Button(self.bottom, text="Check companies now", style="Primary.TButton",
+                                    command=lambda: self.finish(check=True))
+        self.check_btn.pack(side="right")
+        if running:
+            self.check_btn.state(["disabled"])
+        ttk.Button(self.bottom, text="Finish without checking", style="Plain.TButton",
+                   command=lambda: self.finish(check=False)).pack(side="right", padx=8)
         self.collectors.append(lambda: sw.put(self.prof, ("files", "output_file"), self.out_file.get()))
 
-        words = ttk.Frame(self.body)
-        words.grid(row=1, column=0, columnspan=2, sticky="nsew")
-        words.columnconfigure(0, weight=1)
-        words.rowconfigure(0, weight=1)
-        lst = self.list_box(words, "workday_search_terms", "Search words for Workday and Oracle sites", height=150,
-                            extra_help=["Use a few short words or titles: each one is a separate search on every such site."])
-        lst.grid(row=0, column=0, sticky="nsew")
+    def _folder_line(self, frame):
+        for w in frame.winfo_children():
+            w.destroy()
+        p = Path(self.out_file.get())
+        if p.is_absolute() and p.parent.resolve() != self.data_dir.resolve():
+            ttk.Label(frame, text=f"The job list is saved in {p.parent}").grid(row=0, column=0, sticky="w")
+            row = ttk.Frame(frame)
+            row.grid(row=1, column=0, sticky="w")
+            link(row, "Choose another folder", lambda: self._choose_output(frame)).pack(side="left")
+            ttk.Label(row, text="  ").pack(side="left")
+            link(row, "Use my DArcane Careers folder", lambda: (self.out_file.set("jobs.xlsx"), self._folder_line(frame))).pack(side="left")
+        else:
+            ttk.Label(frame, text="The job list is saved in your DArcane Careers folder.").grid(row=0, column=0, sticky="w")
+            row = ttk.Frame(frame)
+            row.grid(row=1, column=0, sticky="w")
+            link(row, "Choose another folder", lambda: self._choose_output(frame)).pack(side="left")
+            ttk.Label(row, text="  for OneDrive, Google Drive or iCloud, to see it on your phone.", style="Note.TLabel").pack(side="left")
+        if any(h in str(self.data_dir).lower() for h in sw.SYNC_HINTS):
+            ttk.Label(frame, text="Your DArcane Careers folder is inside a synced folder. Syncing can damage jobhunt.db: "
+                      "move that folder somewhere that is not synced.", style="Problem.TLabel",
+                      wraplength=self.px(640)).grid(row=3, column=0, sticky="w", pady=(4, 0))
 
-        def fill():
-            for term in sw.suggest_workday_terms(self.prof):
-                if term.lower() not in {v.lower() for v in lst.all_values()}:
-                    lst.add_row(term)
-        lst.add_button("Fill in from my job titles", fill)
-
-    def _choose_output(self, refresh):
-        folder = filedialog.askdirectory(parent=self.root, title="Folder for jobs.xlsx", mustexist=True)
+    def _choose_output(self, frame):
+        folder = filedialog.askdirectory(parent=self.root, title="Folder for the job list", mustexist=True)
         if not folder:
             return
         target = Path(folder) / "jobs.xlsx"
         self.out_file.set("jobs.xlsx" if target.parent.resolve() == self.data_dir.resolve() else str(target))
-        refresh()
+        self._folder_line(frame)
 
-    # ---- sites list -------------------------------------------------------------
-    def step_sites(self):
+    def _site_count(self):
+        """Switched-on companies in the company list, or the starter list's size before there is one."""
         import sitetool
         path = sitetool.sites_path(self.profile_path, self.prof)
-        self.body.columnconfigure(0, weight=1)
-        if not path.exists():
+        try:
+            if path.exists():
+                return sitetool.check(path)[0]["enabled"]
             starter = paths.resource("starter", "sites.csv")
-            n = len([r for r in sitetool.read_csv(starter) if r.get("URL")]) if starter.exists() else 0
-            self.help(["Your sites list is the list of company career pages DArcane Careers checks.",
-                       "You don't have one yet. Choose how to start, then you can add or remove sites."])
-            box = ttk.Frame(self.body)
-            box.grid(row=0, column=0, sticky="nw")
-            if n:
-                ttk.Button(box, text=f"Start with the shared list of {n} company sites (recommended)",
-                           command=lambda: self._make_sites(path, starter), style="Big.TButton").pack(anchor="w", pady=4)
-            ttk.Button(box, text="Start with an empty list", command=lambda: self._make_sites(path, None)).pack(anchor="w", pady=4)
-            old = getattr(self, "sites_backup", None)
-            if old and Path(old).exists():
-                ttk.Button(box, text="Keep the list I had", command=lambda: self._restore_sites(path, old)).pack(anchor="w", pady=4)
-                self.note(box, f"A copy of your previous list is in {old}").pack(anchor="w", fill="x", pady=(8, 0))
-            return
-        self.help(["Your sites list is the list of company career pages DArcane Careers checks.",
-                   "Change it in Excel (left) or add one site at a time (right). Then click Next."])
-        summary, problems = sitetool.check(path)
-        tabs, groups = len(summary["tabs"]), len(summary.get("groups") or [])
-        autowrap(ttk.Label(self.body, text=f"{path}\n{summary['rows']} sites ({summary['enabled']} switched on) in "
-                           f"{tabs} tab{'s' if tabs != 1 else ''}"
-                           + (f" and {groups} group{'s' if groups != 1 else ''}" if groups else "") + ".", justify="left")).grid(
-            row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
-        self.body.columnconfigure(0, weight=1, uniform="sites")
-        self.body.columnconfigure(1, weight=1, uniform="sites")
+            return len([r for r in sitetool.read_csv(starter) if r.get("URL")]) if starter.exists() else 0
+        except Exception:  # a damaged or open file: the number is only information
+            return 0
 
-        left = ttk.Frame(self.body)
+    def finish(self, check):
+        """Save, make the company list on a first launch, set the morning check, then check or go to Home."""
+        import scheduler
+        if not self.collect():
+            return
+        if self.repeat_var.get():
+            try:
+                hour, minute = scheduler.parse_time(self.repeat_time.get())
+            except ValueError as e:
+                messagebox.showwarning("Please check the time", f"Please {e}.", parent=self.root)
+                return
+        first = self.first_run
+        if not self.save():
+            return
+        self._make_sites()
+        if self.repeat_var.get():
+            self._schedule(hour, minute)
+        else:
+            self._unschedule()
+        if first:
+            self._desktop_icon()
+        db = self.data_dir / str(self.value("files.db_file", "jobhunt.db") or "jobhunt.db")
+        then = (lambda code=0: (self.start_check("first" if self._never_checked() else "today"), self.show_home())) if check \
+            else (lambda code=0: self.show_home())
+        if not first and self.saved_changes and db.exists() and messagebox.askyesno(
+                "Re-rank your jobs?", "Re-rank the jobs you already have with the new settings? Close the job list "
+                "in Excel first. It takes a minute or two.", parent=self.root):
+            CommandWindow(self, "Re-ranking your jobs", ["--profile", str(self.profile_path), "rescore"], done=then)
+            return
+        then()
+
+    def _make_sites(self):
+        """The company list from the starter list, the first time."""
+        import sitetool
+        path = sitetool.sites_path(self.profile_path, self.prof)
+        starter = paths.resource("starter", "sites.csv")
+        if not path.exists() and starter.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sitetool.build_xlsx(starter, path)
+
+    def _schedule(self, hour, minute):
+        import scheduler
+        try:
+            scheduler.install(self.profile_path, hour, minute)
+        except (RuntimeError, OSError) as e:
+            messagebox.showerror("Morning check not set up", f"The morning check could not be set up: {e}\n\n"
+                                 "You can still check from Home.", parent=self.root)
+
+    def _unschedule(self):
+        import scheduler
+        try:
+            if scheduler.status():
+                scheduler.remove()
+        except (RuntimeError, OSError):
+            pass
+
+    def _desktop_icon(self):
+        """A DArcane Careers icon on the desktop after the first setup (the installer may have made it already)."""
+        import shortcuts
+        try:
+            if not shortcuts.has_app_shortcut():
+                shortcuts.make_app_shortcut(self.profile_path)
+        except OSError as e:
+            print(f"Desktop icon not made: {e}")
+
+    # ---- saving and closing ---------------------------------------------------
+    def _drop_unknown_countries(self):
+        for key in ("countries_favored", "countries_excluded"):
+            good, _bad = known_countries(self.value(key))
+            if [str(x) for x in (self.value(key) or [])] != good:
+                self.set_list(key, good)
+        bonus = self.value("country_bonus") or {}
+        fixed = {sw.canonical_country(str(k)): v for k, v in bonus.items() if sw.canonical_country(str(k))}
+        if {str(k): v for k, v in bonus.items()} != fixed:
+            sw.put(self.prof, ("country_bonus",), sw.CommentedMap(fixed))
+
+    def _changes(self):
+        diff = sw.changes(self.before, self.prof, DIFF_FIELDS)
+        if sw.unticked_plain(self.before) != sw.unticked_plain(self.prof):
+            diff.append("Words turned off (kept for later, not used)")
+        if str(self.before.get(ROLE_KEY) or "") != str(self.prof.get(ROLE_KEY) or ""):
+            diff.append("Role")
+        return diff
+
+    def unsaved(self):
+        return not self.profile_path.exists() or bool(self._changes())
+
+    def save(self):
+        """Write the settings (the old file is backed up first). True when saved or nothing changed."""
+        self._drop_unknown_countries()
+        self.saved_changes = self.unsaved()
+        if not self.saved_changes:
+            return True
+        sw.backup(self.profile_path)
+        sw.save(self.prof, self.profile_path)
+        self.before = sw.load(self.profile_path)
+        self.first_run = False
+        self._refresh_daily_run()
+        return True
+
+    def _refresh_daily_run(self):
+        """A morning check set up by an older version keeps its old command; rewrite it so it uses the Day column."""
+        import scheduler
+        try:
+            if scheduler.status():
+                scheduler.write_launcher(self.profile_path)
+        except (RuntimeError, OSError):
+            pass
+
+    def close(self):
+        if self.screen == "setup":
+            try:
+                self.collect()
+            except Exception:
+                traceback.print_exc()
+            if self.unsaved():
+                ans = messagebox.askyesnocancel("Save before closing?",
+                                                "You have changes that are not saved. Save them before closing?", parent=self.root)
+                if ans is None:
+                    return
+                if ans and not self.save():
+                    return
+        self.root.destroy()
+
+    # ---- checks ----------------------------------------------------------------
+    def _never_checked(self):
+        import summary
+        lr = summary.read_last_run(self.data_dir)
+        return not lr or not summary._finished_of(lr)
+
+    def _family_id(self):
+        return family_of(self.cat, self.applied_preset)[0] if self.applied_preset else None
+
+    def start_check(self, mode):
+        """Start a check in the background: 'first' (the role's family, then today's companies), 'today' or 'all'.
+        It keeps running if the window is closed."""
+        args = ["--profile", str(self.profile_path), "run"]
+        fam = self._family_id()
+        if mode == "first" and fam:
+            args += ["--family", fam]
+        elif mode == "all":
+            args += ["--all"]
+        else:
+            args += ["--today"]
+        log = self.data_dir / "logs" / "check.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        extra = {"start_new_session": True} if not sys.platform.startswith("win") else {}
+        with open(log, "a", encoding="utf-8") as fh:
+            fh.write(f"==== {datetime.now():%Y-%m-%d %H:%M:%S} {' '.join(args[2:])}\n")
+            fh.flush()
+            try:
+                self.check_proc = subprocess.Popen(paths.self_command(*args), stdout=fh, stderr=subprocess.STDOUT,
+                                                   stdin=subprocess.DEVNULL, cwd=str(self.data_dir),
+                                                   env=dict(os.environ, PYTHONIOENCODING="utf-8"), **paths.no_window(), **extra)
+            except OSError as e:
+                messagebox.showerror("The check did not start", str(e), parent=self.root)
+                self.check_proc = None
+
+    def _check_running(self, info=None):
+        if self.check_proc is not None and self.check_proc.poll() is None:
+            return True
+        if info is None:
+            import summary
+            lr = summary.read_last_run(self.data_dir) or {}
+            if lr.get("state") != "running":
+                return False
+            try:
+                age = (datetime.now() - datetime.fromisoformat(lr["started"])).total_seconds() / 3600
+            except (KeyError, ValueError):
+                return False
+            return age < summary.RUNNING_STALE_HOURS
+        return bool(info.get("running"))
+
+    def _jobs_path(self):
+        out = Path(str(self.value("files.output_file", "jobs.xlsx") or "jobs.xlsx"))
+        return out if out.is_absolute() else self.data_dir / out
+
+    # ---- Home ----------------------------------------------------------------
+    def show_home(self):
+        self._clear()
+        self.screen = "home"
+        side = self._side()
+        self._side_link(side, "Home", self.show_home, on=True)
+        self._side_link(side, "Company List", self.show_companies)
+        self._side_link(side, "Help", self.show_help)
+        self._side_link(side, "About", self.show_about)
+        page = self._main()
+        bottom = self._bottom()
+        self._home_body(page, bottom)
+
+    def _home_body(self, page, bottom):
+        import summary
+        info = summary.daily_summary(self._jobs_path(), self.data_dir, limit=8)
+        running = self._check_running(info)
+        if info["last_finished"]:
+            line = f"Last check finished {finished_text(info['last_finished'])}."
+        else:
+            line = "No check has run yet."
+        self._heading(page, "Your jobs", line + (" Open the job list, use View job, then set your status." if
+                                                 info["has_jobs_file"] else ""))
+        body = ttk.Frame(page)
+        body.grid(row=2, column=0, sticky="nsew")
+        body.columnconfigure(0, weight=1)
+        r = 0
+        banners = []
+        if running:
+            banners.append((NOTE_BG, TEXT, "A check is running",
+                            "You can keep using the computer. Close the job list in Excel before it finishes, "
+                            "or that day's rows cannot be saved."))
+            if info["locked"]:
+                banners.append((NOTE_BG, RED, "The job list is open in Excel",
+                                "Close it so the check can save today's rows."))
+        elif info["interrupted"] or info["failed"]:
+            banners.append((WARN_BG, TEXT, "The last check did not finish", "Click Check again to start it again."))
+        elif info["days_ago"] is not None and info["days_ago"] >= 2:
+            banners.append((WARN_BG, TEXT, f"The last check was {info['days_ago']} days ago",
+                            "Click Check again for today's jobs."))
+        for bg, fg, title, text in banners:
+            self.box(body, title, [text], bg=bg, fg=fg).grid(row=r, column=0, sticky="ew", pady=(0, 10))
+            r += 1
+        if not running and info["last_finished"]:
+            cards = ttk.Frame(body)
+            cards.grid(row=r, column=0, sticky="ew", pady=(0, 12))
+            r += 1
+            cards.columnconfigure(0, weight=1, uniform="cards")
+            cards.columnconfigure(1, weight=1, uniform="cards")
+            for i, (label, n) in enumerate([("Jobs marked New", info["new_count"]), ("Strong matches", info["strong_count"])]):
+                c = tk.Frame(cards, background=CARD_BG, highlightthickness=1, highlightbackground="#DDDDDD")
+                c.grid(row=0, column=i, sticky="ew", padx=(0, 12) if i == 0 else 0)
+                tk.Label(c, text=label, font=self.font, fg=GREY, background=CARD_BG).pack(anchor="w", padx=14, pady=(10, 0))
+                tk.Label(c, text=str(n), font=self.big, fg=TEXT, background=CARD_BG).pack(anchor="w", padx=14, pady=(0, 10))
+            found = info.get("from_last_check") or 0
+            self.note(body, f"The last check found {found} new job{'s' if found != 1 else ''}.").grid(
+                row=r, column=0, sticky="ew", pady=(0, 8))
+            r += 1
+        if info["rows"]:
+            self.home_table = ttk.Treeview(body, columns=("match", "title", "company", "status"), show="headings",
+                                           height=min(8, len(info["rows"])), selectmode="browse")
+            for col, text, w in [("match", "Match", 90), ("title", "Title", 330), ("company", "Company", 200), ("status", "Status", 90)]:
+                self.home_table.heading(col, text=text, anchor="w")
+                self.home_table.column(col, width=self.px(w), anchor="w", stretch=col in ("title", "company"))
+            self.home_urls = {}
+            for row in info["rows"]:
+                iid = self.home_table.insert("", "end", values=(row["match"], row["title"], row["company"], row["status"]))
+                self.home_urls[iid] = row.get("url")
+            self.home_table.bind("<Double-1>", lambda e: self._open_job())
+            self.home_table.grid(row=r, column=0, sticky="ew")
+            r += 1
+            self.note(body, "Double-click a job to open it. Set its status in the job list.").grid(row=r, column=0, sticky="ew", pady=(4, 0))
+        elif not info["has_jobs_file"]:
+            self.note(body, "Your job list appears here after the first check.").grid(row=r, column=0, sticky="ew")
+        elif not running:
+            self.note(body, "No jobs are marked New right now.").grid(row=r, column=0, sticky="ew")
+
+        ttk.Button(bottom, text="Change what I look for", style="Plain.TButton",
+                   command=lambda: self.show_setup(0)).pack(side="left")
+        self.open_btn = ttk.Button(bottom, text="Open job list", style="Primary.TButton", command=self.open_jobs)
+        self.open_btn.pack(side="right")
+        if not info["has_jobs_file"]:
+            self.open_btn.state(["disabled"])
+        self.again_btn = ttk.Button(bottom, text="Check again", style="Plain.TButton", command=self.check_again)
+        self.again_btn.pack(side="right", padx=8)
+        if running:
+            self.again_btn.state(["disabled"])
+        self.home_info = info
+        self.after_id = self.root.after(15000 if running else 60000, self._refresh_home)
+
+    def _refresh_home(self):
+        self.after_id = None
+        if self.screen == "home":
+            self.show_home()
+
+    def _open_job(self):
+        sel = self.home_table.selection()
+        url = self.home_urls.get(sel[0]) if sel else None
+        if url:
+            import webbrowser
+            webbrowser.open(str(url))
+
+    def open_jobs(self):
+        path = self._jobs_path()
+        if not path.exists():
+            messagebox.showinfo("No job list yet", "Your job list is made by the first check.", parent=self.root)
+            return
+        self._open(path)
+
+    def check_again(self):
+        if self._check_running():
+            return
+        self.start_check("first" if self._never_checked() else "today")
+        self.show_home()
+
+    # ---- Company list ----------------------------------------------------------------
+    def show_companies(self):
+        import sitetool
+        self._clear()
+        self.screen = "companies"
+        side = self._side()
+        self._side_link(side, "Home", self.show_home)
+        self._side_link(side, "Company List", self.show_companies, on=True)
+        self._side_link(side, "Help", self.show_help)
+        self._side_link(side, "About", self.show_about)
+        page = self._main()
+        self._heading(page, "Company List", "These are the company career pages a check reads.")
+        body = ttk.Frame(page)
+        body.grid(row=2, column=0, sticky="nsew")
+        body.columnconfigure(0, weight=1, uniform="sites")
+        body.columnconfigure(1, weight=1, uniform="sites")
+        path = sitetool.sites_path(self.profile_path, self.prof)
+        if not path.exists():
+            self._make_sites()
+        if not path.exists():
+            starter = None
+            ttk.Label(body, text="There is no company list yet.").grid(row=0, column=0, sticky="w")
+            ttk.Button(body, text="Start with an empty list", command=lambda: self._new_sites(path, starter)).grid(
+                row=1, column=0, sticky="w", pady=6)
+            return
+        try:
+            summary, problems = sitetool.check(path)
+            text = f"{summary['enabled']} of {summary['rows']} companies are switched on."
+        except Exception as e:  # a damaged file
+            summary, problems, text = None, [], f"The company list could not be read: {e}"
+        self.note(body, text).grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
+
+        left = ttk.Frame(body)
         left.grid(row=1, column=0, sticky="new", padx=(0, 24))
-        ttk.Label(left, text="Change the list in Excel", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(left, text="Change the list in Excel", style="Bold.TLabel").pack(anchor="w")
         for line in ["1. Click Open in Excel.",
-                     "2. Add, change or remove rows. To pause a site, set its Enabled cell to N.",
+                     "2. Add, change or remove rows. To pause a company, type N in its first column.",
                      "3. Save the file, then close Excel.",
                      "4. Click Check the list to look for mistakes.",
-                     "Optional: the Day column sets which days a site is checked, e.g. Mon or Weekdays (blank = every day)."]:
-            autowrap(ttk.Label(left, text=line, style="Help.TLabel", justify="left")).pack(anchor="w", fill="x")
-        b = ttk.Frame(left)
-        b.pack(anchor="w", pady=6)
-        ttk.Button(b, text="Open in Excel", command=lambda: self._open(path)).pack(side="left")
-        ttk.Button(b, text="Check the list", command=lambda: self._check_sites(path)).pack(side="left", padx=6)
-        ttk.Label(left, text="Start over", style="Section.TLabel").pack(anchor="w", pady=(10, 0))
-        autowrap(ttk.Label(left, text="Swap your list for the shared list or an empty one. A copy of your current "
-                           "list is kept in the backups folder.", style="Help.TLabel", justify="left")).pack(anchor="w", fill="x")
+                     "The Day column sets which days a company is checked, e.g. Mon or Weekdays (blank = every day)."]:
+            autowrap(ttk.Label(left, text=line, justify="left")).pack(anchor="w", fill="x")
+        bb = ttk.Frame(left)
+        bb.pack(anchor="w", pady=6)
+        ttk.Button(bb, text="Open in Excel", command=lambda: self._open(path)).pack(side="left")
+        ttk.Button(bb, text="Check the list", command=lambda: self._check_sites(path)).pack(side="left", padx=6)
         ttk.Button(left, text="Start over with a new list...", command=lambda: self._start_sites_over(path)).pack(
-            anchor="w", pady=6)
+            anchor="w", pady=(12, 0))
+        self.note(left, "Your current list is kept in the backups folder.").pack(anchor="w", fill="x")
 
-        right = ttk.Frame(self.body)
+        right = ttk.Frame(body)
         right.grid(row=1, column=1, sticky="new")
-        ttk.Label(right, text="Add one site", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(right, text="Add a company", style="Bold.TLabel").pack(anchor="w")
         for line in ["1. Paste the address of the company's careers page (the page that lists its jobs).",
                      "2. Check the company name, then click Check and add."]:
-            autowrap(ttk.Label(right, text=line, style="Help.TLabel", justify="left")).pack(anchor="w", fill="x")
+            autowrap(ttk.Label(right, text=line, justify="left")).pack(anchor="w", fill="x")
         form = ttk.Frame(right)
         form.pack(anchor="w", pady=6, fill="x")
         form.columnconfigure(1, weight=1)
@@ -1189,12 +1602,38 @@ class SetupApp:
         self.add_site_btn = ttk.Button(right, text="Check and add", command=lambda: self._add_site(path))
         self.add_site_btn.pack(anchor="w")
 
-        ttk.Label(self.body, text="Messages", style="Bold.TLabel").grid(row=2, column=0, columnspan=2, sticky="w", pady=(14, 2))
-        self.site_msgs = tk.Text(self.body, height=7, wrap="word", font=self.font)
+        ttk.Label(right, text="More", style="Bold.TLabel").pack(anchor="w", pady=(16, 0))
+        left = right
+        for text, hint, cmd in [
+                ("Check everything now", "Reads every company now, not just today's. It can take several hours.",
+                 lambda: (self.start_check("all"), self.show_home())),
+                ("Balance the week", "Spreads the companies evenly over the days of the week. Close Excel first.",
+                 lambda: CommandWindow(self, "Balancing the week", ["--profile", str(self.profile_path), "balance-days"],
+                                       done=lambda c: self.show_companies())),
+        ]:
+            row = ttk.Frame(left)
+            row.pack(anchor="w", fill="x", pady=(4, 0))
+            ttk.Button(row, text=text, command=cmd).pack(anchor="w")
+            autowrap(ttk.Label(row, text=hint, style="Note.TLabel", justify="left")).pack(anchor="w", fill="x")
+        fam_id, fam_name = family_of(self.cat, self.applied_preset) if self.applied_preset else (None, None)
+        if fam_id:
+            row = ttk.Frame(left)
+            row.pack(anchor="w", fill="x", pady=(4, 0))
+            ttk.Button(row, text=f"Switch on companies for {fam_name}", command=lambda: CommandWindow(
+                self, "Switching on companies", ["--profile", str(self.profile_path), "apply-family", fam_id],
+                done=lambda c: self.show_companies())).pack(anchor="w")
+            autowrap(ttk.Label(row, text="Switches on the included companies that suit your role's family. Close Excel first.",
+                               style="Note.TLabel", justify="left")).pack(anchor="w", fill="x")
+
+        ttk.Label(body, text="Messages", style="Bold.TLabel").grid(row=2, column=0, columnspan=2, sticky="w", pady=(14, 2))
+        self.site_msgs = tk.Text(body, height=6, wrap="word", font=self.font)
         self.site_msgs.grid(row=3, column=0, columnspan=2, sticky="nsew")
-        self.body.rowconfigure(3, weight=1)
-        self._site_message(f"{len(problems)} problem(s) found in the list. Click Check the list to see them."
-                           if problems else "No problems found in the list.")
+        body.rowconfigure(3, weight=1)
+        if summary is not None:
+            self._site_message(f"{len(problems)} problem(s) found in the list. Click Check the list to see them."
+                               if problems else "No problems found in the list.")
+        bottom = self._bottom()
+        ttk.Button(bottom, text="Back to Home", style="Plain.TButton", command=self.show_home).pack(side="left")
 
     def _site_message(self, text):
         self.site_msgs.configure(state="normal")
@@ -1202,7 +1641,7 @@ class SetupApp:
         self.site_msgs.see("end")
         self.site_msgs.configure(state="disabled")
 
-    def _make_sites(self, path, starter):
+    def _new_sites(self, path, starter):
         import sitetool
         import xlsxio
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1210,31 +1649,26 @@ class SetupApp:
             sitetool.build_xlsx(starter, path)
         else:
             xlsxio.write_sites_template(path)
-        n, self.current = self.current, None
-        self.go(n)
+        self.show_companies()
 
     def _start_sites_over(self, path):
         if not messagebox.askyesno("Start over with a new list?",
-                                   "Next you choose the shared list or an empty one. Your current list is copied to the "
-                                   "backups folder first, so nothing is lost.\n\nClose sites.xlsx in Excel first. Continue?",
-                                   parent=self.root):
+                                   "Your current list is copied to the backups folder first, so nothing is lost. Then "
+                                   "you choose the included list or an empty one.\n\nClose the company list in Excel first. "
+                                   "Continue?", parent=self.root):
             return
         backup = sw.backup(path)
         try:
             path.unlink()
         except OSError:
-            messagebox.showwarning("The list is open", "sites.xlsx is open in Excel. Save and close it, then try again.",
+            messagebox.showwarning("The list is open", "The company list is open in Excel. Save and close it, then try again.",
                                    parent=self.root)
             return
-        self.sites_backup = backup
-        n, self.current = self.current, None
-        self.go(n)
-
-    def _restore_sites(self, path, backup):
-        import shutil
-        shutil.copy2(backup, path)
-        n, self.current = self.current, None
-        self.go(n)
+        starter = paths.resource("starter", "sites.csv")
+        use_starter = starter.exists() and messagebox.askyesno(
+            "Which list?", "Start with the included list of company career pages? Choose No for an empty list.\n\n"
+            f"Your previous list is in {backup}", parent=self.root)
+        self._new_sites(path, starter if use_starter else None)
 
     def _check_sites(self, path):
         import sitetool
@@ -1243,7 +1677,7 @@ class SetupApp:
         except Exception as e:  # e.g. a damaged file
             self._site_message(f"Could not read the list: {e}")
             return
-        self._site_message(f"Checked {datetime.now():%H:%M}: {summary['rows']} sites ({summary['enabled']} switched on).")
+        self._site_message(f"Checked {datetime.now():%H:%M}: {summary['rows']} companies ({summary['enabled']} switched on).")
         if not problems:
             self._site_message("No problems found.")
         for p in problems[:50]:
@@ -1274,222 +1708,110 @@ class SetupApp:
             self._site_message("  " + result.get("message", ""))
             if result.get("found") == "generic":
                 self._site_message("  No known job platform was found. DArcane Careers will read the page directly. If no "
-                                   "jobs show up after a run, open the list and set Type to playwright for this site.")
+                                   "jobs show up after a check, open the list in Excel and set Type to playwright for it.")
             company = self.site_company.get().strip()
             try:
                 tab, row = sitetool.add(path, company, url, "Auto")
-                self._site_message(f"Added {company} ({tab} row {row}). Its jobs appear after the next run.")
+                self._site_message(f"Added {company} ({tab} row {row}). Its jobs appear after the next check.")
                 self.site_url.set("")
                 self.site_company.set("")
             except sitetool.SitesLocked:
-                self._site_message("The sites list is open in Excel. Save and close it, then click Check and add again.")
+                self._site_message("The company list is open in Excel. Save and close it, then click Check and add again.")
             except ValueError as e:
                 self._site_message(f"Not added: {e}")
         t = threading.Thread(target=work, daemon=True)
         t.start()
         self.root.after(200, wait)
 
-    # ---- daily run, browser engine, finish ---------------------------------------
-    def step_daily(self):
-        import browser
-        import scheduler
-        self.help(["Both of these are optional, and you can change them here any time.",
-                   "When you are done, click Save and close."])
-        self.body.columnconfigure(0, weight=1)
-        daily = ttk.Frame(self.body)
-        daily.grid(row=0, column=0, sticky="w", pady=(0, 18))
-        ttk.Label(daily, text="Daily automatic run", style="Section.TLabel").pack(anchor="w")
-        self.daily_state = tk.StringVar(value="Now: " + (scheduler.status() or "off"))
-        ttk.Label(daily, textvariable=self.daily_state).pack(anchor="w", pady=(2, 4))
-        row = ttk.Frame(daily)
-        row.pack(anchor="w")
-        ttk.Label(row, text="Run every day at:").pack(side="left")
-        self.daily_time = tk.StringVar(value="07:30")
-        ttk.Entry(row, textvariable=self.daily_time, width=7).pack(side="left", padx=6)
-        ttk.Label(row, text="(24-hour time, e.g. 07:30)", style="Note.TLabel").pack(side="left")
-        btns = ttk.Frame(daily)
-        btns.pack(anchor="w", pady=6)
-        ttk.Button(btns, text="Turn on, or change the time", command=self._daily_on).pack(side="left")
-        ttk.Button(btns, text="Turn off", command=self._daily_off).pack(side="left", padx=6)
-        notes = ["Close Excel before that time, or that day's results go to jobs_latest.xlsx.",
-                 "A full run checks every site and can take several hours. You can keep using your computer."]
-        if sys.platform == "darwin":
-            notes.append("A Mac only runs it if it is awake at that time.")
-        for n in notes:
-            ttk.Label(daily, text=n, style="Note.TLabel", wraplength=self.px(760), justify="left").pack(anchor="w")
+    # ---- Help and About --------------------------------------------------------------
+    def _text_screen(self, name, title, sentence, sections, extra=None):
+        self._clear()
+        self.screen = name
+        side = self._side()
+        self._side_link(side, "Home", self.show_home)
+        self._side_link(side, "Company List", self.show_companies)
+        self._side_link(side, "Help", self.show_help, on=name == "help")
+        self._side_link(side, "About", self.show_about, on=name == "about")
+        page = self._main()
+        self._heading(page, title, sentence)
+        page.rowconfigure(2, weight=1)
+        sf = ScrollFrame(page, height=self.px(300))
+        sf.grid(row=2, column=0, sticky="nsew")
+        inner = sf.inner
+        inner.columnconfigure(0, weight=1)
+        r = 0
+        for head, lines in sections:
+            ttk.Label(inner, text=head, style="Bold.TLabel").grid(row=r, column=0, sticky="w", pady=(0, 2))
+            r += 1
+            for line in lines:
+                autowrap(ttk.Label(inner, text=line, justify="left")).grid(row=r, column=0, sticky="ew")
+                r += 1
+            ttk.Frame(inner, height=self.px(10)).grid(row=r, column=0)
+            r += 1
+        if extra:
+            extra(inner, r)
+        bottom = self._bottom()
+        ttk.Button(bottom, text="Back to Home", style="Plain.TButton", command=self.show_home).pack(side="left")
 
-        eng = ttk.Frame(self.body)
-        eng.grid(row=1, column=0, sticky="w", pady=(0, 18))
-        ttk.Label(eng, text="Browser engine for JavaScript-only sites", style="Section.TLabel").pack(anchor="w")
-        ttk.Label(eng, text="Some career sites only show jobs after JavaScript runs. Reading them needs a browser "
-                  "engine (about 150 MB, downloaded once). Sites with Type = playwright use it.",
-                  wraplength=self.px(760), justify="left").pack(anchor="w", pady=(2, 4))
-        if not browser.available():
-            ttk.Label(eng, text="Playwright is not installed, so those sites are skipped. Install it with:  "
-                      "python -m pip install playwright", style="Note.TLabel").pack(anchor="w")
-        elif browser.downloaded():
-            ttk.Label(eng, text="Now: downloaded.", style="Note.TLabel").pack(anchor="w")
+    def show_help(self):
+        import webbrowser
+
+        def extra(inner, r):
+            row = ttk.Frame(inner)
+            row.grid(row=r, column=0, sticky="w", pady=(4, 0))
+            ttk.Button(row, text="Open my DArcane Careers folder", command=lambda: self._open(self.data_dir)).pack(side="left")
+            ttk.Button(row, text="Read the full user guide", command=self._guide).pack(side="left", padx=8)
+            link(inner, "Report a problem or ask a question", lambda: webbrowser.open(REPO_URL + "/issues")).grid(
+                row=r + 1, column=0, sticky="w", pady=(10, 0))
+        self._text_screen("help", "Help", "How DArcane Careers works, in short.", [
+            ("What a check does", ["A check reads the career pages of the companies in your company list, finds the jobs "
+                                   "that match your role, and adds them to your job list (jobs.xlsx). Home shows "
+                                   "how many are marked New and which match best."]),
+            ("How long it takes", ["A check reads each company in turn and can take a few hours. You can keep using the "
+                                   "computer, or close this window: the check keeps going. Each day it reads that day's "
+                                   "share of the companies, so the whole list is covered over the week."]),
+            ("Close Excel first", ["The check saves its rows when it finishes. If the job list is open in Excel then, that "
+                                   "day's rows go to jobs_latest.xlsx instead. Close the job list before a check finishes."]),
+            ("Your job list", ["Open it from Home. Use View job to read a posting, then set Status: New, "
+                               "Interested, Applied, Interviewing, Offer, Not applying or Closed. Match is Strong, "
+                               "Possible or Low."]),
+            ("Where your files are", [f"Your settings, company list and job list are in {self.data_dir}."]),
+            ("Pausing a company", ["Open Company List, click Open in Excel, and type N in the company's first column. "
+                                   "Save and close Excel. Type Y to switch it back on."]),
+            ("License", ["DArcane Careers is free software under the GNU General Public License v3, provided WITHOUT ANY "
+                         "WARRANTY. It reads public career pages. You are responsible for using it in line with each "
+                         "site's terms, and for keeping the polite request delays switched on."]),
+        ], extra=extra)
+
+    def show_about(self):
+        import webbrowser
+        attribution = paths.resource("profiles", "presets", "ATTRIBUTION.txt")
+        try:
+            onet = attribution.read_text(encoding="utf-8").strip()
+        except OSError:
+            onet = ""
+        version = self._version()
+
+        def extra(inner, r):
+            link(inner, "DArcane Careers on GitHub", lambda: webbrowser.open(REPO_URL)).grid(row=r, column=0, sticky="w")
+        sections = [("DArcane Careers" + (f" {version}" if version else ""),
+                     ["Finds jobs that fit you on company career pages and keeps them in a job list you own."]),
+                    ("License", ["Free software under the GNU General Public License v3, provided WITHOUT ANY WARRANTY, "
+                                 "without even the implied warranty of merchantability or fitness for a particular purpose."]),
+                    ("Logo and images", ["The DArcane logo, badge and help images are the property of Dynamic Arc Group "
+                                         "and are not covered by the GPL."])]
+        if onet:
+            sections.append(("Career data", [onet]))
+        self._text_screen("about", "About", "Version, license and credits.", sections, extra=extra)
+
+    def _guide(self):
+        """The user guide: the copy installed with the program if there is one, otherwise the guide on GitHub."""
+        local = Path(sys.executable).parent / "docs" / "DArcane-Careers-User-Guide.pdf"
+        if getattr(sys, "frozen", False) and local.exists():
+            self._open(local)
         else:
-            ttk.Label(eng, text="Now: not downloaded yet.", style="Note.TLabel").pack(anchor="w")
-            ttk.Button(eng, text="Download the browser engine",
-                       command=lambda: CommandWindow(self, "Downloading the browser engine", ["browser-install"])).pack(
-                anchor="w", pady=4)
-
-        import shortcuts
-        sc = ttk.Frame(self.body)
-        sc.grid(row=2, column=0, sticky="w", pady=(0, 18))
-        ttk.Label(sc, text="Job tracker shortcut", style="Section.TLabel").pack(anchor="w")
-        self.desktop_var = tk.BooleanVar(value=shortcuts.has_shortcut() or self.first_run)
-        ttk.Checkbutton(sc, text="Put a shortcut to my job tracker (jobs.xlsx) on the desktop",
-                        variable=self.desktop_var).pack(anchor="w", pady=(2, 2))
-        where = ("It is also in the Start menu as 'DArcane Careers jobs'. To pin it to the taskbar, "
-                 "right-click it and choose Pin to taskbar." if sys.platform.startswith("win") else
-                 "It opens jobs.xlsx in your spreadsheet program. The tracker is made by the first run.")
-        ttk.Label(sc, text=where, style="Note.TLabel", wraplength=self.px(760), justify="left").pack(anchor="w")
-
-        fin = ttk.Frame(self.body)
-        fin.grid(row=3, column=0, sticky="w")
-        ttk.Label(fin, text="Finish", style="Section.TLabel").pack(anchor="w")
-        ttk.Label(fin, text="Click Save and close. You can open DArcane Careers Setup again whenever you want "
-                  "to change something.", style="Help.TLabel", wraplength=self.px(760)).pack(anchor="w")
-
-    def _need_saved(self):
-        if self.profile_path.exists():
-            return True
-        if messagebox.askyesno("Save first?", "The daily run uses your saved settings. Save them now?", parent=self.root):
-            return self.save()
-        return False
-
-    def _daily_on(self):
-        import scheduler
-        try:
-            hour, minute = scheduler.parse_time(self.daily_time.get())
-        except ValueError as e:
-            messagebox.showwarning("Please check the time", f"Please {e}.", parent=self.root)
-            return
-        if not self._need_saved():
-            return
-        try:
-            scheduler.install(self.profile_path, hour, minute)
-        except (RuntimeError, OSError) as e:
-            messagebox.showerror("Daily run not set up", f"Could not set up the daily run: {e}\n\nYou can still run "
-                                 "DArcane Careers by hand. The user guide shows how to schedule it yourself.", parent=self.root)
-            return
-        self.daily_state.set("Now: " + (scheduler.status() or f"on (daily at {hour:02d}:{minute:02d})"))
-        messagebox.showinfo("Daily run is on", f"DArcane Careers will run every day at {hour:02d}:{minute:02d}.",
-                            parent=self.root)
-
-    def _daily_off(self):
-        import scheduler
-        try:
-            scheduler.remove()
-        except (RuntimeError, OSError) as e:
-            messagebox.showerror("Not changed", str(e), parent=self.root)
-            return
-        self.daily_state.set("Now: " + (scheduler.status() or "off"))
-
-    # ---- saving and closing ---------------------------------------------------
-    def _drop_unknown_countries(self):
-        for key in ("countries_favored", "countries_excluded"):
-            good, _bad = known_countries(self.value(key))
-            if [str(x) for x in (self.value(key) or [])] != good:
-                self.set_list(key, good)
-        bonus = self.value("country_bonus") or {}
-        fixed = {sw.canonical_country(str(k)): v for k, v in bonus.items() if sw.canonical_country(str(k))}
-        if {str(k): v for k, v in bonus.items()} != fixed:
-            sw.put(self.prof, ("country_bonus",), sw.CommentedMap(fixed))
-
-    def _changes(self):
-        diff = sw.changes(self.before, self.prof, DIFF_FIELDS)
-        if sw.unticked_plain(self.before) != sw.unticked_plain(self.prof):
-            diff.append("Unticked items (kept for later, not used)")
-        return diff
-
-    def unsaved(self):
-        return not self.profile_path.exists() or bool(self._changes())
-
-    def save(self, finishing=False):
-        if not self.collect():
-            return False
-        self._drop_unknown_countries()
-        exists = self.profile_path.exists()
-        diff = self._changes()
-        if exists and not diff:
-            self._apply_shortcut()
-            if not finishing:
-                messagebox.showinfo("Nothing to save", "Nothing has changed since you last saved.", parent=self.root)
-            return True
-        if exists:
-            shown = "\n".join(f"- {d}" for d in diff[:14]) + (f"\n... and {len(diff) - 14} more" if len(diff) > 14 else "")
-            if not messagebox.askyesno("Save these changes?", shown, parent=self.root):
-                return False
-        b = sw.backup(self.profile_path)
-        sw.save(self.prof, self.profile_path)
-        self.before = sw.load(self.profile_path)
-        self._refresh_daily_run()
-        self._apply_shortcut()
-        self.first_run = False
-        self._show_state()
-        db = self.data_dir / str(self.value("files.db_file", "jobhunt.db") or "jobhunt.db")
-        if exists and db.exists() and messagebox.askyesno(
-                "Saved", "Your settings are saved" + (f" (the previous version is in {b.parent})" if b else "") + ".\n\n"
-                "Re-rank the jobs you already have with the new settings now? Close Excel first. "
-                "It takes a minute or two.", parent=self.root):
-            self.close_after_command = finishing
-            CommandWindow(self, "Re-ranking your jobs", ["--profile", str(self.profile_path), "rescore"],
-                          done=self._after_rescore)
-            return False if finishing else True
-        if not finishing:
-            messagebox.showinfo("Saved", "Your settings are saved. New matching jobs appear after the next run.",
-                                parent=self.root)
-        return True
-
-    def _apply_shortcut(self):
-        """Make or remove the desktop shortcut to the job tracker, as ticked on the last step."""
-        import shortcuts
-        if not hasattr(self, "desktop_var"):  # the last step was never shown
-            return
-        try:
-            if self.desktop_var.get() and not shortcuts.has_shortcut():
-                shortcuts.make_shortcut(self.profile_path)
-            elif not self.desktop_var.get() and shortcuts.has_shortcut():
-                shortcuts.remove_shortcut()
-        except OSError as e:
-            messagebox.showwarning("Desktop shortcut", f"The desktop shortcut could not be changed:\n{e}", parent=self.root)
-
-    def _refresh_daily_run(self):
-        """A daily run set up by an older version keeps its old command; rewrite it so it uses the Day column."""
-        import scheduler
-        try:
-            if scheduler.status():
-                scheduler.write_launcher(self.profile_path)
-        except (RuntimeError, OSError):
-            pass
-
-    def _after_rescore(self, code):
-        if self.close_after_command:
-            self._finish()
-
-    def _finish(self):
-        messagebox.showinfo("Setup is complete", "Your settings are saved.\n\nTo search now, use DArcane Careers Run now "
-                            "(in the Start menu on Windows), or wait for the daily run. New matching jobs appear in "
-                            "jobs.xlsx.\n\nOpen DArcane Careers Setup again whenever you want to change something.",
-                            parent=self.root)
-        self.root.destroy()
-
-    def close(self):
-        try:
-            self.collect()
-        except Exception:
-            traceback.print_exc()
-        if self.unsaved():
-            ans = messagebox.askyesnocancel("Save before closing?",
-                                            "You have changes that are not saved. Save them before closing?", parent=self.root)
-            if ans is None:
-                return
-            if ans and not self.save(finishing=True):
-                return
-        self.root.destroy()
+            import webbrowser
+            webbrowser.open(GUIDE_URL)
 
     # ---- odds and ends ----------------------------------------------------------
     def _open(self, path):
@@ -1519,16 +1841,17 @@ class SetupApp:
         except OSError:
             pass
         messagebox.showerror("Something went wrong", f"{value}\n\nThe details are in {log}. "
-                             "If it keeps happening, please report it on GitHub (see the user guide).", parent=self.root)
+                             "If it keeps happening, please report it on GitHub (see Help).", parent=self.root)
 
     def run(self):
         self.root.mainloop()
 
 
-def main(profile_path=None):
+def main(profile_path=None, start="setup"):
+    """start: 'setup' (the four steps), 'home' (Home) or 'auto' (Setup on a first launch, else Home)."""
     profile_path = Path(profile_path or paths.default_profile())
     _log_without_console(profile_path.parent)
-    app = SetupApp(profile_path)
+    app = SetupApp(profile_path, start=start)
     if os.environ.get("DARCANE_SETUP_SMOKE"):  # used by the automated build checks: open, report, close
         app.root.after(1500, lambda: (print("Setup window opened", flush=True), app.root.destroy()))
     app.run()
