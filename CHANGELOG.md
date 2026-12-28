@@ -4,6 +4,8 @@ All notable changes are listed here. Versions follow [semantic versioning](https
 
 ## [Unreleased]
 
+- **Starter list:** 66 companies are now tagged for the *administrative-support* (34) and *laboratory* (39) families,
+  so a first check for those roles reads them first.
 - **Close** is now a button at the bottom right of Home, Company List, Help and About, as in a standard Windows dialog.
 - **Countries** in each region are listed alphabetically down each column, then across.
 - Job Match: "Type or paste additional items in the text box below each list, then click Add."
