@@ -505,13 +505,15 @@ class CountryPicker(ttk.Frame):
             w.destroy()
         self.region_label.configure(text=f"Countries in {region}")
         cols = 3
-        for i, c in enumerate(self.groups[region]):
+        countries = self.groups[region]
+        rows = max(1, -(-len(countries) // cols))  # alphabetical down each column, then on to the next column
+        for i, c in enumerate(countries):
             note = self.locked.get(c)
             cb = ttk.Checkbutton(self.box.inner, text=c + (f"  ({note})" if note else ""), variable=self.vars[c],
                                  command=self._refresh)
             if note:
                 cb.state(["disabled"])
-            cb.grid(row=i // cols, column=i % cols, sticky="w", padx=(4, 16), pady=1)
+            cb.grid(row=i % rows, column=i // rows, sticky="w", padx=(4, 16), pady=1)
         self.box.canvas.yview_moveto(0)
 
     def _set_all(self, value):
@@ -1155,7 +1157,8 @@ class SetupApp:
     # ---- Step 2. Job Match ---------------------------------------------------
     def step_match(self, title):
         self._heading(self.page, title, "These came from the role you picked. Click \u00d7 to turn one off: it turns grey and "
-                      "isn't used. Click it again to turn it back on. Type or paste more in the box under a list.")
+                      "isn't used. Click it again to turn it back on. Type or paste additional items in the text box "
+                      "below each list, then click Add.")
         inner = self.scroll_body().inner
         r = 0
 
@@ -1563,9 +1566,11 @@ class SetupApp:
         for name, text, fn in [("home", "Home", self.show_home), ("companies", "Company List", self.show_companies),
                                ("help", "Help", self.show_help), ("about", "About", self.show_about)]:
             self._side_link(side, text, fn, on=name == on)
-        tk.Frame(side, height=self.px(18), background=SIDE_BG).pack()
-        self._side_link(side, "Close", self.close)
         return side
+
+    def _close_button(self, bottom):
+        """Close, at the bottom right, as in a standard Windows dialog box."""
+        ttk.Button(bottom, text="Close", style="Plain.TButton", command=self.close).pack(side="right")
 
     def show_home(self):
         self._clear()
@@ -1669,8 +1674,9 @@ class SetupApp:
             side="top", anchor="w", pady=(0, 6))
         ttk.Button(bottom, text="Change what I look for", style="Plain.TButton",
                    command=lambda: self.show_setup(0)).pack(side="left")
+        self._close_button(bottom)
         self.open_btn = ttk.Button(bottom, text="Open job list", style="Primary.TButton", command=self.open_jobs)
-        self.open_btn.pack(side="right")
+        self.open_btn.pack(side="right", padx=(0, 8))
         if not info["has_jobs_file"]:
             self.open_btn.state(["disabled"])
         self.again_btn = ttk.Button(bottom, text="Check again", style="Plain.TButton", command=self.check_again)
@@ -1823,6 +1829,7 @@ class SetupApp:
                                if problems else "No problems found in the list.")
         bottom = self._bottom()
         ttk.Button(bottom, text="Back to Home", style="Plain.TButton", command=self.show_home).pack(side="left")
+        self._close_button(bottom)
 
     def _site_message(self, text):
         self.site_msgs.configure(state="normal")
@@ -1937,6 +1944,7 @@ class SetupApp:
             extra(inner, r)
         bottom = self._bottom()
         ttk.Button(bottom, text="Back to Home", style="Plain.TButton", command=self.show_home).pack(side="left")
+        self._close_button(bottom)
 
     def show_help(self):
         import webbrowser

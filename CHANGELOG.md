@@ -2,6 +2,16 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.5.4] - 2026-12-28
+
+- **Starter list:** 66 companies are now tagged for the *administrative-support* (34) and *laboratory* (39) families,
+  so a first check for those roles reads them first.
+- **Close** is now a button at the bottom right of Home, Company List, Help and About, as in a standard Windows dialog.
+- **Countries** in each region are listed alphabetically down each column, then across.
+- Job Match: "Type or paste additional items in the text box below each list, then click Add."
+- User guide: a new Start menu picture showing the DArcane Careers entries, and the uninstall row now says it asks
+  about your files.
+
 ## [0.5.3] - 2026-12-27
 
 - **Clearer weighting labels:** *Job Title Words*, *Job Levels that are Acceptable* and *Stretch Job Levels*.

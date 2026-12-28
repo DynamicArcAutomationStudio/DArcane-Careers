@@ -324,6 +324,40 @@ class Window(unittest.TestCase):
         saved = list(a.value("target_titles"))
         self.assertEqual(saved, sorted(saved, key=lambda t: (g._sort_key(t), t)))
 
+    def test_countries_run_alphabetically_down_the_columns(self):
+        a = self.app()
+        a.go(2)
+        picker = a.fav_picker
+        region = next(r for r, cs in picker.groups.items() if len(cs) >= 9)
+        picker.listbox.selection_clear(0, "end")
+        picker.listbox.selection_set(picker.regions.index(region))
+        picker._show(region)
+        boxes = sorted(self.widgets(g.ttk.Checkbutton, picker.box.inner),
+                       key=lambda w: (int(w.grid_info()["column"]), int(w.grid_info()["row"])))
+        names = [w.cget("text").split("  (")[0] for w in boxes]
+        self.assertEqual(names, picker.groups[region], "down the first column, then the next")
+        first_col = [w for w in boxes if int(w.grid_info()["column"]) == 0]
+        self.assertGreater(len(first_col), 1)
+
+    def test_job_match_sentence(self):
+        a = self.app()
+        a.go(1)
+        self.assertTrue(any(t.endswith("Type or paste additional items in the text box below each list, then click Add.")
+                            for t in self.texts()))
+
+    def test_close_is_at_the_bottom_right(self):
+        self.returning()
+        a = self.app()
+        for show in (a.show_home, a.show_companies, a.show_help, a.show_about):
+            show()
+            self.root.update_idletasks()
+            close = self.button("Close")
+            bar = close.master
+            self.assertEqual(close.pack_info()["side"], "right")
+            right = [w for w in bar.pack_slaves() if w.pack_info()["side"] == "right"]
+            self.assertIs(right[0], close, "Close is the right-most button")
+            self.assertEqual(int(bar.grid_info()["row"]), 1, "in the bar along the bottom")
+
     def test_titles_show_a_short_set_and_show_all(self):
         a = self.app()
         a.go(1)

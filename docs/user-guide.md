@@ -87,11 +87,11 @@ The installer adds a **DArcane Careers** folder to your Start menu:
 | DArcane Careers | Opens Home: your new jobs, Check again, Change what I look for, Company List. The first time, it opens the setup |
 | DArcane Careers Run now | Check all career sites now |
 | DArcane Careers jobs | Opens your job list, `jobs.xlsx`. To pin it to the taskbar, right-click it and choose **Pin to taskbar** |
-| My DArcane Careers files | Opens your DarcaneCareers folder with your tracker |
+| My DArcane Careers files | Opens your DarcaneCareers folder with your job list |
 | DArcane Careers User Guide | This guide |
-| Uninstall DArcane Careers | Removes the program; keeps your files |
+| Uninstall DArcane Careers | Removes the program, then asks whether to delete your files too (No keeps them) |
 
-You can also type **darcane** in the Start menu search box to find them.
+You can also type **darcane** in the Start menu search box to find them. Choose **Pin to Start** or **Pin to taskbar** on **DArcane Careers** to keep it handy.
 
 ![DArcane Careers in the Start menu](images/win-start-menu.png)
 
@@ -204,8 +204,8 @@ the first, then add a second [job profile](#job-profiles) from Home.
 
 Your role's lists appear as **chips**, in alphabetical order. A chip that is on is used and shows **×**. Click it to
 turn it off: it turns grey, shows **+**, and isn't used, but it stays in the list. Click it again to turn it back on,
-so nothing is lost by accident. **Select all** and **Deselect all** turn a whole list on or off. To add more, type or
-paste into the box under a list, one per line or separated by commas, and click **Add**.
+so nothing is lost by accident. **Select all** and **Deselect all** turn a whole list on or off. Type or paste additional
+items in the text box below each list, one per line or separated by commas, then click **Add**.
 
 | List | What it does |
 |---|---|
@@ -295,7 +295,8 @@ This is what DArcane Careers opens on after the first setup.
 | **Change what I look for** | Opens the four setup steps on your saved role |
 
 On the left, **Company List** opens the tools for your list of companies, **Help** explains checks in short,
-**About** shows the version, the license and credits, and **Close** closes DArcane Careers.
+and **About** shows the version, the license and credits. **Close**, at the bottom right of these screens, closes
+DArcane Careers.
 
 ## Job profiles
 
