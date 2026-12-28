@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.4] - 2026-12-28
 
 - **Starter list:** 66 companies are now tagged for the *administrative-support* (34) and *laboratory* (39) families,
   so a first check for those roles reads them first.
