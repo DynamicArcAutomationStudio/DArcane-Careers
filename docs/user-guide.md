@@ -204,8 +204,8 @@ the first, then add a second [job profile](#job-profiles) from Home.
 
 Your role's lists appear as **chips**, in alphabetical order. A chip that is on is used and shows **×**. Click it to
 turn it off: it turns grey, shows **+**, and isn't used, but it stays in the list. Click it again to turn it back on,
-so nothing is lost by accident. **Select all** and **Deselect all** turn a whole list on or off. To add more, type or
-paste into the box under a list, one per line or separated by commas, and click **Add**.
+so nothing is lost by accident. **Select all** and **Deselect all** turn a whole list on or off. Type or paste additional
+items in the text box below each list, one per line or separated by commas, then click **Add**.
 
 | List | What it does |
 |---|---|
@@ -295,7 +295,8 @@ This is what DArcane Careers opens on after the first setup.
 | **Change what I look for** | Opens the four setup steps on your saved role |
 
 On the left, **Company List** opens the tools for your list of companies, **Help** explains checks in short,
-**About** shows the version, the license and credits, and **Close** closes DArcane Careers.
+and **About** shows the version, the license and credits. **Close**, at the bottom right of these screens, closes
+DArcane Careers.
 
 ## Job profiles
 

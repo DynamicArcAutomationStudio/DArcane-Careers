@@ -4,6 +4,9 @@ All notable changes are listed here. Versions follow [semantic versioning](https
 
 ## [Unreleased]
 
+- **Close** is now a button at the bottom right of Home, Company List, Help and About, as in a standard Windows dialog.
+- **Countries** in each region are listed alphabetically down each column, then across.
+- Job Match: "Type or paste additional items in the text box below each list, then click Add."
 - User guide: a new Start menu picture showing the DArcane Careers entries, and the uninstall row now says it asks
   about your files.
 
